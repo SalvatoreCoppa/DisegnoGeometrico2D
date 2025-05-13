@@ -1,1 +1,13 @@
 # Group-12-AH-Software-Architecture-Design
+Applicazione interattiva per il disegno geometrico 2D, sviluppata in Java con metodologia Scrum. Consente la creazione, modifica e gestione di forme geometriche tramite interfaccia grafica.
+
+## 📊 Trello Board
+https://trello.com/b/uZjJvrpM/group-12-software-architecture-design-project
+
+## 📂 Struttura del progetto
+
+```bash
+├── src/                  # Codice sorgente
+├── docs/                 # Documentazione
+├── tests/                # Test automatici
+└── README.md             # Questo file
