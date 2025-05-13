@@ -4,8 +4,10 @@ Applicazione interattiva per il disegno geometrico 2D, sviluppata in Java con me
 ## 📊 Trello Board
 https://trello.com/b/uZjJvrpM/group-12-software-architecture-design-project
 
-## 📂 Struttura del progetto
+## 📂 Documenti 
+https://drive.google.com/drive/folders/1ysOX-uylCCexuiiEdsingHcEkqU3UgFv?usp=drive_link
 
+## Struttura del progetto
 ```bash
 ├── src/                  # Codice sorgente
 ├── docs/                 # Documentazione
