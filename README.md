@@ -10,6 +10,5 @@ https://drive.google.com/drive/folders/1ysOX-uylCCexuiiEdsingHcEkqU3UgFv?usp=dri
 ## Struttura del progetto
 ```bash
 ├── src/                  # Codice sorgente
-├── docs/                 # Documentazione
 ├── tests/                # Test automatici
 └── README.md             # Questo file
