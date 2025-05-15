@@ -14,7 +14,6 @@ import javafx.scene.shape.Line;
 import javafx.scene.shape.Ellipse;
 
 public class FXMLDocumentController implements Initializable {
-
     @FXML
     private AnchorPane anchorPane;
 
@@ -44,7 +43,7 @@ public class FXMLDocumentController implements Initializable {
         lineButton.setOnAction(this::createNewLine);
     }
 
-    private void createNewRectangle(ActionEvent event) {
+    public void createNewRectangle(ActionEvent event) {
         Rectangle rect = new Rectangle(100, 60);
         rect.setStroke(colorPickerOutline.getValue());
         rect.setFill(colorPickerFill.getValue());
@@ -53,7 +52,7 @@ public class FXMLDocumentController implements Initializable {
         anchorPane.getChildren().add(rect);
     }
 
-    private void createNewEllipse(ActionEvent event) {
+    public void createNewEllipse(ActionEvent event) {
         Ellipse ellipse = new Ellipse(75, 50);
         ellipse.setCenterX(100);
         ellipse.setCenterY(100);
@@ -62,9 +61,19 @@ public class FXMLDocumentController implements Initializable {
         anchorPane.getChildren().add(ellipse);
     }
 
-    private void createNewLine(ActionEvent event) {
+    public void createNewLine(ActionEvent event) {
         Line line = new Line(50, 50, 150, 150);
         line.setStroke(colorPickerOutline.getValue());
         anchorPane.getChildren().add(line);
     }
+
+    public void newFile(javafx.event.ActionEvent event) {
+        System.out.println("Nuovo file creato.");
+    }
+
+    @FXML
+    public void drawingSelected(javafx.scene.input.MouseEvent event) {
+        System.out.println("Disegno selezionato.");
+    }
+
 }
