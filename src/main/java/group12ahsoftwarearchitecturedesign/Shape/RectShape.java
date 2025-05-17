@@ -1,46 +1,63 @@
 package group12ahsoftwarearchitecturedesign.Shape;
 
-import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.Node;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
-public class RectShape extends Rectangle implements ShapeInterface {
-
-    protected double x;
-    protected double y;
-    protected double width;
-    protected double height;
-    protected Color strokeColor;
-    protected Color fillColor;
+public class RectShape extends AbstractShape {
+    private double x;
+    private double y;
+    private double width;
+    private double height;
+    private Rectangle rect;
 
     public RectShape(double x, double y, double width, double height, Color strokeColor, Color fillColor) {
+        super(strokeColor, fillColor);
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
-        this.strokeColor = strokeColor;
-        this.fillColor = fillColor;
     }
 
-
-    public Color getStrokeColor() {
-        return strokeColor;
+    public double getX() {
+        return x;
     }
 
-    public void setStrokeColor(Color strokeColor) {
-        this.strokeColor = strokeColor;
+    public void setX(double x) {
+        this.x = x;
     }
 
-    public Color getFillColor() {
-        return fillColor;
+    public double getY() {
+        return y;
     }
 
-    public void setFillColor(Color fillColor) {
-        this.fillColor = fillColor;
+    public void setY(double y) {
+        this.y = y;
+    }
+
+    public double getWidth() {
+        return width;
+    }
+
+    public void setWidth(double width) {
+        this.width = width;
+    }
+
+    public double getHeight() {
+        return height;
+    }
+
+    public void setHeight(double height) {
+        this.height = height;
     }
 
     @Override
-    public void draw(GraphicsContext gc) {
-
+    public Node getNode() {
+        if (rect == null) {
+            rect = new Rectangle(x, y, width, height);
+            this.rect.setStroke(getStrokeColor());
+            this.rect.setFill(getFillColor());
+        }
+        return this.rect;
     }
 }

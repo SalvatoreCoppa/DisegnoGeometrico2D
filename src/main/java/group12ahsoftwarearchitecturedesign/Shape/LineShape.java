@@ -4,7 +4,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 
-public class LineShape extends Line implements ShapeInterface {
+public class LineShape extends AbstractShape implements ShapeInterface {
 
     protected double x1;
     protected double x2;

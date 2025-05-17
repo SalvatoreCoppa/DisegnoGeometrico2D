@@ -1,7 +1,6 @@
 package group12ahsoftwarearchitecturedesign.Creator;
 
 import group12ahsoftwarearchitecturedesign.Shape.LineShape;
-import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.scene.paint.Color;
 
 public class LineCreator implements ShapeCreator{
