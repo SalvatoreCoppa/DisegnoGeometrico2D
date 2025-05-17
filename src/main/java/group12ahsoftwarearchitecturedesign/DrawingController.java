@@ -1,25 +1,32 @@
 package group12ahsoftwarearchitecturedesign;
 
-import java.net.URL;
-import java.util.ResourceBundle;
-import javafx.event.ActionEvent;
+import group12ahsoftwarearchitecturedesign.Creator.EllipseCreator;
+import group12ahsoftwarearchitecturedesign.Creator.LineCreator;
+import group12ahsoftwarearchitecturedesign.Creator.RectCreator;
+import group12ahsoftwarearchitecturedesign.Creator.ShapeCreator;
+import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import group12ahsoftwarearchitecturedesign.Strategy.DrawingStrategy;
+import group12ahsoftwarearchitecturedesign.Strategy.EllipseStrategy;
+import group12ahsoftwarearchitecturedesign.Strategy.LineStrategy;
+import group12ahsoftwarearchitecturedesign.Strategy.RectStrategy;
+import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.ColorPicker;
-import javafx.scene.control.MenuItem;
 import javafx.scene.control.MenuButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.shape.Rectangle;
-import javafx.scene.shape.Line;
-import javafx.scene.shape.Ellipse;
+import javafx.stage.FileChooser;
+import java.io.File;
+import java.net.URL;
+import java.util.List;
+import java.util.ResourceBundle;
 
-/**
- * Controller principale per la gestione del disegno di forme su un'area di lavoro.
- * Permette all'utente di selezionare e disegnare rettangoli, ellissi e linee con colori personalizzati.
- */
+
 public class DrawingController implements Initializable {
+
     @FXML
-    private AnchorPane anchorPane;
+    private MenuButton menuShapes;
 
     @FXML
     private ColorPicker colorPickerFill;
@@ -28,96 +35,109 @@ public class DrawingController implements Initializable {
     private ColorPicker colorPickerOutline;
 
     @FXML
-    private MenuItem rectangleButton;
+    private AnchorPane anchorPane;
 
-    @FXML
-    private MenuItem ellipseButton;
+    private DrawingModel model;
+    private DrawingStrategy strategy;
+    protected ShapeCreator creator;
 
-    @FXML
-    private MenuItem lineButton;
-
-    @FXML
-    private MenuButton menuShapes;
-
-    /**
-     * Inizializza il controller collegando gli eventi dei pulsanti del menu alle rispettive funzioni di disegno.
-     *
-     * @param url            L'URL del file FXML.
-     * @param rb Risorse utilizzate per l'internazionalizzazione (non utilizzato in questo caso).
-     */
     @Override
-    public void initialize(URL url, ResourceBundle rb) {
-        // Collegamento eventi ai MenuItem
-        rectangleButton.setOnAction(this::createNewRectangle);
-        ellipseButton.setOnAction(this::createNewEllipse);
-        lineButton.setOnAction(this::createNewLine);
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        model = new DrawingModel();
+        creator = null;
+        strategy = null;
+
+        setupModelListener();
+        setupSceneClickReset();
+        setupColorPickers();
     }
 
-    /**
-     * Restituisce il pannello principale (AnchorPane) dove vengono disegnate le forme.
-     *
-     * @return AnchorPane contenente le forme disegnate.
-     */
+    private void setupModelListener() {
+        model.getShapes().addListener((ListChangeListener<ShapeInterface>) change -> {
+            while (change.next()) {
+                if (change.wasAdded()) {
+                    for (ShapeInterface shape : change.getAddedSubList()) {
+                        anchorPane.getChildren().add(shape.getNode());
+                    }
+                }
+                if (change.wasRemoved()) {
+                    for (ShapeInterface shape : change.getRemoved()) {
+                        anchorPane.getChildren().remove(shape.getNode());
+                    }
+                }
+            }
+        });
+    }
+
+    private void setupSceneClickReset() {
+        anchorPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene != null) {
+                newScene.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
+                    if (!anchorPane.localToScene(anchorPane.getBoundsInLocal())
+                            .contains(event.getSceneX(), event.getSceneY())) {
+                        if (strategy != null) {
+                            strategy.reset();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private void setupColorPickers() {
+        colorPickerOutline.setOnAction(e -> {
+            if (strategy != null) {
+                strategy.setStrokeColor(colorPickerOutline.getValue());
+            }
+        });
+
+        colorPickerFill.setOnAction(e -> {
+            if (strategy != null) {
+                strategy.setFillColor(colorPickerFill.getValue());
+            }
+        });
+    }
+
+    private void setStrategy(DrawingStrategy newStrategy) {
+        if (this.strategy != null) {
+            System.out.println(">> Reset della strategy precedente");
+            this.strategy.reset();
+        }
+        this.strategy = newStrategy;
+        System.out.println(">> Nuova strategy impostata: " + strategy.getClass().getSimpleName());
+        updateStrategyColors();
+    }
+
     public AnchorPane getAnchorPane() {
         return anchorPane;
     }
 
-    /**
-     * Crea e aggiunge una nuova linea all'area di disegno.
-     *
-     * @param event Evento di click associato alla voce di menu "Linea".
-     */
-    public void createNewLine(ActionEvent event) {
-        Line line = new Line(50, 50, 150, 150);
-        line.setStroke(colorPickerOutline.getValue());
-        anchorPane.getChildren().add(line);
-    }
-
-    /**
-     * Crea e aggiunge un nuovo rettangolo all'area di disegno.
-     *
-     * @param event Evento di click associato alla voce di menu "Rettangolo".
-     */
-    public void createNewRectangle(ActionEvent event) {
-        Rectangle rect = new Rectangle(100, 60);
-        rect.setStroke(colorPickerOutline.getValue());
-        rect.setFill(colorPickerFill.getValue());
-        rect.setX(50);
-        rect.setY(50);
-        anchorPane.getChildren().add(rect);
-    }
-
-    /**
-     * Crea e aggiunge una nuova ellisse all'area di disegno.
-     *
-     * @param event Evento di click associato alla voce di menu "Ellisse".
-     */
-    public void createNewEllipse(ActionEvent event) {
-        Ellipse ellipse = new Ellipse(75, 50);
-        ellipse.setCenterX(100);
-        ellipse.setCenterY(100);
-        ellipse.setStroke(colorPickerOutline.getValue());
-        ellipse.setFill(colorPickerFill.getValue());
-        anchorPane.getChildren().add(ellipse);
-    }
-
-    /**
-     * Metodo placeholder per la creazione di un nuovo file.
-     *
-     * @param event Evento associato alla creazione di un nuovo file.
-     */
-    public void newFile(javafx.event.ActionEvent event) {
-        System.out.println("Nuovo file creato.");
-    }
-
-    /**
-     * Metodo chiamato quando un disegno viene selezionato tramite un click del mouse.
-     *
-     * @param event Evento del mouse associato alla selezione di una forma.
-     */
     @FXML
-    public void drawingSelected(javafx.scene.input.MouseEvent event) {
-        System.out.println("Disegno selezionato.");
+    public void createNewLine() {
+        DrawingStrategy newStrategy = new LineStrategy(model, new LineCreator());
+        setStrategy(newStrategy);
+    }
+
+    @FXML
+    public void createNewRectangle() {
+        DrawingStrategy newStrategy = new RectStrategy(model, new RectCreator());
+        setStrategy(newStrategy);
+    }
+
+    @FXML
+    public void createNewEllipse() {
+        DrawingStrategy newStrategy = new EllipseStrategy(model, new EllipseCreator());
+        setStrategy(newStrategy);
+    }
+
+    private void updateStrategyColors() {
+        strategy.setStrokeColor(colorPickerOutline.getValue());
+        strategy.setFillColor(colorPickerFill.getValue());
+    }
+
+    @FXML
+    private void drawingSelected(MouseEvent event) {
+        strategy.handleClick(event.getX(), event.getY());
     }
 
 }
