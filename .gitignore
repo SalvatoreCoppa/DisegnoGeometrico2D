@@ -1,0 +1,38 @@
+# === Java build ===
+*.class
+*.jar
+*.war
+*.ear
+target/
+bin/
+out/
+
+# === IntelliJ IDEA ===
+.idea/
+*.iml
+*.iws
+*.ipr
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/dictionaries
+.idea/dataSources/
+.idea/dataSources.ids
+.idea/gradle.xml
+.idea/libraries/
+
+# === OS specific ===
+.DS_Store         # macOS
+Thumbs.db         # Windows
+ehthumbs.db       # Windows
+
+# === Logs and temp ===
+*.log
+*.tmp
+
+# === Git ===
+*.orig
+*.swp
+
+# === Maven/Gradle wrapper ===
+.mvn/
+.gradle/
