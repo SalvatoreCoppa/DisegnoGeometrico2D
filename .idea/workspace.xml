@@ -4,32 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/EllipseCreator.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Creator/EllipseCreator.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/EllipseShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/FXMLDocumentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/LineCreator.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Creator/LineCreator.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/LineShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/LineShape.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/RectCreator.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Creator/RectCreator.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/RectShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/RectShape.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/ShapeCreator.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Creator/ShapeCreator.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/ShapeInterface.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/ShapeInterface.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/DisegnoGeometrico.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/DisegnoGeometrico.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/EllipseCreator.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/EllipseShape.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/FXMLDocumentController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/LineCreator.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/LineShape.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/RectCreator.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/RectShape.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/ShapeCreator.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/ShapeInterface.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/module-info.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/module-info.class" afterDir="false" />
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="US-01 implementata">
+      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -154,11 +130,24 @@
       <workItem from="1747482183749" duration="678000" />
       <workItem from="1747482882884" duration="285000" />
       <workItem from="1747483180412" duration="79000" />
-      <workItem from="1747483272752" duration="2030000" />
+      <workItem from="1747483272752" duration="2380000" />
     </task>
+    <task id="LOCAL-00001" summary="US-01 implementata">
+      <option name="closed" value="true" />
+      <created>1747485516575</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1747485516575</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="US-01 implementata" />
+    <option name="LAST_COMMIT_MESSAGE" value="US-01 implementata" />
   </component>
 </project>

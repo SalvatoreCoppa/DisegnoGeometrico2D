@@ -1,7 +1,6 @@
 package group12ahsoftwarearchitecturedesign;
 
-import javafx.scene.control.ColorPicker;
-import javafx.scene.paint.Color;
+
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
@@ -10,12 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.ColorPicker;
-import javafx.scene.paint.Color;
-import javafx.stage.Stage;
-import org.junit.jupiter.api.Test;
-import org.testfx.framework.junit5.ApplicationTest;
-import static org.junit.jupiter.api.Assertions.*;
+
 
 public class DrawingControllerTest extends ApplicationTest {
 
