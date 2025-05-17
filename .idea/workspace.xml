@@ -6,10 +6,11 @@
   <component name="ChangeListManager">
     <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="US-01 implementata">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DisegnoGeometrico.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DisegnoGeometrico.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/DisegnoGeometrico.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/DisegnoGeometrico.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/DrawingController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/DrawingController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/group12ahsoftwarearchitecturedesign/DrawingControllerTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/group12ahsoftwarearchitecturedesign/DrawingControllerTest.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -136,7 +137,8 @@
       <workItem from="1747483180412" duration="79000" />
       <workItem from="1747483272752" duration="2824000" />
       <workItem from="1747486151329" duration="60000" />
-      <workItem from="1747486216824" duration="1782000" />
+      <workItem from="1747486216824" duration="2872000" />
+      <workItem from="1747489154892" duration="697000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -154,7 +156,15 @@
       <option name="project" value="LOCAL" />
       <updated>1747485716978</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="US-01 implementata">
+      <option name="closed" value="true" />
+      <created>1747488073089</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1747488073089</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
