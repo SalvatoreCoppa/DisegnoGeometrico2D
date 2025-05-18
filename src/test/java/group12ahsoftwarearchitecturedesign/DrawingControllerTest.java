@@ -181,4 +181,35 @@ public class DrawingControllerTest extends ApplicationTest {
 
     // testSaveDrawingToFileMock(): Gabriele Balestrieri
 
+    /**
+     * Testa il metodo di salvataggio del disegno su file.
+     * <p>
+     * Simula la creazione di un rettangolo e l'invocazione del metodo di salvataggio.
+     * Non verifica la scrittura reale su file, ma assicura che non vengano
+     * lanciate eccezioni durante l'esecuzione.
+     * <p>
+     * Nota: Questo test richiede l'interazione dell'utente sul FileChooser per evitare di usare mocking.
+     */
+    @Test
+    public void testSaveDrawingToFileMock() {
+        // Aggiunge un rettangolo da salvare
+        interact(() -> {
+            controller.createNewRectangle();
+        });
+
+        moveTo("#anchorPane");
+        clickOn("#anchorPane", javafx.scene.input.MouseButton.PRIMARY);
+
+        // Mock del file chooser e salvataggio
+        // In questo esempio, solo chiamiamo il metodo senza verificare il file effettivo
+        // Per test reali si consiglia PowerMockito per mockare FileChooser
+
+        interact(() -> {
+            try {
+                controller.saveDrawingToFile();
+            } catch (Exception e) {
+                fail("Il metodo di salvataggio non dovrebbe lanciare eccezioni");
+            }
+        });
+    }
 }
