@@ -1,6 +1,8 @@
 package group12ahsoftwarearchitecturedesign;
 
 
+import javafx.scene.control.ColorPicker;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
@@ -44,5 +46,52 @@ public class DrawingControllerTest extends ApplicationTest {
         assertTrue(controller.getAnchorPane().getChildren().isEmpty(),
                 "L'area di disegno dovrebbe essere vuota all'avvio");
     }
+
+    /**
+     * Test che verifica indirettamente la selezione di una forma dal menu
+     * tramite la creazione di una nuova strategia e un clic sull'area di disegno.
+     * Controlla che la forma venga effettivamente aggiunta all'AnchorPane.
+     */
+    @Test
+    public void testSelectShapeFromMenuIndirectly() {
+        // Verifica indiretta: cambia strategy e simula click
+        interact(() -> controller.createNewRectangle());
+
+        moveTo("#anchorPane");
+        clickOn("#anchorPane", javafx.scene.input.MouseButton.PRIMARY);
+
+        assertFalse(controller.getAnchorPane().getChildren().isEmpty(),
+                "Il rettangolo selezionato tramite il menu dovrebbe essere stato disegnato");
+    }
+
+    /**
+     * Test che verifica la creazione di una linea tramite due clic sull'AnchorPane.
+     * Assicura che dopo i due clic venga aggiunta una nuova forma (linea) al pannello.
+     */
+    @Test
+    public void testCreateLineAddsShape() {
+        interact(() -> controller.createNewLine());
+
+        // Simula due clic sull'AnchorPane per creare una linea
+        moveTo("#anchorPane");
+        clickOn("#anchorPane", javafx.scene.input.MouseButton.PRIMARY); // primo punto
+        clickOn("#anchorPane", javafx.scene.input.MouseButton.PRIMARY); // secondo punto
+
+        assertFalse(controller.getAnchorPane().getChildren().isEmpty(), "Una linea dovrebbe essere stata aggiunta dopo due clic");
+    }
+
+    // testCreateRectAddsShape() : Antonio Graziosi
+
+    // testCreateEllipseAddsShape(): Simone Borrelli
+
+    // testColorPickerChangesStrokeColor(): Antonio Graziosi
+
+    // testColorPickerChangesFillColor(): Simone Borrelli
+
+    // testCreateRectangleWithFillColor(): Simone Borrelli
+
+    // testSetFillAndStrokeBeforeDrawing(): Antonio Graziosi
+
+    // testSaveDrawingToFileMock(): Gabriele Balestrieri
 
 }

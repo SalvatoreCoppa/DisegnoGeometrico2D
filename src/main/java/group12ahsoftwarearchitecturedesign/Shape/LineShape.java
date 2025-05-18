@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * Rappresenta una linea come implementazione concreta di {@link AbstractShape}.
- * Incapsula le coordinate e lo stile del tratto della linea.
+ * Incapsula le coordinate e il colore del tratto della linea.
  */
 public class LineShape extends AbstractShape implements ShapeInterface,SerializableShape{
     private double x1;
@@ -109,9 +109,24 @@ public class LineShape extends AbstractShape implements ShapeInterface,Serializa
 
     /**
      * Restituisce il nodo JavaFX corrispondente alla linea.
-     * Il nodo viene creato una sola volta e riutilizzato per ottimizzare le prestazioni.
+     * Il nodo viene creato una sola volta e poi riutilizzato per migliorarne l'efficienza.
      *
-     * @return Istanza di {@link Line} configurata con le coordinate e il colore del bordo.
+     * @return il nodo JavaFX rappresentante la linea
+     */
+    @Override
+    public Node getNode() {
+        if (line == null) {
+            line = new Line(x1, y1, x2, y2);
+            line.setStroke(getStrokeColor());
+        }
+        return this.line;
+    }
+
+    /**
+     * Restituisce una rappresentazione serializzabile della forma come mappa di proprietà.
+     * Utile per il salvataggio o esportazione in formati strutturati (es. JSON).
+     *
+     * @return mappa contenente le proprietà della linea
      */
     public Map<String, Object> toSerializableMap() {
         Map<String, Object> map = new HashMap<>();
@@ -128,13 +143,4 @@ public class LineShape extends AbstractShape implements ShapeInterface,Serializa
         return map;
     }
 
-
-    @Override
-    public Node getNode() {
-        if (line == null) {
-            line = new Line(x1, y1, x2, y2);
-            line.setStroke(getStrokeColor());
-        }
-        return this.line;
-    }
 }

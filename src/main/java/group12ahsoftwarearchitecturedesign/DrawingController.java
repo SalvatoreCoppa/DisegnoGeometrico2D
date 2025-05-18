@@ -25,7 +25,11 @@ import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 
-
+/**
+ * Controller principale per la gestione del disegno.
+ * Gestisce l'interazione utente, la selezione della forma,
+ * la gestione dei colori e il salvataggio dei disegni.
+ */
 public class DrawingController implements Initializable {
 
     @FXML
@@ -44,6 +48,10 @@ public class DrawingController implements Initializable {
     private DrawingStrategy strategy;
     protected ShapeCreator creator;
 
+    /**
+     * Inizializza il controller, configurando il modello,
+     * i listener e i selettori di colore.
+     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         model = new DrawingModel();
@@ -55,6 +63,9 @@ public class DrawingController implements Initializable {
         setupColorPickers();
     }
 
+    /**
+     * Configura il listener per aggiornare la vista quando le forme cambiano nel modello.
+     */
     private void setupModelListener() {
         model.getShapes().addListener((ListChangeListener<ShapeInterface>) change -> {
             while (change.next()) {
@@ -72,6 +83,9 @@ public class DrawingController implements Initializable {
         });
     }
 
+    /**
+     * Configura il reset della strategia di disegno se si clicca fuori dall'area di disegno.
+     */
     private void setupSceneClickReset() {
         anchorPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (newScene != null) {
@@ -87,6 +101,10 @@ public class DrawingController implements Initializable {
         });
     }
 
+    /**
+     * Imposta i listener per i color picker di riempimento e bordo,
+     * aggiornando i colori della strategia corrente.
+     */
     private void setupColorPickers() {
         colorPickerOutline.setOnAction(e -> {
             if (strategy != null) {
@@ -101,6 +119,10 @@ public class DrawingController implements Initializable {
         });
     }
 
+    /**
+     * Imposta la nuova strategia di disegno,
+     * resettando quella precedente se presente.
+     */
     private void setStrategy(DrawingStrategy newStrategy) {
         if (this.strategy != null) {
             System.out.println(">> Reset della strategy precedente");
@@ -115,34 +137,52 @@ public class DrawingController implements Initializable {
         return anchorPane;
     }
 
+    /**
+     * Azione invocata per iniziare a disegnare una linea.
+     */
     @FXML
     public void createNewLine() {
         DrawingStrategy newStrategy = new LineStrategy(model, new LineCreator());
         setStrategy(newStrategy);
     }
 
+    /**
+     * Azione invocata per iniziare a disegnare un rettangolo.
+     */
     @FXML
     public void createNewRectangle() {
         DrawingStrategy newStrategy = new RectStrategy(model, new RectCreator());
         setStrategy(newStrategy);
     }
 
+    /**
+     * Azione invocata per iniziare a disegnare un'ellisse.
+     */
     @FXML
     public void createNewEllipse() {
         DrawingStrategy newStrategy = new EllipseStrategy(model, new EllipseCreator());
         setStrategy(newStrategy);
     }
 
+    /**
+     * Aggiorna i colori della strategia corrente con quelli scelti nei color picker.
+     */
     private void updateStrategyColors() {
         strategy.setStrokeColor(colorPickerOutline.getValue());
         strategy.setFillColor(colorPickerFill.getValue());
     }
 
+    /**
+     * Gestisce il click sul pannello di disegno, inoltrando le coordinate alla strategia.
+     */
     @FXML
     private void drawingSelected(MouseEvent event) {
         strategy.handleClick(event.getX(), event.getY());
     }
 
+    /**
+     * Salva il disegno corrente su file JSON tramite dialogo di salvataggio.
+     */
     @FXML
     public void saveDrawingToFile() {
         FileChooser fileChooser = new FileChooser();
@@ -165,6 +205,10 @@ public class DrawingController implements Initializable {
     }
 
 
+    /**
+     * Crea un nuovo file di disegno,
+     * chiedendo all'utente se salvare prima di cancellare.
+     */
     @FXML
     public void newFile() {
         if (!anchorPane.getChildren().isEmpty()) {
