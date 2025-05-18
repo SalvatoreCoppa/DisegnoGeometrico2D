@@ -4,7 +4,10 @@ import javafx.scene.Node;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Ellipse;
 
-public class EllipseShape extends AbstractShape {
+import java.util.HashMap;
+import java.util.Map;
+
+public class EllipseShape extends AbstractShape implements ShapeInterface, SerializableShape {
     private double centerX;
     private double centerY;
     private double radiusX;
@@ -49,6 +52,28 @@ public class EllipseShape extends AbstractShape {
 
     public void setRadiusY(double radiusY) {
         this.radiusY = radiusY;
+    }
+
+    public Map<String, Object> toSerializableMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("type", "Ellipse");
+        map.put("centerX", getCenterX());
+        map.put("centerY", getCenterY());
+        map.put("radiusX", getRadiusX());
+        map.put("radiusY", getRadiusY());
+
+        if (getStrokeColor() != null) {
+            map.put("strokeColor", getStrokeColor().toString());
+        } else {
+            map.put("strokeColor", "none");
+        }
+
+        if (getFillColor() != null) {
+            map.put("fillColor", getFillColor().toString());
+        } else {
+            map.put("fillColor", "none");
+        }
+        return map;
     }
 
     @Override

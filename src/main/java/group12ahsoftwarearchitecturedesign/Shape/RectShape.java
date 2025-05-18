@@ -4,7 +4,10 @@ import javafx.scene.Node;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
-public class RectShape extends AbstractShape {
+import java.util.HashMap;
+import java.util.Map;
+
+public class RectShape extends AbstractShape implements ShapeInterface, SerializableShape {
     private double x;
     private double y;
     private double width;
@@ -60,4 +63,17 @@ public class RectShape extends AbstractShape {
         }
         return this.rect;
     }
+    public Map<String, Object> toSerializableMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("type", "Rectangle");
+        map.put("X", getX());
+        map.put("Y", getY());
+        map.put("width", getWidth() );
+        map.put("height", getHeight());
+        map.put("strokeColor", getStrokeColor().toString());
+        map.put("fillColor", getFillColor().toString());
+
+        return map;
+    }
+
 }

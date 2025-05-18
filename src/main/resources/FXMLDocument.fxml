@@ -215,7 +215,7 @@
                                              <children>
                                                 <VBox>
                                                    <children>
-                                                      <Button fx:id="newFile" mnemonicParsing="false" style="-fx-background-color: transparent;">
+                                                      <Button fx:id="newFile" mnemonicParsing="false" onAction="#newFile" style="-fx-background-color: transparent;">
                                                          <graphic>
                                                             <ImageView accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" smooth="false">
                                                                <image>
@@ -236,7 +236,7 @@
                                                 </VBox>
                                                 <VBox>
                                                    <children>
-                                                      <Button fx:id="newFile1" mnemonicParsing="false" style="-fx-background-color: transparent;">
+                                                      <Button fx:id="saveFile" mnemonicParsing="false" onAction="#saveDrawingToFile" style="-fx-background-color: transparent;">
                                                          <graphic>
                                                             <ImageView accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" smooth="false">
                                                                <image>

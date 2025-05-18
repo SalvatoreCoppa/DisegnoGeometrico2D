@@ -1,5 +1,8 @@
 package group12ahsoftwarearchitecturedesign;
 
+import group12ahsoftwarearchitecturedesign.Command.DrawingCommand;
+import group12ahsoftwarearchitecturedesign.Command.NewDrawingCommand;
+import group12ahsoftwarearchitecturedesign.Command.SaveCommand;
 import group12ahsoftwarearchitecturedesign.Creator.EllipseCreator;
 import group12ahsoftwarearchitecturedesign.Creator.LineCreator;
 import group12ahsoftwarearchitecturedesign.Creator.RectCreator;
@@ -140,4 +143,56 @@ public class DrawingController implements Initializable {
         strategy.handleClick(event.getX(), event.getY());
     }
 
+    @FXML
+    public void saveDrawingToFile() {
+        FileChooser fileChooser = new FileChooser();
+        if (!anchorPane.getChildren().isEmpty()){
+            fileChooser.setTitle("Salva disegno");
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("File JSON", "*.json")); // cambia da PNG a JSON
+
+            File file = fileChooser.showSaveDialog(anchorPane.getScene().getWindow());
+
+            if (file != null) {
+                FileManager fileManager = new FileManager();
+
+
+                List<ShapeInterface> shapes = model.getShapes();
+
+                SaveCommand saveCommand = new SaveCommand(fileManager, shapes, file);
+                saveCommand.execute();
+            }
+        }
+    }
+
+
+    @FXML
+    public void newFile() {
+        if (!anchorPane.getChildren().isEmpty()) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION);
+            alert.setTitle("Conferma");
+            alert.setHeaderText("Vuoi salvare il disegno corrente prima di creare un nuovo file?");
+            alert.setContentText("Scegli un'opzione:");
+
+            javafx.scene.control.ButtonType buttonTypeSave = new javafx.scene.control.ButtonType("Salva");
+            javafx.scene.control.ButtonType buttonTypeDontSave = new javafx.scene.control.ButtonType("Non salvare");
+            javafx.scene.control.ButtonType buttonTypeCancel = new javafx.scene.control.ButtonType("Annulla", javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
+
+            alert.getButtonTypes().setAll(buttonTypeSave, buttonTypeDontSave, buttonTypeCancel);
+
+            java.util.Optional<javafx.scene.control.ButtonType> result = alert.showAndWait();
+
+            if (result.isPresent()) {
+                if (result.get() == buttonTypeSave) {
+                    saveDrawingToFile();
+                    anchorPane.getChildren().clear();
+                } else if (result.get() == buttonTypeDontSave) {
+                    anchorPane.getChildren().clear();
+                }
+
+            }
+        } else {
+            DrawingCommand newCommand = new NewDrawingCommand(model);
+            newCommand.execute();
+        }
+    }
 }

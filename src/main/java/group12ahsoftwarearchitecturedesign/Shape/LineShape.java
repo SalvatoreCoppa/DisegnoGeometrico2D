@@ -4,11 +4,14 @@ import javafx.scene.Node;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Rappresenta una linea come implementazione concreta di {@link AbstractShape}.
  * Incapsula le coordinate e lo stile del tratto della linea.
  */
-public class LineShape extends AbstractShape {
+public class LineShape extends AbstractShape implements ShapeInterface,SerializableShape{
     private double x1;
     private double y1;
     private double x2;
@@ -110,6 +113,22 @@ public class LineShape extends AbstractShape {
      *
      * @return Istanza di {@link Line} configurata con le coordinate e il colore del bordo.
      */
+    public Map<String, Object> toSerializableMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("type", "Line");
+        map.put("X1", getX1());
+        map.put("X2", getX2());
+        map.put("Y1", getY1());
+        map.put("Y2", getY2());
+        if (getStrokeColor() != null) {
+            map.put("strokeColor", getStrokeColor().toString());
+        } else {
+            map.put("strokeColor", "none");
+        }
+        return map;
+    }
+
+
     @Override
     public Node getNode() {
         if (line == null) {
