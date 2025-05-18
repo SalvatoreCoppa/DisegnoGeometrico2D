@@ -20,6 +20,7 @@ import javafx.scene.control.MenuButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.FileChooser;
+
 import java.io.File;
 import java.net.URL;
 import java.util.List;
@@ -32,21 +33,17 @@ import java.util.ResourceBundle;
  */
 public class DrawingController implements Initializable {
 
+    protected ShapeCreator creator;
     @FXML
     private MenuButton menuShapes;
-
     @FXML
     private ColorPicker colorPickerFill;
-
     @FXML
     private ColorPicker colorPickerOutline;
-
     @FXML
     private AnchorPane anchorPane;
-
     private DrawingModel model;
     private DrawingStrategy strategy;
-    protected ShapeCreator creator;
 
     /**
      * Inizializza il controller, configurando il modello,
@@ -186,7 +183,7 @@ public class DrawingController implements Initializable {
     @FXML
     public void saveDrawingToFile() {
         FileChooser fileChooser = new FileChooser();
-        if (!anchorPane.getChildren().isEmpty()){
+        if (!anchorPane.getChildren().isEmpty()) {
             fileChooser.setTitle("Salva disegno");
             fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("File JSON", "*.json")); // cambia da PNG a JSON
 
