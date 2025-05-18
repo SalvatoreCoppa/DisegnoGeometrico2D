@@ -179,8 +179,6 @@ public class DrawingControllerTest extends ApplicationTest {
         assertFalse(controller.getAnchorPane().getChildren().isEmpty());
     }
 
-    // testSaveDrawingToFileMock(): Gabriele Balestrieri
-
     /**
      * Testa il metodo di salvataggio del disegno su file.
      * <p>

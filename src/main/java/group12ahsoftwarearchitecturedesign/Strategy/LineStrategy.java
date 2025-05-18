@@ -62,7 +62,6 @@ public class LineStrategy implements DrawingStrategy {
      */
     @Override
     public void handleClick(double x, double y) {
-        System.out.println("Click ricevuto - firstClickDone: " + firstClickDone);
         if (!firstClickDone) {
             startX = x;
             startY = y;

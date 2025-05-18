@@ -122,11 +122,9 @@ public class DrawingController implements Initializable {
      */
     private void setStrategy(DrawingStrategy newStrategy) {
         if (this.strategy != null) {
-            System.out.println(">> Reset della strategy precedente");
             this.strategy.reset();
         }
         this.strategy = newStrategy;
-        System.out.println(">> Nuova strategy impostata: " + strategy.getClass().getSimpleName());
         updateStrategyColors();
     }
 
