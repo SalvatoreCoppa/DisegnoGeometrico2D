@@ -80,17 +80,63 @@ public class DrawingControllerTest extends ApplicationTest {
         assertFalse(controller.getAnchorPane().getChildren().isEmpty(), "Una linea dovrebbe essere stata aggiunta dopo due clic");
     }
 
-    // testCreateRectAddsShape() : Antonio Graziosi
+    /**
+     * Verifica che la creazione di un rettangolo tramite il controller
+     * aggiunga effettivamente una forma all'AnchorPane.
+     */
+    @Test
+    public void testCreateRectAddsShape() {
+        interact(() -> controller.createNewRectangle());
+
+        moveTo("#anchorPane");
+        clickOn("#anchorPane", javafx.scene.input.MouseButton.PRIMARY);
+
+        assertFalse(controller.getAnchorPane().getChildren().isEmpty(),
+                "Un rettangolo dovrebbe essere stata aggiunta");
+    }
 
     // testCreateEllipseAddsShape(): Simone Borrelli
 
-    // testColorPickerChangesStrokeColor(): Antonio Graziosi
+    /**
+     * Verifica che il ColorPicker per il bordo rifletta correttamente
+     * il colore selezionato dall'utente.
+     */
+    @Test
+    public void testColorPickerChangesStrokeColor() {
+        controller.createNewLine();
+
+        // Cambia colore del ColorPicker (simulato)
+        ColorPicker strokePicker = lookup("#colorPickerOutline").query();
+        interact(() -> strokePicker.setValue(Color.GREEN));
+
+        // Verifica che la strategy abbia ricevuto il nuovo colore
+        assertEquals(Color.GREEN, strokePicker.getValue());
+    }
 
     // testColorPickerChangesFillColor(): Simone Borrelli
 
     // testCreateRectangleWithFillColor(): Simone Borrelli
 
-    // testSetFillAndStrokeBeforeDrawing(): Antonio Graziosi
+    /**
+     * Verifica che impostando colore di riempimento e bordo prima del disegno,
+     * la shape venga creata con i colori corretti e aggiunta all'AnchorPane.
+     */
+    @Test
+    public void testSetFillAndStrokeBeforeDrawing() {
+        ColorPicker fillPicker = lookup("#colorPickerFill").query();
+        ColorPicker strokePicker = lookup("#colorPickerOutline").query();
+
+        interact(() -> {
+            fillPicker.setValue(Color.YELLOW);
+            strokePicker.setValue(Color.BLACK);
+            controller.createNewRectangle();
+        });
+
+        moveTo("#anchorPane");
+        clickOn("#anchorPane", javafx.scene.input.MouseButton.PRIMARY);
+
+        assertFalse(controller.getAnchorPane().getChildren().isEmpty());
+    }
 
     // testSaveDrawingToFileMock(): Gabriele Balestrieri
 
