@@ -1,16 +1,16 @@
 package group12ahsoftwarearchitecturedesign;
 
 
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
-import static org.junit.jupiter.api.Assertions.*;
 
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Classe di test per {@link DrawingController}, utilizza TestFX per testare l'interfaccia grafica.
@@ -95,7 +95,19 @@ public class DrawingControllerTest extends ApplicationTest {
                 "Un rettangolo dovrebbe essere stata aggiunta");
     }
 
-    // testCreateEllipseAddsShape(): Simone Borrelli
+    /**
+     * Verifica che la creazione di un'ellisse aggiunga una forma all'AnchorPane.
+     */
+    @Test
+    public void testCreateEllipseAddsShape() {
+        interact(() -> controller.createNewEllipse());
+
+        moveTo("#anchorPane");
+        clickOn("#anchorPane", javafx.scene.input.MouseButton.PRIMARY);
+
+        assertFalse(controller.getAnchorPane().getChildren().isEmpty(),
+                "Un'ellisse dovrebbe essere stata aggiunta");
+    }
 
     /**
      * Verifica che il ColorPicker per il bordo rifletta correttamente
@@ -113,9 +125,38 @@ public class DrawingControllerTest extends ApplicationTest {
         assertEquals(Color.GREEN, strokePicker.getValue());
     }
 
-    // testColorPickerChangesFillColor(): Simone Borrelli
+    /**
+     * Verifica che la modifica del colore di riempimento tramite ColorPicker
+     * aggiorni correttamente il valore selezionato.
+     */
+    @Test
+    public void testColorPickerChangesFillColor() {
+        controller.createNewEllipse();
+        ColorPicker fillPicker = lookup("#colorPickerFill").query();
 
-    // testCreateRectangleWithFillColor(): Simone Borrelli
+        interact(() -> fillPicker.setValue(Color.BLUE));
+
+        // Verifica che il ColorPicker abbia aggiornato il colore
+        assertEquals(Color.BLUE, fillPicker.getValue());
+    }
+
+    /**
+     * Verifica che creando un rettangolo con un colore di riempimento impostato,
+     * la forma venga aggiunta correttamente all'AnchorPane dopo il click.
+     */
+    @Test
+    public void testCreateRectangleWithFillColor() {
+        ColorPicker fillPicker = lookup("#colorPickerFill").query();
+        interact(() -> fillPicker.setValue(Color.RED));
+
+        interact(() -> controller.createNewRectangle());
+
+        // Simula click sull'AnchorPane a coordinate (200, 200)
+        moveTo("#anchorPane");
+        clickOn("#anchorPane", javafx.scene.input.MouseButton.PRIMARY);
+
+        assertFalse(controller.getAnchorPane().getChildren().isEmpty(), "Un rettangolo dovrebbe essere stato aggiunto");
+    }
 
     /**
      * Verifica che impostando colore di riempimento e bordo prima del disegno,
