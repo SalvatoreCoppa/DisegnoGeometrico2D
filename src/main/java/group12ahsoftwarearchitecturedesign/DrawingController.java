@@ -188,12 +188,8 @@ public class DrawingController implements Initializable {
             File file = fileChooser.showSaveDialog(anchorPane.getScene().getWindow());
 
             if (file != null) {
-                FileManager fileManager = new FileManager();
-
-
                 List<ShapeInterface> shapes = model.getShapes();
-
-                SaveCommand saveCommand = new SaveCommand(fileManager, shapes, file);
+                DrawingCommand saveCommand = new SaveCommand(shapes, file);
                 saveCommand.execute();
             }
         }

@@ -28,12 +28,11 @@ public class SaveCommand implements DrawingCommand {
     /**
      * Costruttore del comando di salvataggio.
      *
-     * @param receiver L'oggetto incaricato del salvataggio (tipicamente un {@link FileManager}).
      * @param shapes La lista delle forme da salvare.
      * @param file Il file di destinazione in cui scrivere i dati.
      */
-    public SaveCommand(FileManager receiver, List<ShapeInterface> shapes, File file) {
-        this.receiver = receiver;
+    public SaveCommand( List<ShapeInterface> shapes, File file) {
+        this.receiver = new FileManager();
         this.shapes = shapes;
         this.file = file;
     }
