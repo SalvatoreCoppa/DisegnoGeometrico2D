@@ -13,7 +13,7 @@ import java.util.Map;
  * di contorno e riempimento. Fornisce anche un nodo JavaFX per la visualizzazione
  * e una mappa serializzabile per l'esportazione.
  */
-public class RectShape extends AbstractShape implements ShapeInterface, SerializableShape {
+public class RectShape extends AbstractShape implements  SerializableShape {
     private double x;
     private double y;
     private double width;

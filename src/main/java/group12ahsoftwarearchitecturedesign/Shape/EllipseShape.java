@@ -20,7 +20,7 @@ import java.util.Map;
  * @see ShapeInterface
  * @see SerializableShape
  */
-public class EllipseShape extends AbstractShape implements ShapeInterface, SerializableShape {
+public class EllipseShape extends AbstractShape implements  SerializableShape {
 
     private double centerX;
     private double centerY;

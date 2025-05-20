@@ -11,7 +11,7 @@ import java.util.Map;
  * Rappresenta una linea come implementazione concreta di {@link AbstractShape}.
  * Incapsula le coordinate e il colore del tratto della linea.
  */
-public class LineShape extends AbstractShape implements ShapeInterface,SerializableShape{
+public class LineShape extends AbstractShape implements SerializableShape{
     private double x1;
     private double y1;
     private double x2;
