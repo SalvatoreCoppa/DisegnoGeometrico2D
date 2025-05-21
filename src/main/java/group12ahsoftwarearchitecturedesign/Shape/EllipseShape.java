@@ -10,17 +10,16 @@ import java.util.Map;
 /**
  * La classe {@code EllipseShape} rappresenta una forma geometrica di tipo ellisse.
  * <p>
- * Estende {@code AbstractShape} e implementa le interfacce {@code ShapeInterface} e {@code SerializableShape}.
+ * Estende {@code AbstractShape} e implementa l'interfaccia {@code SerializableShape}.
  * Fornisce metodi per la gestione delle proprietà geometriche (centro e raggi),
  * la serializzazione in mappa e la generazione del nodo grafico JavaFX.
  * </p>
  *
  * @author Group12
  * @see AbstractShape
- * @see ShapeInterface
  * @see SerializableShape
  */
-public class EllipseShape extends AbstractShape implements  SerializableShape {
+public class EllipseShape extends AbstractShape implements SerializableShape {
 
     private double centerX;
     private double centerY;
@@ -31,12 +30,12 @@ public class EllipseShape extends AbstractShape implements  SerializableShape {
     /**
      * Costruttore della classe {@code EllipseShape}.
      *
-     * @param centerX      coordinata X del centro dell'ellisse
-     * @param centerY      coordinata Y del centro dell'ellisse
-     * @param radiusX      raggio orizzontale dell'ellisse
-     * @param radiusY      raggio verticale dell'ellisse
-     * @param strokeColor  colore del contorno
-     * @param fillColor    colore di riempimento
+     * @param centerX     coordinata X del centro dell'ellisse
+     * @param centerY     coordinata Y del centro dell'ellisse
+     * @param radiusX     raggio orizzontale dell'ellisse
+     * @param radiusY     raggio verticale dell'ellisse
+     * @param strokeColor colore del contorno
+     * @param fillColor   colore di riempimento
      */
     public EllipseShape(double centerX, double centerY, double radiusX, double radiusY, Color strokeColor, Color fillColor) {
         super(strokeColor, fillColor);
@@ -48,6 +47,7 @@ public class EllipseShape extends AbstractShape implements  SerializableShape {
 
     /**
      * Restituisce la coordinata X del centro.
+     *
      * @return la coordinata X del centro dell'ellisse
      */
     public double getCenterX() {
@@ -56,6 +56,7 @@ public class EllipseShape extends AbstractShape implements  SerializableShape {
 
     /**
      * Imposta la coordinata X del centro.
+     *
      * @param centerX nuova coordinata X
      */
     public void setCenterX(double centerX) {
@@ -64,6 +65,7 @@ public class EllipseShape extends AbstractShape implements  SerializableShape {
 
     /**
      * Restituisce la coordinata Y del centro.
+     *
      * @return la coordinata Y del centro dell'ellisse
      */
     public double getCenterY() {
@@ -72,6 +74,7 @@ public class EllipseShape extends AbstractShape implements  SerializableShape {
 
     /**
      * Imposta la coordinata Y del centro.
+     *
      * @param centerY nuova coordinata Y
      */
     public void setCenterY(double centerY) {
@@ -80,6 +83,7 @@ public class EllipseShape extends AbstractShape implements  SerializableShape {
 
     /**
      * Restituisce il raggio orizzontale dell'ellisse.
+     *
      * @return il raggio X
      */
     public double getRadiusX() {
@@ -88,6 +92,7 @@ public class EllipseShape extends AbstractShape implements  SerializableShape {
 
     /**
      * Imposta il raggio orizzontale dell'ellisse.
+     *
      * @param radiusX nuovo raggio X
      */
     public void setRadiusX(double radiusX) {
@@ -96,6 +101,7 @@ public class EllipseShape extends AbstractShape implements  SerializableShape {
 
     /**
      * Restituisce il raggio verticale dell'ellisse.
+     *
      * @return il raggio Y
      */
     public double getRadiusY() {
@@ -104,6 +110,7 @@ public class EllipseShape extends AbstractShape implements  SerializableShape {
 
     /**
      * Imposta il raggio verticale dell'ellisse.
+     *
      * @param radiusY nuovo raggio Y
      */
     public void setRadiusY(double radiusY) {

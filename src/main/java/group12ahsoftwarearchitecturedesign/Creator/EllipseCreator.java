@@ -20,13 +20,13 @@ public class EllipseCreator implements ShapeCreator {
     /**
      * Crea una nuova istanza di {@code EllipseShape} utilizzando le coordinate e i colori specificati.
      *
-     * @param x1           coordinata X del primo punto (iniziale)
-     * @param y1           coordinata Y del primo punto (iniziale)
-     * @param x2           coordinata X del secondo punto (finale)
-     * @param y2           coordinata Y del secondo punto (finale)
-     * @param strokeColor  colore del contorno dell'ellisse
-     * @param fillColor    colore di riempimento dell'ellisse
-     * @return             una nuova istanza di {@code EllipseShape} che implementa {@code ShapeInterface}
+     * @param x1          coordinata X del primo punto (iniziale)
+     * @param y1          coordinata Y del primo punto (iniziale)
+     * @param x2          coordinata X del secondo punto (finale)
+     * @param y2          coordinata Y del secondo punto (finale)
+     * @param strokeColor colore del contorno dell'ellisse
+     * @param fillColor   colore di riempimento dell'ellisse
+     * @return una nuova istanza di {@code EllipseShape} che implementa {@code ShapeInterface}
      */
     @Override
     public ShapeInterface createShape(double x1, double y1, double x2, double y2, Color strokeColor, Color fillColor) {

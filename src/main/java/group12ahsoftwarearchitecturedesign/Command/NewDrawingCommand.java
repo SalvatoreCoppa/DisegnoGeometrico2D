@@ -11,7 +11,9 @@ import group12ahsoftwarearchitecturedesign.DrawingModel;
  * <p>Fa parte del pattern Command, in cui ogni azione è incapsulata in una classe separata.</p>
  */
 public class NewDrawingCommand implements DrawingCommand {
-    /** Il modello dei dati che rappresenta il disegno. */
+    /**
+     * Il modello dei dati che rappresenta il disegno.
+     */
     private final DrawingModel model;
 
     /**

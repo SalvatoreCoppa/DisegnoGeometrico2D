@@ -16,22 +16,28 @@ import java.util.List;
  */
 public class SaveCommand implements DrawingCommand {
 
-    /** Il ricevitore responsabile della logica di salvataggio su file. */
+    /**
+     * Il ricevitore responsabile della logica di salvataggio su file.
+     */
     private final FileManager receiver;
 
-    /** Il file su cui salvare le forme. */
+    /**
+     * Il file su cui salvare le forme.
+     */
     private final File file;
 
-    /** La lista delle forme da salvare. */
+    /**
+     * La lista delle forme da salvare.
+     */
     private final List<ShapeInterface> shapes;
 
     /**
      * Costruttore del comando di salvataggio.
      *
      * @param shapes La lista delle forme da salvare.
-     * @param file Il file di destinazione in cui scrivere i dati.
+     * @param file   Il file di destinazione in cui scrivere i dati.
      */
-    public SaveCommand( List<ShapeInterface> shapes, File file) {
+    public SaveCommand(List<ShapeInterface> shapes, File file) {
         this.receiver = new FileManager();
         this.shapes = shapes;
         this.file = file;
