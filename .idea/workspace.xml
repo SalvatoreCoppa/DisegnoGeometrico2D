@@ -9,6 +9,8 @@
   <component name="ChangeListManager">
     <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Modifiche UI">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -72,7 +74,7 @@
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Problems&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
     &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
     &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
     &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
@@ -177,7 +179,7 @@
       <workItem from="1747896190653" duration="16000" />
       <workItem from="1747915839107" duration="186000" />
       <workItem from="1747929623326" duration="50000" />
-      <workItem from="1747943498012" duration="1132000" />
+      <workItem from="1747943498012" duration="4259000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -275,7 +277,23 @@
       <option name="project" value="LOCAL" />
       <updated>1747944626242</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="Modifiche UI">
+      <option name="closed" value="true" />
+      <created>1747944672738</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1747944672738</updated>
+    </task>
+    <task id="LOCAL-00014" summary="Modifiche UI">
+      <option name="closed" value="true" />
+      <created>1747944695530</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1747944695530</updated>
+    </task>
+    <option name="localTasksCounter" value="15" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
