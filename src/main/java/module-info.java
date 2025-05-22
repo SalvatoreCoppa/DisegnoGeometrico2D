@@ -11,4 +11,6 @@ module group12ahsoftwarearchitecturedesign {
     opens group12ahsoftwarearchitecturedesign.Creator to javafx.fxml;
     exports group12ahsoftwarearchitecturedesign.Shape;
     opens group12ahsoftwarearchitecturedesign.Shape to javafx.fxml;
+    exports group12ahsoftwarearchitecturedesign.TargetJson;
+    opens group12ahsoftwarearchitecturedesign.TargetJson to javafx.fxml;
 }

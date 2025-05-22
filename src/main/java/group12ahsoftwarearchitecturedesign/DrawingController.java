@@ -37,6 +37,7 @@ import java.util.ResourceBundle;
  * </p>
  */
 public class DrawingController implements Initializable {
+    //
     private Node selectedShape = null;
     private final CommandHistory commandHistory = new CommandHistory();
     @FXML
