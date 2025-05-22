@@ -34,5 +34,4 @@ ehthumbs.db       # Windows
 *.swp
 
 # === Maven/Gradle wrapper ===
-.mvn/
 .gradle/
