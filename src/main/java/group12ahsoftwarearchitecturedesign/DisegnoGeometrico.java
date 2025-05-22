@@ -17,6 +17,16 @@ import java.net.URL;
 public class DisegnoGeometrico extends Application {
 
     /**
+     * Metodo main, punto di ingresso dell'applicazione.
+     * Chiama {@code launch(args)} per avviare il ciclo di vita JavaFX.
+     *
+     * @param args Argomenti da linea di comando (non utilizzati).
+     */
+    public static void main(String[] args) {
+        launch(args);
+    }
+
+    /**
      * Punto di ingresso dell'applicazione JavaFX.
      * Carica il file FXML, imposta l'icona, il titolo e mostra la finestra principale.
      *
@@ -47,15 +57,5 @@ public class DisegnoGeometrico extends Application {
         stage.setTitle("Group 12 - DisegnoGeometrico");
         stage.setScene(scene);
         stage.show();
-    }
-
-    /**
-     * Metodo main, punto di ingresso dell'applicazione.
-     * Chiama {@code launch(args)} per avviare il ciclo di vita JavaFX.
-     *
-     * @param args Argomenti da linea di comando (non utilizzati).
-     */
-    public static void main(String[] args) {
-        launch(args);
     }
 }

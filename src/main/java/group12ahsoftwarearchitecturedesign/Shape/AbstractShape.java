@@ -5,7 +5,7 @@ import javafx.scene.paint.Color;
 
 /**
  * Classe astratta che fornisce un'implementazione base per oggetti di tipo ShapeInterface.
- *
+ * <p>
  * Contiene le proprietà comuni a tutte le forme grafiche, come il colore del contorno (stroke)
  * e il colore di riempimento (fill), oltre ai metodi per accedervi e modificarli.
  * Le classi concrete devono implementare il metodo getNode(), che restituisce
@@ -19,7 +19,7 @@ public abstract class AbstractShape implements ShapeInterface {
      * Costruttore protetto che inizializza i colori della forma.
      *
      * @param strokeColor colore del contorno
-     * @param fillColor colore di riempimento
+     * @param fillColor   colore di riempimento
      */
     protected AbstractShape(Color strokeColor, Color fillColor) {
         this.strokeColor = strokeColor;
