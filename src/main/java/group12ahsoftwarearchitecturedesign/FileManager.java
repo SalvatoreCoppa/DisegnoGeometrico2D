@@ -1,7 +1,7 @@
 package group12ahsoftwarearchitecturedesign;
 
-import group12ahsoftwarearchitecturedesign.Shape.SerializableShape;
-import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import group12ahsoftwarearchitecturedesign.Shape.*;
+import group12ahsoftwarearchitecturedesign.Target.AdapterJson;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -26,6 +26,8 @@ public class FileManager {
      *               solo quelli che implementano anche {@link SerializableShape}.
      * @param file   Il file su cui verranno salvate le informazioni serializzate.
      */
+
+
     public void saveToFile(List<ShapeInterface> shapes, File file) {
         List<Map<String, Object>> serializedShapes = new ArrayList<>();
 
@@ -35,48 +37,25 @@ public class FileManager {
             }
         }
 
-        String json = toJson(serializedShapes);
-
         try (FileWriter writer = new FileWriter(file)) {
-            writer.write(json);
+            writer.write(new AdapterJson().SerializeToJson(serializedShapes));
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
+
     /**
-     * Converte una lista di mappe (ognuna rappresentante una forma serializzata) in una stringa JSON.
+     * Carica da file una lista di forme serializzate in formato JSON.
+     * Crea le istanze appropriate in base al tipo specificato nel JSON.
      *
-     * @param shapes Lista di mappe con le proprietà serializzate delle forme.
-     * @return Una stringa in formato JSON rappresentante tutte le forme.
+     * @param file File da cui leggere le forme.
+     * @return Lista di oggetti ShapeInterface deserializzati.
      */
-    private String toJson(List<Map<String, Object>> shapes) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("[\n");
-        for (int i = 0; i < shapes.size(); i++) {
-            Map<String, Object> shape = shapes.get(i);
-            sb.append("  {\n");
-            int j = 0;
-            for (Map.Entry<String, Object> entry : shape.entrySet()) {
-                sb.append("    \"").append(entry.getKey()).append("\": ");
-                Object value = entry.getValue();
-                if (value instanceof Number) {
-                    sb.append(value);
-                } else {
-                    sb.append("\"").append(value.toString()).append("\"");
-                }
-                if (++j < shape.size()) {
-                    sb.append(",");
-                }
-                sb.append("\n");
-            }
-            sb.append("  }");
-            if (i < shapes.size() - 1) {
-                sb.append(",");
-            }
-            sb.append("\n");
-        }
-        sb.append("]");
-        return sb.toString();
+    public List<ShapeInterface> loadFromFile(File file) {
+        List<ShapeInterface> shapes = new ArrayList<>();
+        shapes=new AdapterJson().DeserializeFromJson(file);
+        return shapes;
     }
 }
+

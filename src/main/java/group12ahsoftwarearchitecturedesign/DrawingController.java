@@ -13,8 +13,10 @@ import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.MenuButton;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.FileChooser;
 
@@ -35,7 +37,7 @@ import java.util.ResourceBundle;
  * </p>
  */
 public class DrawingController implements Initializable {
-
+    private Node selectedShape = null;
     private final CommandHistory commandHistory = new CommandHistory();
     @FXML
     private MenuButton menuShapes;
@@ -97,6 +99,23 @@ public class DrawingController implements Initializable {
             }
         });
     }
+    private void ShapeSelection(Node shape) {
+        shape.setOnMouseClicked(event -> {
+            if (event.getButton() != MouseButton.SECONDARY) {
+                return;
+            }
+            event.consume();
+
+            for (Node node : anchorPane.getChildren()) {
+                node.setStyle("");
+            }
+
+            shape.setStyle("-fx-stroke: black; -fx-stroke-width: 2; -fx-stroke-dash-array: 4 4;");
+
+            selectedShape = shape;
+        });
+    }
+
 
     /**
      * Configura il listener del modello per aggiungere o rimuovere elementi dalla vista.
@@ -106,6 +125,7 @@ public class DrawingController implements Initializable {
             while (change.next()) {
                 if (change.wasAdded()) {
                     for (ShapeInterface shape : change.getAddedSubList()) {
+                        ShapeSelection(shape.getNode());
                         anchorPane.getChildren().add(shape.getNode());
                     }
                 }
@@ -230,6 +250,34 @@ public class DrawingController implements Initializable {
             DrawingCommand newCommand = new NewDrawingCommand(model);
             newCommand.execute();
         }
+    }
+    private void showAlert(Alert.AlertType type, String title, String content) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
+    @FXML
+    public void openDrawingFromFile() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open Drawing File");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON files", "*.json"));
+
+        File selectedFile = fileChooser.showOpenDialog(null);
+
+        if (selectedFile == null) {
+            showAlert(Alert.AlertType.ERROR, "Errore", "Nessun file selezionato.");
+            return;
+        }
+
+        if (!selectedFile.getName().toLowerCase().endsWith(".json")) {
+            showAlert(Alert.AlertType.ERROR, "Errore", "È possibile aprire solo file .json.");
+            return;
+        }
+
+        DrawingCommand openCommand = new LoadDrawingCommand(selectedFile, model.getShapes());
+        openCommand.execute();
     }
 
     /**
