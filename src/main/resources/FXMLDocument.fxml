@@ -230,11 +230,11 @@
                                                             <children>
                                                 <VBox layoutX="72.0" layoutY="10.0">
                                                    <children>
-                                                      <Button fx:id="loadFile" mnemonicParsing="false" style="-fx-background-color: transparent;">
+                                                      <Button fx:id="openFile" mnemonicParsing="false" onAction="#openDrawingFromFile" style="-fx-background-color: transparent;">
                                                          <graphic>
-                                                            <ImageView fx:id="openFile" accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" onDragDetected="#openDrawingFromFile" pickOnBounds="true" preserveRatio="true" smooth="false">
+                                                            <ImageView accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" smooth="false">
                                                                <image>
-                                                                  <Image url="@img/loadfile.png" />
+                                                                  <Image url="@img/openfile.png" />
                                                                </image>
                                                             </ImageView>
                                                          </graphic>
