@@ -1,7 +1,7 @@
 package group12ahsoftwarearchitecturedesign;
 
 import group12ahsoftwarearchitecturedesign.Shape.*;
-import group12ahsoftwarearchitecturedesign.Target.AdapterJson;
+import group12ahsoftwarearchitecturedesign.TargetJson.AdapterJson;
 
 import java.io.File;
 import java.io.FileWriter;
