@@ -1,32 +1,33 @@
 package group12ahsoftwarearchitecturedesign.Creator;
 
-import group12ahsoftwarearchitecturedesign.Shape.LineShape;
 import group12ahsoftwarearchitecturedesign.Shape.RectShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.scene.paint.Color;
 
 /**
- * Implementazione concreta dell'interfaccia {@link ShapeCreator} per la creazione di rettangoli.
- * Utilizza il pattern Factory per generare oggetti {@link RectShape}.
+ * {@code RectCreator} è una classe concreta che implementa l'interfaccia {@link ShapeCreator}.
+ *
+ * <p>La sua responsabilità è creare istanze di {@link RectShape}, che rappresentano rettangoli
+ * con posizione, dimensioni e colori specificati.</p>
+ *
+ * <p>Questa classe fa parte del pattern <strong>Factory Method</strong>, permettendo di
+ * astrarre la logica di creazione delle figure geometriche dal codice che le utilizza.</p>
  */
 public class RectCreator implements ShapeCreator {
 
     /**
-     * Crea un nuovo oggetto RectShape utilizzando le coordinate e i colori specificati.
+     * Crea un nuovo rettangolo con i parametri forniti.
      *
-     * @param x1 coordinata x del punto di applicazione (es. angolo superiore sinistro)
-     * @param y1 coordinata y del punto di applicazione
-     * @param x2 larghezza del rettangolo
-     * @param y2 altezza del rettangolo
-     * @param strokeColor colore del contorno della forma
-     * @param fillColor colore di riempimento della forma
-     * @return un oggetto ShapeInterface che rappresenta un rettangolo
+     * @param x           coordinata X dell'angolo superiore sinistro
+     * @param y           coordinata Y dell'angolo superiore sinistro
+     * @param width       larghezza del rettangolo
+     * @param height      altezza del rettangolo
+     * @param strokeColor colore del contorno
+     * @param fillColor   colore di riempimento
+     * @return un'istanza di {@link RectShape} che implementa {@link ShapeInterface}
      */
-    public ShapeInterface createShape(double x1, double y1, double x2, double y2, Color strokeColor, Color fillColor){
-        return new RectShape(x1, y1, x2, y2, strokeColor, fillColor);
+    @Override
+    public ShapeInterface createShape(double x, double y, double width, double height, Color strokeColor, Color fillColor) {
+        return new RectShape(x, y, width, height, strokeColor, fillColor);
     }
-
-
-
-    
 }

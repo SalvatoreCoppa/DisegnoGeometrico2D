@@ -5,24 +5,29 @@ import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.scene.paint.Color;
 
 /**
- * Implementazione concreta dell'interfaccia {@link ShapeCreator} per la creazione di linee.
- * Utilizza il pattern Factory per generare oggetti {@link LineShape}.
+ * {@code LineCreator} è una classe concreta che implementa l'interfaccia {@link ShapeCreator}.
+ *
+ * <p>Si occupa della creazione di nuove istanze di {@link LineShape}, rappresentanti linee geometriche
+ * tra due punti specificati.</p>
+ *
+ * <p>Fa parte del pattern <strong>Factory Method</strong>, permettendo di delegare la logica
+ * di creazione delle figure geometriche a classi specializzate.</p>
  */
 public class LineCreator implements ShapeCreator {
 
     /**
-     * Crea una nuova istanza di {@link LineShape} con i parametri specificati.
+     * Crea una nuova linea con estremi e colore specificati.
      *
-     * @param x1           Coordinata X del punto iniziale della linea.
-     * @param y1           Coordinata Y del punto iniziale della linea.
-     * @param x2           Coordinata X del punto finale della linea.
-     * @param y2           Coordinata Y del punto finale della linea.
-     * @param strokeColor  Colore del bordo della linea.
-     * @param fillColor    Colore di riempimento (non utilizzato per le linee, ma mantenuto per compatibilità).
-     * @return Una nuova istanza di {@link LineShape}.
+     * @param x1          coordinata X del punto iniziale
+     * @param y1          coordinata Y del punto iniziale
+     * @param x2          coordinata X del punto finale
+     * @param y2          coordinata Y del punto finale
+     * @param strokeColor colore del contorno (linea)
+     * @param fillColor   non utilizzato per le linee, può essere ignorato
+     * @return un'istanza di {@link LineShape} che implementa {@link ShapeInterface}
      */
+    @Override
     public ShapeInterface createShape(double x1, double y1, double x2, double y2, Color strokeColor, Color fillColor) {
         return new LineShape(x1, y1, x2, y2, strokeColor);
     }
-
 }
