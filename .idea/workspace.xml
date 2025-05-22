@@ -4,10 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Disegno interattivo e refactoring del flusso di disegno">
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Modifica gitignore">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/img/undo.png" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -69,7 +68,7 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Problems",
+    "project.structure.last.edited": "Modules",
     "project.structure.proportion": "0.15",
     "project.structure.side.proportion": "0.2",
     "settings.editor.selected.configurable": "preferences.pluginManager",
@@ -78,10 +77,11 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\.mvn\wrapper" />
+      <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\.mvn" />
       <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\resources\img" />
       <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\resources" />
       <recent name="C:\Users\sasyc\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\resources\img" />
-      <recent name="C:\Users\sasyc\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign" />
     </key>
   </component>
   <component name="RunManager" selected="Application.DisegnoGeometrico">
@@ -139,7 +139,7 @@
       <workItem from="1747489154892" duration="697000" />
       <workItem from="1747816446685" duration="1795000" />
       <workItem from="1747832421323" duration="9602000" />
-      <workItem from="1747930140321" duration="8807000" />
+      <workItem from="1747930140321" duration="11935000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -181,7 +181,23 @@
       <option name="project" value="LOCAL" />
       <updated>1747938590642</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="Aggiunta undo a DocumentFXML">
+      <option name="closed" value="true" />
+      <created>1747939201349</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1747939201349</updated>
+    </task>
+    <task id="LOCAL-00007" summary="Modifica gitignore">
+      <option name="closed" value="true" />
+      <created>1747945111001</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1747945111001</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -201,6 +217,8 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="US-01 implementata" />
     <MESSAGE value="Disegno interattivo e refactoring del flusso di disegno" />
-    <option name="LAST_COMMIT_MESSAGE" value="Disegno interattivo e refactoring del flusso di disegno" />
+    <MESSAGE value="Aggiunta undo a DocumentFXML" />
+    <MESSAGE value="Modifica gitignore" />
+    <option name="LAST_COMMIT_MESSAGE" value="Modifica gitignore" />
   </component>
 </project>
