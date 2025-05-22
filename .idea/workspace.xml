@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AnalysisUIOptions">
+    <option name="SCOPE_TYPE" value="3" />
+  </component>
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="US-01 implementata">
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Reformat del codice e modifica commenti">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/DisegnoGeometrico.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/DisegnoGeometrico.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/DrawingController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/DrawingController.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/group12ahsoftwarearchitecturedesign/DrawingControllerTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/group12ahsoftwarearchitecturedesign/DrawingControllerTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -62,6 +61,8 @@
   &quot;keyToString&quot;: {
     &quot;Application.DisegnoGeometrico.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.DrawingControllerTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest.testCreateRectAddsShape.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest.testInitialDrawingAreaIsEmpty.executor&quot;: &quot;Run&quot;,
     &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
@@ -81,12 +82,14 @@
 }</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\sasyc\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Strategy" />
+      <recent name="C:\Users\sasyc\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Shape" />
+      <recent name="C:\Users\sasyc\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Creator" />
       <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\resources" />
       <recent name="C:\Users\sasyc\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\resources\img" />
-      <recent name="C:\Users\sasyc\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign" />
     </key>
   </component>
-  <component name="RunManager" selected="JUnit.DrawingControllerTest">
+  <component name="RunManager" selected="Application.DisegnoGeometrico">
     <configuration name="DisegnoGeometrico" type="Application" factoryName="Application">
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DisegnoGeometrico" />
       <module name="Group-12-AH-Software-Architecture-Design" />
@@ -109,8 +112,25 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration name="DrawingControllerTest.testInitialDrawingAreaIsEmpty" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="Group-12-AH-Software-Architecture-Design" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="METHOD_NAME" value="testInitialDrawingAreaIsEmpty" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.DrawingControllerTest.testInitialDrawingAreaIsEmpty" />
         <item itemvalue="JUnit.DrawingControllerTest" />
       </list>
     </recent_temporary>
@@ -138,7 +158,26 @@
       <workItem from="1747483272752" duration="2824000" />
       <workItem from="1747486151329" duration="60000" />
       <workItem from="1747486216824" duration="2872000" />
-      <workItem from="1747489154892" duration="697000" />
+      <workItem from="1747489154892" duration="2466000" />
+      <workItem from="1747491694158" duration="2429000" />
+      <workItem from="1747494297271" duration="49000" />
+      <workItem from="1747494356994" duration="980000" />
+      <workItem from="1747495459070" duration="4943000" />
+      <workItem from="1747566465851" duration="455000" />
+      <workItem from="1747566953306" duration="134000" />
+      <workItem from="1747567128355" duration="12000" />
+      <workItem from="1747567623213" duration="1173000" />
+      <workItem from="1747568886617" duration="299000" />
+      <workItem from="1747569629097" duration="511000" />
+      <workItem from="1747574673508" duration="124000" />
+      <workItem from="1747578450882" duration="1689000" />
+      <workItem from="1747592745340" duration="38000" />
+      <workItem from="1747674157934" duration="319000" />
+      <workItem from="1747815172848" duration="2546000" />
+      <workItem from="1747835322254" duration="1247000" />
+      <workItem from="1747896190653" duration="16000" />
+      <workItem from="1747915839107" duration="186000" />
+      <workItem from="1747929623326" duration="50000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -164,14 +203,77 @@
       <option name="project" value="LOCAL" />
       <updated>1747488073089</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="US-01 implementata">
+      <option name="closed" value="true" />
+      <created>1747490116957</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1747490116957</updated>
+    </task>
+    <task id="LOCAL-00005" summary="US-01 implementata">
+      <option name="closed" value="true" />
+      <created>1747490144091</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1747490144091</updated>
+    </task>
+    <task id="LOCAL-00006" summary="Aggiunta funzionalità linea">
+      <option name="closed" value="true" />
+      <created>1747490923951</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1747490923951</updated>
+    </task>
+    <task id="LOCAL-00007" summary="Aggiornamento controller">
+      <option name="closed" value="true" />
+      <created>1747494992554</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1747494992554</updated>
+    </task>
+    <task id="LOCAL-00008" summary="Aggiornamento documentazione e test">
+      <option name="closed" value="true" />
+      <created>1747567887899</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1747567887899</updated>
+    </task>
+    <task id="LOCAL-00009" summary="Reformat del codice e modifica commenti">
+      <option name="closed" value="true" />
+      <created>1747815848186</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1747815848186</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="US-01 implementata" />
-    <option name="LAST_COMMIT_MESSAGE" value="US-01 implementata" />
+    <MESSAGE value="Aggiunta funzionalità linea" />
+    <MESSAGE value="Aggiornamento controller" />
+    <MESSAGE value="Aggiornamento documentazione e test" />
+    <MESSAGE value="Reformat del codice e modifica commenti" />
+    <option name="LAST_COMMIT_MESSAGE" value="Reformat del codice e modifica commenti" />
   </component>
 </project>
