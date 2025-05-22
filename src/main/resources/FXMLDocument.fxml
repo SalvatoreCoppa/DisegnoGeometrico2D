@@ -147,6 +147,21 @@
                                                                                 <Insets left="-42.0"/>
                                                                             </HBox.margin>
                                                                         </MenuButton>
+                                                                        <Button fx:id="undoButton" mnemonicParsing="false" onAction="#undoAction" style="-fx-background-color: transparent;">
+                                                                            <graphic>
+                                                                                <ImageView fitHeight="30.0" fitWidth="24.0" preserveRatio="true" pickOnBounds="true">
+                                                                                    <image>
+                                                                                        <Image url="@img/undo.png" />
+                                                                                    </image>
+                                                                                </ImageView>
+                                                                            </graphic>
+                                                                            <HBox.margin>
+                                                                                <Insets left="10.0" />
+                                                                            </HBox.margin>
+                                                                            <cursor>
+                                                                                <Cursor fx:constant="HAND" />
+                                                                            </cursor>
+                                                                        </Button>
                                                                     </children>
                                                                     <cursor>
                                                                         <Cursor fx:constant="HAND"/>
@@ -376,8 +391,7 @@
             </VBox.margin>
             <content>
                 <AnchorPane fx:id="anchorPane" focusTraversable="true" maxHeight="1.7976931348623157E308"
-                            maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT"
-                            onMouseClicked="#drawingSelected" prefHeight="418.0" prefWidth="922.0">
+                            maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT">
                 </AnchorPane>
             </content>
         </ScrollPane>
