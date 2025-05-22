@@ -189,7 +189,7 @@
                                                                 </HBox>
                                                             </children>
                                                         </HBox>
-                                                        <Label alignment="CENTER" contentDisplay="CENTER" graphicTextGap="5.0" opacity="0.5" prefHeight="18.0" prefWidth="392.0" text="Toolbar">
+                                                        <Label alignment="CENTER" contentDisplay="CENTER" graphicTextGap="5.0" opacity="0.5" prefHeight="18.0" prefWidth="425.0" text="Toolbar">
                                                             <VBox.margin>
                                                                 <Insets top="15.0" />
                                                             </VBox.margin>
@@ -232,7 +232,7 @@
                                                    <children>
                                                       <Button fx:id="loadFile" mnemonicParsing="false" style="-fx-background-color: transparent;">
                                                          <graphic>
-                                                            <ImageView accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" smooth="false">
+                                                            <ImageView fx:id="openFile" accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" onDragDetected="#openDrawingFromFile" pickOnBounds="true" preserveRatio="true" smooth="false">
                                                                <image>
                                                                   <Image url="@img/loadfile.png" />
                                                                </image>
@@ -244,7 +244,7 @@
                                                       </Button>
                                                       <Pane>
                                                          <children>
-                                                            <Label alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutX="8.0" layoutY="-3.0" opacity="0.75" prefHeight="20.0" prefWidth="43.0" text="Load" textAlignment="CENTER" />
+                                                            <Label alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutX="8.0" layoutY="-3.0" opacity="0.75" prefHeight="20.0" prefWidth="43.0" text="Open" textAlignment="CENTER" />
                                                          </children>
                                                       </Pane>
                                                    </children>
@@ -283,15 +283,6 @@
                                                                             <cursor>
                                                                                 <Cursor fx:constant="HAND" />
                                                                             </cursor>
-                                                                        </Button>
-                                                                        <Button fx:id="openFile" mnemonicParsing="false" onAction="#openDrawingFromFile" style="-fx-background-color: transparent;">
-                                                                            <graphic>
-                                                                                <ImageView fitHeight="45.0" fitWidth="45.0">
-                                                                                    <image>
-                                                                                        <Image url="@img/openfile.png"/>
-                                                                                    </image>
-                                                                                </ImageView>
-                                                                            </graphic>
                                                                         </Button>
 
                                                                         <Pane>
