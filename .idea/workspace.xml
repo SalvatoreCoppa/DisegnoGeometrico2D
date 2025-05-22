@@ -4,9 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Modifica gitignore">
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Modifica pom.xml">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/undo.png" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -139,7 +138,7 @@
       <workItem from="1747489154892" duration="697000" />
       <workItem from="1747816446685" duration="1795000" />
       <workItem from="1747832421323" duration="9602000" />
-      <workItem from="1747930140321" duration="11935000" />
+      <workItem from="1747930140321" duration="13476000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -197,7 +196,23 @@
       <option name="project" value="LOCAL" />
       <updated>1747945111001</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="Modifica gitignore">
+      <option name="closed" value="true" />
+      <created>1747946713055</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1747946713055</updated>
+    </task>
+    <task id="LOCAL-00009" summary="Modifica pom.xml">
+      <option name="closed" value="true" />
+      <created>1747947673897</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1747947673897</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -219,6 +234,7 @@
     <MESSAGE value="Disegno interattivo e refactoring del flusso di disegno" />
     <MESSAGE value="Aggiunta undo a DocumentFXML" />
     <MESSAGE value="Modifica gitignore" />
-    <option name="LAST_COMMIT_MESSAGE" value="Modifica gitignore" />
+    <MESSAGE value="Modifica pom.xml" />
+    <option name="LAST_COMMIT_MESSAGE" value="Modifica pom.xml" />
   </component>
 </project>
