@@ -1,49 +1,41 @@
 package group12ahsoftwarearchitecturedesign.Strategy;
 
 import group12ahsoftwarearchitecturedesign.Creator.ShapeCreator;
-import group12ahsoftwarearchitecturedesign.DrawingModel;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import javafx.scene.Node;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Ellipse;
+
+import java.util.Optional;
 
 /**
- * {@code EllipseStrategy} è una strategia di disegno che permette la creazione e l'aggiunta
- * di ellissi al modello di disegno tramite click dell'utente.
- * <p>
- * Implementa l'interfaccia {@code DrawingStrategy} e utilizza un {@code ShapeCreator}
- * per istanziare ellissi con dimensioni predefinite.
- * </p>
- *
- * @author Group12
- * @see DrawingStrategy
- * @see ShapeCreator
- * @see DrawingModel
+ * Strategia di disegno per la creazione di ellissi.
+ * Gestisce la logica di inizializzazione, aggiornamento e creazione
+ * finale di un'ellisse, inclusa la sua visualizzazione durante il trascinamento.
  */
 public class EllipseStrategy implements DrawingStrategy {
 
-    // Raggio orizzontale e verticale predefiniti per l'ellisse
-    private static final double RADIUS_X = 50;
-    private static final double RADIUS_Y = 30;
-
-    private final DrawingModel model;
     private final ShapeCreator creator;
     private Color strokeColor;
     private Color fillColor;
 
+    private double startX;
+    private double startY;
+    private Ellipse previewEllipse = null;
+
     /**
-     * Costruttore della strategia per il disegno di ellissi.
+     * Costruttore della strategia. Riceve un oggetto creator per la creazione della figura finale.
      *
-     * @param model   il modello di disegno a cui verrà aggiunta la forma
-     * @param creator il creatore di forme che genera istanze di ellisse
+     * @param creator il factory method per la creazione dell'ellisse
      */
-    public EllipseStrategy(DrawingModel model, ShapeCreator creator) {
-        this.model = model;
+    public EllipseStrategy(ShapeCreator creator) {
         this.creator = creator;
     }
 
     /**
-     * Imposta il colore del contorno per l'ellisse da disegnare.
+     * Imposta il colore del contorno da usare per l'ellisse.
      *
-     * @param strokeColor colore del contorno
+     * @param strokeColor il colore del contorno
      */
     @Override
     public void setStrokeColor(Color strokeColor) {
@@ -51,9 +43,9 @@ public class EllipseStrategy implements DrawingStrategy {
     }
 
     /**
-     * Imposta il colore di riempimento per l'ellisse da disegnare.
+     * Imposta il colore di riempimento da usare per l'ellisse.
      *
-     * @param fillColor colore di riempimento
+     * @param fillColor il colore di riempimento
      */
     @Override
     public void setFillColor(Color fillColor) {
@@ -61,24 +53,80 @@ public class EllipseStrategy implements DrawingStrategy {
     }
 
     /**
-     * Gestisce il click dell'utente sulla tela: crea una nuova ellisse centrata
-     * nelle coordinate fornite con i colori e i raggi predefiniti, e la aggiunge al modello.
+     * Restituisce la figura di anteprima dell'ellisse attualmente in costruzione.
      *
-     * @param x coordinata X del punto cliccato
-     * @param y coordinata Y del punto cliccato
+     * @return il nodo JavaFX che rappresenta l'ellisse di anteprima
      */
     @Override
-    public void handleClick(double x, double y) {
-        ShapeInterface shape = creator.createShape(x, y, RADIUS_X, RADIUS_Y, strokeColor, fillColor);
-        model.addShape(shape);
+    public Node getPreviewShape() {
+        return previewEllipse;
     }
 
     /**
-     * Metodo previsto dall'interfaccia {@code DrawingStrategy}.
-     * Non implementa alcuna logica di reset in questa strategia.
+     * Gestisce l'inizio del disegno, creando l'ellisse di anteprima e salvando le coordinate iniziali.
+     *
+     * @param x coordinata X dove è stato premuto il mouse
+     * @param y coordinata Y dove è stato premuto il mouse
      */
     @Override
-    public void reset() {
-        // Nessuna azione necessaria per il reset in questa strategia
+    public void onMousePressed(double x, double y) {
+        startX = x;
+        startY = y;
+
+        previewEllipse = new Ellipse();
+        previewEllipse.setCenterX(x);
+        previewEllipse.setCenterY(y);
+        previewEllipse.setRadiusX(0);
+        previewEllipse.setRadiusY(0);
+        previewEllipse.setStroke(strokeColor);
+        previewEllipse.setFill(Color.TRANSPARENT);
+        previewEllipse.getStrokeDashArray().addAll(4.0, 4.0);
+    }
+
+    /**
+     * Aggiorna l'ellisse di anteprima mentre l'utente trascina il mouse.
+     * Calcola centro e raggi in base alle coordinate iniziali e attuali.
+     *
+     * @param x coordinata X corrente del mouse
+     * @param y coordinata Y corrente del mouse
+     */
+    @Override
+    public void onMouseDragged(double x, double y) {
+        if (previewEllipse != null) {
+            double centerX = (startX + x) / 2.0;
+            double centerY = (startY + y) / 2.0;
+            double radiusX = Math.abs(x - startX) / 2.0;
+            double radiusY = Math.abs(y - startY) / 2.0;
+
+            previewEllipse.setCenterX(centerX);
+            previewEllipse.setCenterY(centerY);
+            previewEllipse.setRadiusX(radiusX);
+            previewEllipse.setRadiusY(radiusY);
+        }
+    }
+
+    /**
+     * Conclude il disegno. Se i raggi dell'ellisse sono validi,
+     * crea la figura finale e la restituisce. Altrimenti non crea nulla.
+     *
+     * @param x coordinata X al rilascio del mouse
+     * @param y coordinata Y al rilascio del mouse
+     * @return la figura definitiva, oppure {@code Optional.empty()} se la figura è troppo piccola
+     */
+    @Override
+    public Optional<ShapeInterface> onMouseReleased(double x, double y) {
+        previewEllipse = null;
+
+        double centerX = (startX + x) / 2.0;
+        double centerY = (startY + y) / 2.0;
+        double radiusX = Math.abs(x - startX) / 2.0;
+        double radiusY = Math.abs(y - startY) / 2.0;
+
+        if (radiusX < 1 || radiusY < 1) {
+            return Optional.empty();
+        }
+
+        ShapeInterface shape = creator.createShape(centerX, centerY, radiusX, radiusY, strokeColor, fillColor);
+        return Optional.of(shape);
     }
 }

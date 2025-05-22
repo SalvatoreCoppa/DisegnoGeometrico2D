@@ -32,6 +32,12 @@ public class DrawingModel {
         shapes.add(shape);
     }
 
+    public void removeShape(ShapeInterface shape) {
+        shapes.remove(shape);
+    }
+
+
+
     /**
      * Restituisce la lista osservabile delle forme disegnate.
      *

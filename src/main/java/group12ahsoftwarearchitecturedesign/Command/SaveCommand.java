@@ -50,4 +50,15 @@ public class SaveCommand implements DrawingCommand {
     public void execute() {
         receiver.saveToFile(shapes, file);
     }
+
+    /**
+     * Il comando di salvataggio non è annullabile,
+     * pertanto questo metodo non esegue alcuna operazione.
+     */
+    @Override
+    public void undo() {
+        // Nessuna operazione
+    }
+
+
 }

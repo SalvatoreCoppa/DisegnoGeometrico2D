@@ -1,60 +1,39 @@
 package group12ahsoftwarearchitecturedesign.Strategy;
 
 import group12ahsoftwarearchitecturedesign.Creator.ShapeCreator;
-import group12ahsoftwarearchitecturedesign.DrawingModel;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import javafx.scene.Node;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
+
+import java.util.Optional;
 
 /**
  * Strategia di disegno per la creazione di rettangoli.
- * Quando l'utente clicca su una posizione, viene creato un rettangolo
- * con dimensioni predefinite e colori specificati, e aggiunto al modello.
+ * Gestisce la logica di inizializzazione, aggiornamento e creazione
+ * finale di un rettangolo, inclusa la sua visualizzazione durante il trascinamento.
  */
 public class RectStrategy implements DrawingStrategy {
 
-    /**
-     * Larghezza fissa del rettangolo da disegnare.
-     */
-    private static final double WIDTH = 100;
-
-    /**
-     * Altezza fissa del rettangolo da disegnare.
-     */
-    private static final double HEIGHT = 60;
-
-    /**
-     * Modello dei dati che contiene tutte le forme disegnate.
-     */
-    private final DrawingModel model;
-
-    /**
-     * Creatore di forme che genera l'oggetto ShapeInterface.
-     */
     private final ShapeCreator creator;
-
-    /**
-     * Colore del contorno del rettangolo.
-     */
     private Color strokeColor;
-
-    /**
-     * Colore di riempimento del rettangolo.
-     */
     private Color fillColor;
 
+    private double startX;
+    private double startY;
+    private Rectangle previewRect = null;
+
     /**
-     * Costruttore della strategia per disegnare rettangoli.
+     * Costruttore della strategia. Riceve un oggetto creator per la creazione della figura finale.
      *
-     * @param model   il modello in cui aggiungere le forme create
-     * @param creator il creatore responsabile della generazione della forma rettangolare
+     * @param creator il factory method per la creazione del rettangolo
      */
-    public RectStrategy(DrawingModel model, ShapeCreator creator) {
-        this.model = model;
+    public RectStrategy(ShapeCreator creator) {
         this.creator = creator;
     }
 
     /**
-     * Imposta il colore del contorno per il rettangolo.
+     * Imposta il colore del contorno da usare per il rettangolo.
      *
      * @param strokeColor il colore del contorno
      */
@@ -64,7 +43,7 @@ public class RectStrategy implements DrawingStrategy {
     }
 
     /**
-     * Imposta il colore di riempimento per il rettangolo.
+     * Imposta il colore di riempimento da usare per il rettangolo.
      *
      * @param fillColor il colore di riempimento
      */
@@ -74,24 +53,80 @@ public class RectStrategy implements DrawingStrategy {
     }
 
     /**
-     * Gestisce il clic dell'utente creando un rettangolo nella posizione specificata
-     * e lo aggiunge al modello.
+     * Restituisce la figura di anteprima del rettangolo attualmente in costruzione.
      *
-     * @param x la coordinata orizzontale del clic
-     * @param y la coordinata verticale del clic
+     * @return il nodo JavaFX che rappresenta il rettangolo di anteprima
      */
     @Override
-    public void handleClick(double x, double y) {
-        ShapeInterface shape = creator.createShape(x, y, WIDTH, HEIGHT, strokeColor, fillColor);
-        model.addShape(shape);
+    public Node getPreviewShape() {
+        return previewRect;
     }
 
     /**
-     * Reimposta lo stato interno della strategia.
-     * In questa implementazione non è richiesta alcuna azione.
+     * Gestisce l'inizio del disegno, creando il rettangolo di anteprima e salvando le coordinate iniziali.
+     *
+     * @param x coordinata X dove è stato premuto il mouse
+     * @param y coordinata Y dove è stato premuto il mouse
      */
     @Override
-    public void reset() {
-        // Nessuna operazione necessaria
+    public void onMousePressed(double x, double y) {
+        startX = x;
+        startY = y;
+
+        previewRect = new Rectangle();
+        previewRect.setX(x);
+        previewRect.setY(y);
+        previewRect.setWidth(0);
+        previewRect.setHeight(0);
+        previewRect.setStroke(strokeColor);
+        previewRect.setFill(Color.TRANSPARENT);
+        previewRect.getStrokeDashArray().addAll(4.0, 4.0);
+    }
+
+    /**
+     * Aggiorna il rettangolo di anteprima mentre l'utente trascina il mouse.
+     * Calcola posizione e dimensioni in base alle coordinate iniziali e attuali.
+     *
+     * @param x coordinata X corrente del mouse
+     * @param y coordinata Y corrente del mouse
+     */
+    @Override
+    public void onMouseDragged(double x, double y) {
+        if (previewRect != null) {
+            double px = Math.min(x, startX);
+            double py = Math.min(y, startY);
+            double pw = Math.abs(x - startX);
+            double ph = Math.abs(y - startY);
+
+            previewRect.setX(px);
+            previewRect.setY(py);
+            previewRect.setWidth(pw);
+            previewRect.setHeight(ph);
+        }
+    }
+
+    /**
+     * Conclude il disegno. Se larghezza o altezza risultano inferiori a 1,
+     * non viene creata alcuna figura. Altrimenti viene restituito il rettangolo finale.
+     *
+     * @param x coordinata X al rilascio del mouse
+     * @param y coordinata Y al rilascio del mouse
+     * @return la figura definitiva, oppure {@code Optional.empty()} se la figura è troppo piccola
+     */
+    @Override
+    public Optional<ShapeInterface> onMouseReleased(double x, double y) {
+        previewRect = null;
+
+        double px = Math.min(x, startX);
+        double py = Math.min(y, startY);
+        double pw = Math.abs(x - startX);
+        double ph = Math.abs(y - startY);
+
+        if (pw < 1 || ph < 1) {
+            return Optional.empty();
+        }
+
+        ShapeInterface shape = creator.createShape(px, py, pw, ph, strokeColor, fillColor);
+        return Optional.of(shape);
     }
 }
