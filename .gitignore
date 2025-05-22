@@ -33,3 +33,6 @@ ehthumbs.db       # Windows
 *.orig
 *.swp
 
+# === Maven/Gradle wrapper ===
+.mvn
+.gradle/
