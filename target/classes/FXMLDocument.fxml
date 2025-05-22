@@ -339,6 +339,16 @@
                                                                                 <Cursor fx:constant="HAND"/>
                                                                             </cursor>
                                                                         </Button>
+                                                                        <Button fx:id="openFile" mnemonicParsing="false" onAction="#openDrawingFromFile" style="-fx-background-color: transparent;">
+                                                                            <graphic>
+                                                                                <ImageView fitHeight="45.0" fitWidth="45.0">
+                                                                                    <image>
+                                                                                        <Image url="@img/openfile.png"/>
+                                                                                    </image>
+                                                                                </ImageView>
+                                                                            </graphic>
+                                                                        </Button>
+
                                                                         <Pane>
                                                                             <children>
                                                                                 <Label alignment="BOTTOM_CENTER"
