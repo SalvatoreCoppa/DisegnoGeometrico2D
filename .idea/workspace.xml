@@ -7,9 +7,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Reformat del codice e modifica commenti">
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Modifiche UI">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -178,6 +177,7 @@
       <workItem from="1747896190653" duration="16000" />
       <workItem from="1747915839107" duration="186000" />
       <workItem from="1747929623326" duration="50000" />
+      <workItem from="1747943498012" duration="1132000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -251,7 +251,31 @@
       <option name="project" value="LOCAL" />
       <updated>1747815848186</updated>
     </task>
-    <option name="localTasksCounter" value="10" />
+    <task id="LOCAL-00010" summary="Reformat del codice e modifica commenti">
+      <option name="closed" value="true" />
+      <created>1747943666500</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1747943666500</updated>
+    </task>
+    <task id="LOCAL-00011" summary="Reformat del codice e modifica commenti">
+      <option name="closed" value="true" />
+      <created>1747943741590</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1747943741590</updated>
+    </task>
+    <task id="LOCAL-00012" summary="Modifiche UI">
+      <option name="closed" value="true" />
+      <created>1747944626242</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1747944626242</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -274,6 +298,7 @@
     <MESSAGE value="Aggiornamento controller" />
     <MESSAGE value="Aggiornamento documentazione e test" />
     <MESSAGE value="Reformat del codice e modifica commenti" />
-    <option name="LAST_COMMIT_MESSAGE" value="Reformat del codice e modifica commenti" />
+    <MESSAGE value="Modifiche UI" />
+    <option name="LAST_COMMIT_MESSAGE" value="Modifiche UI" />
   </component>
 </project>
