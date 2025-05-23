@@ -12,18 +12,74 @@ import javafx.scene.paint.Color;
  * il nodo grafico JavaFX associato alla forma.
  */
 public abstract class AbstractShape implements ShapeInterface {
+    protected double x;
+    protected double y;
     private Color strokeColor;
     private Color fillColor;
 
     /**
-     * Costruttore protetto che inizializza i colori della forma.
+     * Costruttore base con posizione iniziale e colori.
      *
-     * @param strokeColor colore del contorno
-     * @param fillColor   colore di riempimento
+     * @param x posizione X iniziale
+     * @param y posizione Y iniziale
+     * @param strokeColor colore del bordo
+     * @param fillColor colore di riempimento
      */
-    protected AbstractShape(Color strokeColor, Color fillColor) {
+    protected AbstractShape(double x, double y, Color strokeColor, Color fillColor) {
+        this.x = x;
+        this.y = y;
         this.strokeColor = strokeColor;
         this.fillColor = fillColor;
+    }
+
+    /**
+     * Restituisce la coordinata X del punto di applicazione.
+     *
+     * @return Valore X del punto di applicazione.
+     */
+    public double getX() {
+        return x;
+    }
+
+    /**
+     * Imposta la coordinata X del punto di applicazione.
+     *
+     * @param x Nuovo valore X del punto di applicazione.
+     */
+    public void setX(double x) {
+        this.x = x;
+    }
+
+    /**
+     * Restituisce la coordinata Y del punto di applicazione.
+     *
+     * @return Valore Y del punto di applicazione.
+     */
+    public double getY() {
+        return y;
+    }
+
+    /**
+     * Imposta la coordinata Y del punto iniziale.
+     *
+     * @param y Nuovo valore X del punto iniziale.
+     */
+    public void setY(double y) {
+        this.y = y;
+    }
+
+    @Override
+    public void move(double dx, double dy) {
+        this.x += dx;
+        this.y += dy;
+        updateNodePosition();
+    }
+
+    @Override
+    public void setPosition(double x, double y) {
+        this.x = x;
+        this.y = y;
+        updateNodePosition();
     }
 
     /**
@@ -70,4 +126,10 @@ public abstract class AbstractShape implements ShapeInterface {
      */
     @Override
     public abstract Node getNode();
+
+    /**
+     * Metodo da implementare nelle sottoclassi per aggiornare
+     * la posizione del nodo grafico in base a (x, y).
+     */
+    protected abstract void updateNodePosition();
 }

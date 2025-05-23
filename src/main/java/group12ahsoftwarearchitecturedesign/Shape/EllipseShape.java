@@ -21,8 +21,6 @@ import java.util.Map;
  */
 public class EllipseShape extends AbstractShape implements SerializableShape {
 
-    private double centerX;
-    private double centerY;
     private double radiusX;
     private double radiusY;
     private Ellipse ellipse;
@@ -38,47 +36,9 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
      * @param fillColor   colore di riempimento
      */
     public EllipseShape(double centerX, double centerY, double radiusX, double radiusY, Color strokeColor, Color fillColor) {
-        super(strokeColor, fillColor);
-        this.centerX = centerX;
-        this.centerY = centerY;
+        super(centerX, centerY,strokeColor, fillColor);
         this.radiusX = radiusX;
         this.radiusY = radiusY;
-    }
-
-    /**
-     * Restituisce la coordinata X del centro.
-     *
-     * @return la coordinata X del centro dell'ellisse
-     */
-    public double getCenterX() {
-        return centerX;
-    }
-
-    /**
-     * Imposta la coordinata X del centro.
-     *
-     * @param centerX nuova coordinata X
-     */
-    public void setCenterX(double centerX) {
-        this.centerX = centerX;
-    }
-
-    /**
-     * Restituisce la coordinata Y del centro.
-     *
-     * @return la coordinata Y del centro dell'ellisse
-     */
-    public double getCenterY() {
-        return centerY;
-    }
-
-    /**
-     * Imposta la coordinata Y del centro.
-     *
-     * @param centerY nuova coordinata Y
-     */
-    public void setCenterY(double centerY) {
-        this.centerY = centerY;
     }
 
     /**
@@ -128,8 +88,8 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
     public Map<String, Object> toSerializableMap() {
         Map<String, Object> map = new HashMap<>();
         map.put("type", "Ellipse");
-        map.put("centerX", getCenterX());
-        map.put("centerY", getCenterY());
+        map.put("centerX", getX());
+        map.put("centerY", getY());
         map.put("radiusX", getRadiusX());
         map.put("radiusY", getRadiusY());
 
@@ -158,10 +118,19 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
     @Override
     public Node getNode() {
         if (ellipse == null) {
-            ellipse = new Ellipse(centerX, centerY, radiusX, radiusY);
+            ellipse = new Ellipse(x, y, radiusX, radiusY);
             this.ellipse.setStroke(getStrokeColor());
             this.ellipse.setFill(getFillColor());
         }
         return this.ellipse;
+    }
+
+    public void updateNodePosition(){
+        if(ellipse != null){
+            ellipse.setCenterX(x);
+            ellipse.setCenterY(y);
+            ellipse.setRadiusX(radiusX);
+            ellipse.setRadiusY(radiusY);
+        }
     }
 }

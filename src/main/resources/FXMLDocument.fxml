@@ -95,7 +95,7 @@
                                                                         </Button>
                                                                         <Pane>
                                                                             <children>
-                                                                                <Label alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Shapes" textAlignment="CENTER" />
+                                                                                <Label fx:id="shapesLabel" alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Shapes" textAlignment="CENTER" />
                                                                             </children>
                                                                         </Pane>
                                                                         <MenuButton fx:id="menuShapes" lineSpacing="2.0" mnemonicParsing="false" popupSide="RIGHT" prefHeight="35.0" prefWidth="71.0" style="-fx-background-color: transparent;">
@@ -228,27 +228,27 @@
                                                     <children>
                                                         <HBox prefHeight="64.0" prefWidth="133.0">
                                                             <children>
-                                                <VBox layoutX="72.0" layoutY="10.0">
-                                                   <children>
-                                                      <Button fx:id="openFile" mnemonicParsing="false" onAction="#openDrawingFromFile" style="-fx-background-color: transparent;">
-                                                         <graphic>
-                                                            <ImageView accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" smooth="false">
-                                                               <image>
-                                                                  <Image url="@img/openfile.png" />
-                                                               </image>
-                                                            </ImageView>
-                                                         </graphic>
-                                                         <cursor>
-                                                            <Cursor fx:constant="HAND" />
-                                                         </cursor>
-                                                      </Button>
-                                                      <Pane>
-                                                         <children>
-                                                            <Label alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutX="8.0" layoutY="-3.0" opacity="0.75" prefHeight="20.0" prefWidth="43.0" text="Open" textAlignment="CENTER" />
-                                                         </children>
-                                                      </Pane>
-                                                   </children>
-                                                </VBox>
+                                                                <VBox layoutX="72.0" layoutY="10.0">
+                                                                    <children>
+                                                                        <Button fx:id="openFile" mnemonicParsing="false" onAction="#openDrawingFromFile" style="-fx-background-color: transparent;">
+                                                                            <graphic>
+                                                                                <ImageView accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" smooth="false">
+                                                                                    <image>
+                                                                                        <Image url="@img/openfile.png" />
+                                                                                    </image>
+                                                                                </ImageView>
+                                                                            </graphic>
+                                                                            <cursor>
+                                                                                <Cursor fx:constant="HAND" />
+                                                                            </cursor>
+                                                                        </Button>
+                                                                        <Pane>
+                                                                            <children>
+                                                                                <Label alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutX="8.0" layoutY="-3.0" opacity="0.75" prefHeight="20.0" prefWidth="43.0" text="Open" textAlignment="CENTER" />
+                                                                            </children>
+                                                                        </Pane>
+                                                                    </children>
+                                                                </VBox>
                                                                 <VBox>
                                                                     <children>
                                                                         <Button fx:id="newFile" mnemonicParsing="false" onAction="#newFile" style="-fx-background-color: transparent;">

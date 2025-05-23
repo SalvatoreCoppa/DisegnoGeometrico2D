@@ -12,8 +12,6 @@ import java.util.Map;
  * Incapsula le coordinate e il colore del tratto della linea.
  */
 public class LineShape extends AbstractShape implements SerializableShape {
-    private double x1;
-    private double y1;
     private double x2;
     private double y2;
     private Line line;
@@ -28,47 +26,9 @@ public class LineShape extends AbstractShape implements SerializableShape {
      * @param strokeColor Colore del bordo della linea.
      */
     public LineShape(double x1, double y1, double x2, double y2, Color strokeColor) {
-        super(strokeColor, null);
-        this.x1 = x1;
-        this.y1 = y1;
+        super(x1,y1,strokeColor, null);
         this.x2 = x2;
         this.y2 = y2;
-    }
-
-    /**
-     * Restituisce la coordinata X del punto iniziale.
-     *
-     * @return Valore X del punto iniziale.
-     */
-    public double getX1() {
-        return x1;
-    }
-
-    /**
-     * Imposta la coordinata X del punto iniziale.
-     *
-     * @param x1 Nuovo valore X del punto iniziale.
-     */
-    public void setX1(double x1) {
-        this.x1 = x1;
-    }
-
-    /**
-     * Restituisce la coordinata Y del punto iniziale.
-     *
-     * @return Valore Y del punto iniziale.
-     */
-    public double getY1() {
-        return y1;
-    }
-
-    /**
-     * Imposta la coordinata Y del punto iniziale.
-     *
-     * @param y1 Nuovo valore Y del punto iniziale.
-     */
-    public void setY1(double y1) {
-        this.y1 = y1;
     }
 
     /**
@@ -116,10 +76,11 @@ public class LineShape extends AbstractShape implements SerializableShape {
     @Override
     public Node getNode() {
         if (line == null) {
-            line = new Line(x1, y1, x2, y2);
+            line = new Line();
             line.setStroke(getStrokeColor());
         }
-        return this.line;
+        updateNodePosition();
+        return line;
     }
 
     /**
@@ -131,9 +92,9 @@ public class LineShape extends AbstractShape implements SerializableShape {
     public Map<String, Object> toSerializableMap() {
         Map<String, Object> map = new HashMap<>();
         map.put("type", "Line");
-        map.put("X1", getX1());
+        map.put("X1", getX());
         map.put("X2", getX2());
-        map.put("Y1", getY1());
+        map.put("Y1", getY());
         map.put("Y2", getY2());
         if (getStrokeColor() != null) {
             map.put("strokeColor", getStrokeColor().toString());
@@ -143,4 +104,13 @@ public class LineShape extends AbstractShape implements SerializableShape {
         return map;
     }
 
+    @Override
+    protected void updateNodePosition() {
+        if (line != null) {
+            line.setStartX(x);
+            line.setStartY(y);
+            line.setEndX(x2);
+            line.setEndY(y2);
+        }
+    }
 }

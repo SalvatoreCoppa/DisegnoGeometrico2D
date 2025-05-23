@@ -3,6 +3,7 @@ package group12ahsoftwarearchitecturedesign;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.scene.paint.Color;
 
 /**
  * Modello che rappresenta l'insieme delle forme disegnate.
@@ -32,10 +33,14 @@ public class DrawingModel {
         shapes.add(shape);
     }
 
+    /**
+     * Rimuove una nuova forma alla lista.
+     *
+     * @param shape la forma da rimuovere
+     */
     public void removeShape(ShapeInterface shape) {
         shapes.remove(shape);
     }
-
 
 
     /**
@@ -52,5 +57,29 @@ public class DrawingModel {
      */
     public void clear() {
         shapes.clear();
+    }
+
+    public void moveShape(ShapeInterface shape, double dx, double dy) {
+        if (shape != null && shapes.contains(shape)) {
+            shape.move(dx, dy);
+        }
+    }
+
+    public void setShapePosition(ShapeInterface shape, double x, double y) {
+        if (shape != null && shapes.contains(shape)) {
+            shape.setPosition(x, y);
+        }
+    }
+
+    public void changeStrokeColor(ShapeInterface shape, Color newColor) {
+        if (shape != null && shapes.contains(shape)) {
+            shape.setStrokeColor(newColor);
+        }
+    }
+
+    public void changeFillColor(ShapeInterface shape, Color newColor) {
+        if (shape != null && shapes.contains(shape)) {
+            shape.setFillColor(newColor);
+        }
     }
 }

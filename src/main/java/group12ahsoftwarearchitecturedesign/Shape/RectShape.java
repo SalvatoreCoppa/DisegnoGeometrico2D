@@ -14,8 +14,6 @@ import java.util.Map;
  * e una mappa serializzabile per l'esportazione.
  */
 public class RectShape extends AbstractShape implements SerializableShape {
-    private double x;
-    private double y;
     private double width;
     private double height;
     private Rectangle rect;
@@ -31,47 +29,9 @@ public class RectShape extends AbstractShape implements SerializableShape {
      * @param fillColor   colore di riempimento
      */
     public RectShape(double x, double y, double width, double height, Color strokeColor, Color fillColor) {
-        super(strokeColor, fillColor);
-        this.x = x;
-        this.y = y;
+        super(x,y,strokeColor, fillColor);
         this.width = width;
         this.height = height;
-    }
-
-    /**
-     * Restituisce la coordinata X del punto di applicazione.
-     *
-     * @return Valore X del punto di applicazione.
-     */
-    public double getX() {
-        return x;
-    }
-
-    /**
-     * Imposta la coordinata X del punto di applicazione.
-     *
-     * @param x Nuovo valore X del punto di applicazione.
-     */
-    public void setX(double x) {
-        this.x = x;
-    }
-
-    /**
-     * Restituisce la coordinata Y del punto di applicazione.
-     *
-     * @return Valore Y del punto di applicazione.
-     */
-    public double getY() {
-        return y;
-    }
-
-    /**
-     * Imposta la coordinata Y del punto iniziale.
-     *
-     * @param y Nuovo valore X del punto iniziale.
-     */
-    public void setY(double y) {
-        this.y = y;
     }
 
     /**
@@ -119,11 +79,12 @@ public class RectShape extends AbstractShape implements SerializableShape {
     @Override
     public Node getNode() {
         if (rect == null) {
-            rect = new Rectangle(x, y, width, height);
-            this.rect.setStroke(getStrokeColor());
-            this.rect.setFill(getFillColor());
+            rect = new Rectangle();
+            rect.setStroke(getStrokeColor());
+            rect.setFill(getFillColor());
         }
-        return this.rect;
+        updateNodePosition();
+        return rect;
     }
 
     /**
@@ -145,4 +106,12 @@ public class RectShape extends AbstractShape implements SerializableShape {
         return map;
     }
 
+    public void updateNodePosition() {
+        if (rect != null) {
+            rect.setX(x);
+            rect.setY(y);
+            rect.setWidth(width);
+            rect.setHeight(height);
+        }
+    }
 }

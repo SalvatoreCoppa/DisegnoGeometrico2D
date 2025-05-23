@@ -12,6 +12,7 @@ import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,7 +22,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
 
+import java.io.File;
+
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Classe di test per {@link DrawingController}, utilizza TestFX per testare l'interfaccia grafica.
@@ -382,34 +388,26 @@ public class DrawingControllerTest extends ApplicationTest {
     }
 
     /**
-     * Testa il metodo di salvataggio del disegno su file.
-     * <p>
-     * Simula la creazione di un rettangolo e l'invocazione del metodo di salvataggio.
-     * Non verifica la scrittura reale su file, ma assicura che non vengano
-     * lanciate eccezioni durante l'esecuzione.
-     * <p>
-     * Nota: Questo test richiede l'interazione dell'utente sul FileChooser per evitare di usare mocking.
+     * Testa il salvataggio del disegno usando un FileChooser mockato,
+     * verificando che non vengano lanciate eccezioni.
      */
     @Test
-    public void testSaveDrawingToFileMock() {
-        // Aggiunge un rettangolo da salvare
+    public void testSaveDrawingToFile_MockFileChooser() {
+        // Arrange
+        FileChooser mockFileChooser = mock(FileChooser.class);
+        File mockFile = new File("test-output/mock-save.json");
+        when(mockFileChooser.showSaveDialog(any())).thenReturn(mockFile);
+
         interact(() -> {
             controller.createNewRectangle();
         });
 
         moveTo("#anchorPane");
-        clickOn("#anchorPane", javafx.scene.input.MouseButton.PRIMARY);
+        clickOn("#anchorPane", MouseButton.PRIMARY);
 
-        // Mock del file chooser e salvataggio
-        // In questo esempio, solo chiamiamo il metodo senza verificare il file effettivo
-        // Per test reali si consiglia PowerMockito per mockare FileChooser
-
+        // Act & Assert
         interact(() -> {
-            try {
-                controller.saveDrawingToFile();
-            } catch (Exception e) {
-                fail("Il metodo di salvataggio non dovrebbe lanciare eccezioni");
-            }
+            assertDoesNotThrow(() -> controller.saveDrawingToFile(mockFileChooser));
         });
     }
 

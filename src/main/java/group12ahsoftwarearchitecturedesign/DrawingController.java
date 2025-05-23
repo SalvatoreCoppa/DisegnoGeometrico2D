@@ -13,10 +13,11 @@ import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ColorPicker;
-import javafx.scene.control.MenuButton;
+import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
+import javafx.scene.paint.Color;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.FileChooser;
 
@@ -37,7 +38,6 @@ import java.util.ResourceBundle;
  * </p>
  */
 public class DrawingController implements Initializable {
-    //
     private Node selectedShape = null;
     private final CommandHistory commandHistory = new CommandHistory();
     @FXML
@@ -48,34 +48,33 @@ public class DrawingController implements Initializable {
     private ColorPicker colorPickerOutline;
     @FXML
     private AnchorPane anchorPane;
+    @FXML
+    private Label shapesLabel;
+
     private DrawingModel model;
     private DrawingStrategy strategy;
+
+    private double offsetX, offsetY;
 
     public CommandHistory getCommandHistory() {
         return commandHistory;
     }
 
-
-    /**
-     * Inizializza il controller alla creazione della vista.
-     * Imposta listener, colori, strategia iniziale e gestione del modello.
-     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         model = new DrawingModel();
         strategy = null;
-
         setupModelListener();
         setupColorPickers();
         setupMouseHandlers();
     }
 
-    /**
-     * Configura i gestori del mouse per avviare, aggiornare e concludere il disegno.
-     */
     private void setupMouseHandlers() {
         anchorPane.setOnMousePressed(event -> {
-            if (strategy != null) {
+            if (strategy != null && event.getButton() == MouseButton.PRIMARY) {
+                Node target = event.getPickResult().getIntersectedNode();
+                if (target != anchorPane) return;
+
                 strategy.onMousePressed(event.getX(), event.getY());
                 Node preview = strategy.getPreviewShape();
                 if (preview != null && !anchorPane.getChildren().contains(preview)) {
@@ -85,13 +84,13 @@ public class DrawingController implements Initializable {
         });
 
         anchorPane.setOnMouseDragged(event -> {
-            if (strategy != null) {
+            if (strategy != null && event.getButton() == MouseButton.PRIMARY) {
                 strategy.onMouseDragged(event.getX(), event.getY());
             }
         });
 
         anchorPane.setOnMouseReleased(event -> {
-            if (strategy != null) {
+            if (strategy != null && event.getButton() == MouseButton.PRIMARY) {
                 Node preview = strategy.getPreviewShape();
                 if (preview != null) {
                     anchorPane.getChildren().remove(preview);
@@ -107,26 +106,146 @@ public class DrawingController implements Initializable {
     }
 
     private void ShapeSelection(Node shape) {
+        ContextMenu contextMenu = new ContextMenu();
+
+        ImageView deleteIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/delete.png")));
+        deleteIcon.setFitWidth(16);
+        deleteIcon.setFitHeight(16);
+
+        ImageView strokeColorIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/bordercolor.png")));
+        strokeColorIcon.setFitWidth(16);
+        strokeColorIcon.setFitHeight(16);
+
+        ImageView fillColorIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/bucket.png")));
+        fillColorIcon.setFitWidth(16);
+        fillColorIcon.setFitHeight(16);
+
+        MenuItem deleteItem = new MenuItem("Cancella forma", deleteIcon);
+        deleteItem.setOnAction(e -> {
+            if (selectedShape != null) {
+                var shapeObj = model.getShapes().stream()
+                        .filter(s -> s.getNode() == selectedShape)
+                        .findFirst()
+                        .orElse(null);
+                if (shapeObj != null) {
+                    DrawingCommand cmd = new DeleteShapeCommand(model, shapeObj);
+                    cmd.execute();
+                    commandHistory.push(cmd);
+                    selectedShape = null;
+                }
+            }
+        });
+
+        MenuItem changeStrokeColor = new MenuItem("Cambia colore contorno", strokeColorIcon);
+        changeStrokeColor.setOnAction(e -> {
+            if (selectedShape != null) {
+                var shapeObj = model.getShapes().stream()
+                        .filter(s -> s.getNode() == selectedShape)
+                        .findFirst()
+                        .orElse(null);
+                if (shapeObj != null) {
+                    Color newColor = colorPickerOutline.getValue();
+                    DrawingCommand cmd = new ChangeStrokeColorCommand(model, shapeObj, newColor);
+                    cmd.execute();
+                    commandHistory.push(cmd);
+
+                    if (selectedShape instanceof javafx.scene.shape.Shape s) {
+                        s.setStroke(newColor);
+                        s.getStrokeDashArray().clear();
+                    }
+                }
+            }
+        });
+
+        MenuItem changeFillColor = new MenuItem("Cambia colore riempimento", fillColorIcon);
+        changeFillColor.setOnAction(e -> {
+            if (selectedShape != null) {
+                var shapeObj = model.getShapes().stream()
+                        .filter(s -> s.getNode() == selectedShape)
+                        .findFirst()
+                        .orElse(null);
+                if (shapeObj != null) {
+                    Color newColor = colorPickerFill.getValue();
+                    DrawingCommand cmd = new ChangeFillColorCommand(model, shapeObj, newColor);
+                    cmd.execute();
+                    commandHistory.push(cmd);
+
+                    if (selectedShape instanceof javafx.scene.shape.Shape s) {
+                        s.setFill(newColor);
+                        s.getStrokeDashArray().clear();
+                    }
+                }
+            }
+        });
+
+        contextMenu.getItems().addAll(deleteItem, changeStrokeColor, changeFillColor);
+
         shape.setOnMouseClicked(event -> {
-            if (event.getButton() != MouseButton.SECONDARY) {
-                return;
+            if (event.getButton() == MouseButton.SECONDARY) {
+                selectedShape = shape;
+                for (Node node : anchorPane.getChildren()) {
+                    node.setStyle("");
+                }
+                shape.setStyle("-fx-stroke: black; -fx-stroke-width: 2; -fx-stroke-dash-array: 4 4;");
+                if (shape instanceof javafx.scene.shape.Line) {
+                    changeFillColor.setDisable(true);
+                }
+                contextMenu.show(shape, event.getScreenX(), event.getScreenY());
+            } else {
+                contextMenu.hide();
             }
-            event.consume();
+        });
 
-            for (Node node : anchorPane.getChildren()) {
-                node.setStyle("");
+        final double[] lastMouseX = new double[1];
+        final double[] lastMouseY = new double[1];
+
+        shape.setOnMousePressed(event -> {
+            if (event.getButton() == MouseButton.PRIMARY) {
+                strategy = null;
+                lastMouseX[0] = event.getSceneX();
+                lastMouseY[0] = event.getSceneY();
             }
+        });
 
-            shape.setStyle("-fx-stroke: black; -fx-stroke-width: 2; -fx-stroke-dash-array: 4 4;");
+        shape.setOnMouseDragged(event -> {
+            if (event.getButton() == MouseButton.PRIMARY) {
+                double deltaX = event.getSceneX() - lastMouseX[0];
+                double deltaY = event.getSceneY() - lastMouseY[0];
 
-            selectedShape = shape;
+                shape.setTranslateX(shape.getTranslateX() + deltaX);
+                shape.setTranslateY(shape.getTranslateY() + deltaY);
+
+                lastMouseX[0] = event.getSceneX();
+                lastMouseY[0] = event.getSceneY();
+            }
+        });
+
+        shape.setOnMouseReleased(event -> {
+            if (event.getButton() == MouseButton.PRIMARY) {
+                double totalDeltaX = shape.getTranslateX();
+                double totalDeltaY = shape.getTranslateY();
+
+                if (totalDeltaX != 0 || totalDeltaY != 0) {
+                    var shapeObj = model.getShapes().stream()
+                            .filter(s -> s.getNode() == shape)
+                            .findFirst()
+                            .orElse(null);
+
+                    if (shapeObj != null) {
+                        DrawingCommand moveCommand = new MoveShapeCommand(model, shapeObj, totalDeltaX, totalDeltaY);
+                        moveCommand.execute();
+                        commandHistory.push(moveCommand);
+                    }
+
+                    // Reset translate to 0 and apply permanent move to layoutX/Y (optional)
+                    shape.setTranslateX(0);
+                    shape.setTranslateY(0);
+                }
+            }
         });
     }
 
 
-    /**
-     * Configura il listener del modello per aggiungere o rimuovere elementi dalla vista.
-     */
     private void setupModelListener() {
         model.getShapes().addListener((ListChangeListener<ShapeInterface>) change -> {
             while (change.next()) {
@@ -145,9 +264,6 @@ public class DrawingController implements Initializable {
         });
     }
 
-    /**
-     * Imposta i listener per la scelta dei colori (contorno e riempimento).
-     */
     private void setupColorPickers() {
         colorPickerOutline.setOnAction(e -> {
             if (strategy != null) {
@@ -162,19 +278,11 @@ public class DrawingController implements Initializable {
         });
     }
 
-    /**
-     * Cambia la strategia di disegno attiva.
-     *
-     * @param newStrategy la nuova strategia da attivare
-     */
     private void setStrategy(DrawingStrategy newStrategy) {
         this.strategy = newStrategy;
         updateStrategyColors();
     }
 
-    /**
-     * Applica i colori scelti ai parametri della strategia corrente.
-     */
     private void updateStrategyColors() {
         strategy.setStrokeColor(colorPickerOutline.getValue());
         strategy.setFillColor(colorPickerFill.getValue());
@@ -184,38 +292,26 @@ public class DrawingController implements Initializable {
         return anchorPane;
     }
 
-
-    /**
-     * Seleziona la strategia per disegnare linee.
-     */
     @FXML
     public void createNewLine() {
+        shapesLabel.setText("Line");
         setStrategy(new LineStrategy(new LineCreator()));
     }
 
-    /**
-     * Seleziona la strategia per disegnare rettangoli.
-     */
     @FXML
     public void createNewRectangle() {
+        shapesLabel.setText("Rectangle");
         setStrategy(new RectStrategy(new RectCreator()));
     }
 
-    /**
-     * Seleziona la strategia per disegnare ellissi.
-     */
     @FXML
     public void createNewEllipse() {
+        shapesLabel.setText("Ellipse");
         setStrategy(new EllipseStrategy(new EllipseCreator()));
     }
 
-    /**
-     * Salva il disegno corrente su file JSON.
-     */
-    @FXML
-    public void saveDrawingToFile() {
+    public void saveDrawingToFile(FileChooser fileChooser) {
         if (!anchorPane.getChildren().isEmpty()) {
-            FileChooser fileChooser = new FileChooser();
             fileChooser.setTitle("Salva disegno");
             fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("File JSON", "*.json"));
             File file = fileChooser.showSaveDialog(anchorPane.getScene().getWindow());
@@ -227,23 +323,25 @@ public class DrawingController implements Initializable {
         }
     }
 
-    /**
-     * Crea un nuovo disegno, chiedendo conferma all’utente se necessario.
-     */
+    @FXML
+    public void saveDrawingToFile() {
+        saveDrawingToFile(new FileChooser());
+    }
+
     @FXML
     public void newFile() {
         if (!anchorPane.getChildren().isEmpty()) {
-            var alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION);
+            var alert = new Alert(Alert.AlertType.CONFIRMATION);
             alert.setTitle("Conferma");
             alert.setHeaderText("Vuoi salvare il disegno corrente prima di creare un nuovo file?");
             alert.setContentText("Scegli un'opzione:");
 
-            var buttonTypeSave = new javafx.scene.control.ButtonType("Salva");
-            var buttonTypeDontSave = new javafx.scene.control.ButtonType("Non salvare");
-            var buttonTypeCancel = new javafx.scene.control.ButtonType("Annulla", javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
+            var buttonTypeSave = new ButtonType("Salva");
+            var buttonTypeDontSave = new ButtonType("Non salvare");
+            var buttonTypeCancel = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
 
             alert.getButtonTypes().setAll(buttonTypeSave, buttonTypeDontSave, buttonTypeCancel);
-            Optional<javafx.scene.control.ButtonType> result = alert.showAndWait();
+            Optional<ButtonType> result = alert.showAndWait();
 
             if (result.isPresent()) {
                 if (result.get() == buttonTypeSave) {
@@ -258,17 +356,11 @@ public class DrawingController implements Initializable {
             newCommand.execute();
         }
     }
-    private void showAlert(Alert.AlertType type, String title, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(content);
-        alert.showAndWait();
-    }
+
     @FXML
     public void openDrawingFromFile() {
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Open Drawing File");
+        fileChooser.setTitle("Apri File Disegno");
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON files", "*.json"));
 
         File selectedFile = fileChooser.showOpenDialog(null);
@@ -287,12 +379,17 @@ public class DrawingController implements Initializable {
         openCommand.execute();
     }
 
-    /**
-     * Annulla l’ultima azione eseguita (Undo).
-     */
     @FXML
     public void undoAction() {
         DrawingCommand undoCmd = new UndoCommand(commandHistory);
         undoCmd.execute();
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String content) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 }
