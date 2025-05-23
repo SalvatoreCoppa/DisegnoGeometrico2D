@@ -51,6 +51,11 @@ public class DrawingController implements Initializable {
     private DrawingModel model;
     private DrawingStrategy strategy;
 
+    public CommandHistory getCommandHistory() {
+        return commandHistory;
+    }
+
+
     /**
      * Inizializza il controller alla creazione della vista.
      * Imposta listener, colori, strategia iniziale e gestione del modello.
@@ -100,6 +105,7 @@ public class DrawingController implements Initializable {
             }
         });
     }
+
     private void ShapeSelection(Node shape) {
         shape.setOnMouseClicked(event -> {
             if (event.getButton() != MouseButton.SECONDARY) {

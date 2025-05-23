@@ -46,4 +46,8 @@ public class CommandHistory {
     public boolean isEmpty() {
         return history.isEmpty();
     }
+
+    public int size() {
+        return history.size();
+    }
 }

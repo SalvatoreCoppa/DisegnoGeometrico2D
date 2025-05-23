@@ -8,6 +8,7 @@ import javafx.scene.shape.Rectangle;
 
 import java.util.Optional;
 
+
 /**
  * Strategia di disegno per la creazione di rettangoli.
  * Gestisce la logica di inizializzazione, aggiornamento e creazione
@@ -15,12 +16,39 @@ import java.util.Optional;
  */
 public class RectStrategy implements DrawingStrategy {
 
+    /**
+     * Dimensione minima accettabile per creare una figura (larghezza o altezza ≥ 1.0).
+     */
+    private static final double MIN_DIMENSION = 1.0;
+
+    /**
+     * Factory method utilizzato per creare la figura definitiva (rettangolo).
+     */
     private final ShapeCreator creator;
+
+    /**
+     * Colore del bordo del rettangolo.
+     */
     private Color strokeColor;
+
+    /**
+     * Colore di riempimento del rettangolo.
+     */
     private Color fillColor;
 
+    /**
+     * Coordinata X del punto iniziale di disegno (pressione del mouse).
+     */
     private double startX;
+
+    /**
+     * Coordinata Y del punto iniziale di disegno (pressione del mouse).
+     */
     private double startY;
+
+    /**
+     * Oggetto JavaFX per la visualizzazione della figura di anteprima.
+     */
     private Rectangle previewRect = null;
 
     /**
@@ -79,8 +107,9 @@ public class RectStrategy implements DrawingStrategy {
         previewRect.setWidth(0);
         previewRect.setHeight(0);
         previewRect.setStroke(strokeColor);
-        previewRect.setFill(Color.TRANSPARENT);
-        previewRect.getStrokeDashArray().addAll(4.0, 4.0);
+        previewRect.setFill(Color.TRANSPARENT); // la preview non ha riempimento
+        previewRect.getStrokeDashArray().addAll(4.0, 4.0); // tratteggio per indicare preview
+        previewRect.getStyleClass().add("preview-rect");
     }
 
     /**
@@ -106,7 +135,7 @@ public class RectStrategy implements DrawingStrategy {
     }
 
     /**
-     * Conclude il disegno. Se larghezza o altezza risultano inferiori a 1,
+     * Conclude il disegno. Se larghezza o altezza risultano inferiori alla soglia minima,
      * non viene creata alcuna figura. Altrimenti viene restituito il rettangolo finale.
      *
      * @param x coordinata X al rilascio del mouse
@@ -122,7 +151,7 @@ public class RectStrategy implements DrawingStrategy {
         double pw = Math.abs(x - startX);
         double ph = Math.abs(y - startY);
 
-        if (pw < 1 || ph < 1) {
+        if (pw < MIN_DIMENSION || ph < MIN_DIMENSION) {
             return Optional.empty();
         }
 
@@ -130,3 +159,4 @@ public class RectStrategy implements DrawingStrategy {
         return Optional.of(shape);
     }
 }
+
