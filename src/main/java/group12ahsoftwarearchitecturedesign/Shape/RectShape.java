@@ -8,49 +8,74 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Rappresenta un rettangolo come implementazione concreta di {@link AbstractShape}.
+ * Rappresenta un rettangolo come implementazione concreta di AbstractShape.
  * Contiene le coordinate della posizione, larghezza e altezza, oltre ai colori
  * di contorno e riempimento. Fornisce anche un nodo JavaFX per la visualizzazione
  * e una mappa serializzabile per l'esportazione.
  */
 public class RectShape extends AbstractShape implements SerializableShape {
-
     private double width;
     private double height;
     private Rectangle rect;
 
     /**
-     * Costruisce un nuovo oggetto {@code RectShape} con i parametri specificati.
+     * Costruisce un nuovo oggetto RectShape con i parametri specificati.
      *
      * @param x           coordinata X dell'angolo superiore sinistro
      * @param y           coordinata Y dell'angolo superiore sinistro
      * @param width       larghezza del rettangolo
      * @param height      altezza del rettangolo
-     * @param strokeColor colore del bordo
+     * @param strokeColor colore del contorno
      * @param fillColor   colore di riempimento
      */
     public RectShape(double x, double y, double width, double height, Color strokeColor, Color fillColor) {
-        super(x, y, strokeColor, fillColor);
+        super(x,y,strokeColor, fillColor);
         this.width = width;
         this.height = height;
     }
 
+    /**
+     * Restituisce la larghezza del rettangolo.
+     *
+     * @return Valore della larghezza del rettangolo.
+     */
     public double getWidth() {
         return width;
     }
 
+    /**
+     * Imposta la larghezza del rettangolo.
+     *
+     * @param width Nuovo valore della larghezza del rettangolo.
+     */
     public void setWidth(double width) {
         this.width = width;
     }
 
+    /**
+     * Restituisce l'altezza del rettangolo.
+     *
+     * @return Valore dell'altezza del rettangolo.
+     */
     public double getHeight() {
         return height;
     }
 
+    /**
+     * Imposta l'altezza del rettangolo.
+     *
+     * @param height Nuovo valore dell'altezza del rettangolo.
+     */
     public void setHeight(double height) {
         this.height = height;
     }
 
+    /**
+     * Restituisce il nodo JavaFX corrispondente al rettangolo.
+     * Il nodo viene creato una sola volta e riutilizzato per migliorare le prestazioni.
+     *
+     * @return nodo Rectangle configurato con le proprietà della forma
+     */
     @Override
     public Node getNode() {
         if (rect == null) {
@@ -62,29 +87,12 @@ public class RectShape extends AbstractShape implements SerializableShape {
         return rect;
     }
 
-    @Override
-    public void updateNodePosition() {
-        if (rect != null) {
-            rect.setX(x);
-            rect.setY(y);
-            rect.setWidth(width);
-            rect.setHeight(height);
-        }
-    }
-
     /**
-     * Aggiorna i colori del nodo JavaFX (fill e stroke).
-     * Questo metodo viene invocato automaticamente quando si modificano i colori della forma.
+     * Restituisce una rappresentazione serializzabile della forma sotto forma di mappa.
+     * Include tipo, dimensioni e colori.
+     *
+     * @return mappa contenente i dati della forma rettangolare
      */
-    @Override
-    protected void refreshStyle() {
-        if (rect != null) {
-            rect.setFill(getFillColor());
-            rect.setStroke(getStrokeColor());
-        }
-    }
-
-    @Override
     public Map<String, Object> toSerializableMap() {
         Map<String, Object> map = new HashMap<>();
         map.put("type", "Rectangle");
@@ -94,6 +102,16 @@ public class RectShape extends AbstractShape implements SerializableShape {
         map.put("height", getHeight());
         map.put("strokeColor", getStrokeColor().toString());
         map.put("fillColor", getFillColor().toString());
+
         return map;
+    }
+
+    public void updateNodePosition() {
+        if (rect != null) {
+            rect.setX(x);
+            rect.setY(y);
+            rect.setWidth(width);
+            rect.setHeight(height);
+        }
     }
 }
