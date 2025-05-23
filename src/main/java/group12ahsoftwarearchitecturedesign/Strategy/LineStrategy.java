@@ -15,13 +15,44 @@ import java.util.Optional;
  */
 public class LineStrategy implements DrawingStrategy {
 
+    /**
+     * Lunghezza minima affinché una linea venga considerata valida e quindi creata.
+     */
+    private static final double MIN_LENGTH = 1.0;
+
+    /**
+     * Factory method per la creazione dell'oggetto linea finale.
+     */
     private final ShapeCreator creator;
+
+    /**
+     * Colore del bordo (stroke) della linea.
+     */
     private Color strokeColor;
+
+    /**
+     * Colore di riempimento (non utilizzato per le linee).
+     */
     private Color fillColor;
 
+    /**
+     * Coordinata X del punto iniziale della linea.
+     */
     private double startX;
+
+    /**
+     * Coordinata Y del punto iniziale della linea.
+     */
     private double startY;
+
+    /**
+     * Oggetto {@code Line} usato per mostrare l’anteprima durante il trascinamento.
+     */
     private Line previewLine = null;
+
+    /**
+     * Flag che indica se il disegno è in corso.
+     */
     private boolean isDrawing = false;
 
     /**
@@ -82,6 +113,7 @@ public class LineStrategy implements DrawingStrategy {
         previewLine.setEndY(y);
         previewLine.setStroke(strokeColor);
         previewLine.getStrokeDashArray().addAll(4.0, 4.0);
+        previewLine.getStyleClass().add("preview-line");
     }
 
     /**
@@ -99,8 +131,8 @@ public class LineStrategy implements DrawingStrategy {
     }
 
     /**
-     * Conclude il disegno. Se i punti iniziale e finale coincidono,
-     * non viene creata alcuna figura. Altrimenti viene restituita la linea finale.
+     * Conclude il disegno. Se i punti iniziale e finale coincidono o la lunghezza è inferiore alla soglia minima,
+     * non viene creata alcuna figura. Altrimenti viene restituita la linea finale creata dal {@code ShapeCreator}.
      *
      * @param x coordinata X al rilascio del mouse
      * @param y coordinata Y al rilascio del mouse
@@ -115,7 +147,8 @@ public class LineStrategy implements DrawingStrategy {
             previewLine = null;
         }
 
-        if (startX == x && startY == y) {
+        double length = Math.hypot(x - startX, y - startY);
+        if (length < MIN_LENGTH) {
             return Optional.empty();
         }
 

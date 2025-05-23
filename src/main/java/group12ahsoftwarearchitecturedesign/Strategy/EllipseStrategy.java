@@ -15,12 +15,39 @@ import java.util.Optional;
  */
 public class EllipseStrategy implements DrawingStrategy {
 
+    /**
+     * Raggio minimo accettabile per creare una figura ellittica visibile.
+     */
+    private static final double MIN_DIMENSION = 1.0;
+
+    /**
+     * Factory method utilizzato per creare la figura definitiva (ellisse).
+     */
     private final ShapeCreator creator;
+
+    /**
+     * Colore del bordo dell'ellisse.
+     */
     private Color strokeColor;
+
+    /**
+     * Colore di riempimento dell'ellisse.
+     */
     private Color fillColor;
 
+    /**
+     * Coordinata X del punto iniziale (pressione del mouse).
+     */
     private double startX;
+
+    /**
+     * Coordinata Y del punto iniziale (pressione del mouse).
+     */
     private double startY;
+
+    /**
+     * Oggetto JavaFX usato per mostrare l’anteprima dell’ellisse durante il disegno.
+     */
     private Ellipse previewEllipse = null;
 
     /**
@@ -79,8 +106,9 @@ public class EllipseStrategy implements DrawingStrategy {
         previewEllipse.setRadiusX(0);
         previewEllipse.setRadiusY(0);
         previewEllipse.setStroke(strokeColor);
-        previewEllipse.setFill(Color.TRANSPARENT);
-        previewEllipse.getStrokeDashArray().addAll(4.0, 4.0);
+        previewEllipse.setFill(Color.TRANSPARENT); // Nessun riempimento per la preview
+        previewEllipse.getStrokeDashArray().addAll(4.0, 4.0); // Tratteggio per indicare preview
+        previewEllipse.getStyleClass().add("preview-ellipse");
     }
 
     /**
@@ -106,12 +134,17 @@ public class EllipseStrategy implements DrawingStrategy {
     }
 
     /**
-     * Conclude il disegno. Se i raggi dell'ellisse sono validi,
-     * crea la figura finale e la restituisce. Altrimenti non crea nulla.
+     * Conclude il disegno dell'ellisse. Calcola il centro e i raggi
+     * in base al punto iniziale (pressione) e al punto finale (rilascio).
+     * <p>
+     * Se uno dei due raggi è inferiore alla dimensione minima consentita,
+     * l’ellisse non viene creata. Altrimenti viene generata e restituita
+     * come oggetto {@code ShapeInterface}.
      *
      * @param x coordinata X al rilascio del mouse
      * @param y coordinata Y al rilascio del mouse
-     * @return la figura definitiva, oppure {@code Optional.empty()} se la figura è troppo piccola
+     * @return un {@code Optional} contenente la figura finale, oppure {@code Optional.empty()}
+     * se l’ellisse ha raggi troppo piccoli per essere accettata
      */
     @Override
     public Optional<ShapeInterface> onMouseReleased(double x, double y) {
@@ -122,7 +155,7 @@ public class EllipseStrategy implements DrawingStrategy {
         double radiusX = Math.abs(x - startX) / 2.0;
         double radiusY = Math.abs(y - startY) / 2.0;
 
-        if (radiusX < 1 || radiusY < 1) {
+        if (radiusX < MIN_DIMENSION || radiusY < MIN_DIMENSION) {
             return Optional.empty();
         }
 
@@ -130,3 +163,4 @@ public class EllipseStrategy implements DrawingStrategy {
         return Optional.of(shape);
     }
 }
+
