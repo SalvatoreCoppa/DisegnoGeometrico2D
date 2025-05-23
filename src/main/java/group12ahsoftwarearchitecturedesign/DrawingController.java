@@ -150,14 +150,28 @@ public class DrawingController implements Initializable {
      */
     private void setupColorPickers() {
         colorPickerOutline.setOnAction(e -> {
-            if (strategy != null) {
-                strategy.setStrokeColor(colorPickerOutline.getValue());
+            if (selectedShape instanceof javafx.scene.shape.Shape) {
+                ShapeInterface target = model.findByNode(selectedShape);
+                if (target != null) {
+                    DrawingCommand cmd = new ChangeStrokeColorCommand(model, target, colorPickerOutline.getValue());
+                    cmd.execute();
+                    commandHistory.push(cmd);
+                }
+            } else if (strategy != null) {
+                strategy.setStrokeColor(colorPickerOutline.getValue()); // per anteprima
             }
         });
 
         colorPickerFill.setOnAction(e -> {
-            if (strategy != null) {
-                strategy.setFillColor(colorPickerFill.getValue());
+            if (selectedShape instanceof javafx.scene.shape.Shape) {
+                ShapeInterface target = model.findByNode(selectedShape);
+                if (target != null) {
+                    DrawingCommand cmd = new ChangeFillColorCommand(model, target, colorPickerFill.getValue());
+                    cmd.execute();
+                    commandHistory.push(cmd);
+                }
+            } else if (strategy != null) {
+                strategy.setFillColor(colorPickerFill.getValue()); // per anteprima
             }
         });
     }
@@ -294,5 +308,23 @@ public class DrawingController implements Initializable {
     public void undoAction() {
         DrawingCommand undoCmd = new UndoCommand(commandHistory);
         undoCmd.execute();
+    }
+
+    @FXML
+    public void applyFillColor() {
+        if (selectedShape instanceof ShapeInterface shape) {
+            DrawingCommand cmd = new ChangeFillColorCommand(model, shape, colorPickerFill.getValue());
+            cmd.execute();
+            commandHistory.push(cmd);
+        }
+    }
+
+    @FXML
+    public void applyStrokeColor() {
+        if (selectedShape instanceof ShapeInterface shape) {
+            DrawingCommand cmd = new ChangeStrokeColorCommand(model, shape, colorPickerOutline.getValue());
+            cmd.execute();
+            commandHistory.push(cmd);
+        }
     }
 }

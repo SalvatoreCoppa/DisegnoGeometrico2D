@@ -3,7 +3,6 @@ package group12ahsoftwarearchitecturedesign.Command;
 import group12ahsoftwarearchitecturedesign.FileManager;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.collections.ObservableList;
-import javafx.scene.Node;
 
 import java.io.File;
 import java.util.List;

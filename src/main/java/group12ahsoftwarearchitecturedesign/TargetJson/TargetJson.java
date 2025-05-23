@@ -8,5 +8,5 @@ import java.util.Map;
 //ciao
 public interface TargetJson {
     public String SerializeToJson(List<Map<String, Object>> data);
-    public List<ShapeInterface> DeserializeFromJson( File file );
+    public List<ShapeInterface> DeserializeFromJson(File file );
 }

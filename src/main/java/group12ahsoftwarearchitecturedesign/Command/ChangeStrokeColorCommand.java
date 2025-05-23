@@ -1,0 +1,38 @@
+package group12ahsoftwarearchitecturedesign.Command;
+
+import group12ahsoftwarearchitecturedesign.DrawingModel;
+import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import javafx.scene.paint.Color;
+
+/**
+ * Comando per cambiare il colore del contorno di una forma.
+ * Il DrawingModel è il receiver della modifica.
+ */
+public class ChangeStrokeColorCommand implements DrawingCommand {
+
+    private final DrawingModel model;
+    private final ShapeInterface shapeToModify;
+    private final Color newColor;
+    private Color oldColor;
+
+    public ChangeStrokeColorCommand(DrawingModel model, ShapeInterface shapeToModify, Color newColor) {
+        this.model = model;
+        this.shapeToModify = shapeToModify;
+        this.newColor = newColor;
+    }
+
+    @Override
+    public void execute() {
+        if (shapeToModify != null) {
+            oldColor = shapeToModify.getStrokeColor();
+            model.changeStrokeColorCommand(shapeToModify, newColor);
+        }
+    }
+
+    @Override
+    public void undo() {
+        if (shapeToModify != null && oldColor != null) {
+            model.changeStrokeColor(shapeToModify, oldColor);
+        }
+    }
+}
