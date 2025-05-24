@@ -102,12 +102,12 @@ public class EllipseStrategy implements DrawingStrategy {
      * Se uno dei due raggi è inferiore alla dimensione minima consentita,
      * l’ellisse non viene creata.
      *
-     * @param x coordinata X al rilascio del mouse
-     * @param y coordinata Y al rilascio del mouse
+     * @param x           coordinata X al rilascio del mouse
+     * @param y           coordinata Y al rilascio del mouse
      * @param strokeColor colore del bordo
-     * @param fillColor colore di riempimento
+     * @param fillColor   colore di riempimento
      * @return un {@code Optional} contenente la figura finale, oppure {@code Optional.empty()}
-     *         se l’ellisse ha raggi troppo piccoli per essere accettata
+     * se l’ellisse ha raggi troppo piccoli per essere accettata
      */
     @Override
     public Optional<ShapeInterface> onMouseReleased(double x, double y, Color strokeColor, Color fillColor) {

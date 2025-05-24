@@ -98,10 +98,10 @@ public class LineStrategy implements DrawingStrategy {
      * Se i punti iniziale e finale coincidono o la lunghezza è inferiore alla soglia minima,
      * non viene creata alcuna figura. Altrimenti viene restituita la linea finale.
      *
-     * @param x coordinata X al rilascio del mouse
-     * @param y coordinata Y al rilascio del mouse
+     * @param x           coordinata X al rilascio del mouse
+     * @param y           coordinata Y al rilascio del mouse
      * @param strokeColor colore del bordo della linea
-     * @param fillColor colore di riempimento (non utilizzato per le linee, ma richiesto dalla firma)
+     * @param fillColor   colore di riempimento (non utilizzato per le linee, ma richiesto dalla firma)
      * @return la figura definitiva, oppure {@code Optional.empty()} se troppo piccola
      */
     @Override

@@ -20,10 +20,10 @@ public abstract class AbstractShape implements ShapeInterface {
     /**
      * Costruttore base con posizione iniziale e colori.
      *
-     * @param x posizione X iniziale
-     * @param y posizione Y iniziale
+     * @param x           posizione X iniziale
+     * @param y           posizione Y iniziale
      * @param strokeColor colore del bordo
-     * @param fillColor colore di riempimento
+     * @param fillColor   colore di riempimento
      */
     protected AbstractShape(double x, double y, Color strokeColor, Color fillColor) {
         this.x = x;

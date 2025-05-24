@@ -600,7 +600,7 @@ public class DrawingControllerTest extends ApplicationTest {
                     .filter(e -> e.getStyleClass().isEmpty())
                     .count();
 
-            assertEquals(1,lines, "La linea dovrebbe essere stata creata anche con rilascio fuori area.");
+            assertEquals(1, lines, "La linea dovrebbe essere stata creata anche con rilascio fuori area.");
             assertEquals(1, controller.getCommandHistory().size(), "Il comando dovrebbe essere salvato.");
         }
     }

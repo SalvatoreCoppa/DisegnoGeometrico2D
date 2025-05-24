@@ -15,8 +15,8 @@ public class DeleteShapeCommand implements DrawingCommand {
     /**
      * Costruisce un comando per cancellare una forma specifica dal modello.
      *
-     * @param model          il modello di disegno da cui rimuovere la forma
-     * @param shapeToDelete  la forma da cancellare
+     * @param model         il modello di disegno da cui rimuovere la forma
+     * @param shapeToDelete la forma da cancellare
      */
     public DeleteShapeCommand(DrawingModel model, ShapeInterface shapeToDelete) {
         this.model = model;

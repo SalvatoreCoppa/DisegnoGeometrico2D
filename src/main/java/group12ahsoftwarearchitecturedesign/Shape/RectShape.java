@@ -29,7 +29,7 @@ public class RectShape extends AbstractShape implements SerializableShape {
      * @param fillColor   colore di riempimento
      */
     public RectShape(double x, double y, double width, double height, Color strokeColor, Color fillColor) {
-        super(x,y,strokeColor, fillColor);
+        super(x, y, strokeColor, fillColor);
         this.width = width;
         this.height = height;
     }

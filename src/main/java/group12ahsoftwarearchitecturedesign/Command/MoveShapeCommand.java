@@ -1,7 +1,7 @@
 package group12ahsoftwarearchitecturedesign.Command;
 
-import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.DrawingModel;
+import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 
 /**
  * Comando per spostare una forma selezionata nell'area di disegno.

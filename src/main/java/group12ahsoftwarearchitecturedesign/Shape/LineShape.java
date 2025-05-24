@@ -26,7 +26,7 @@ public class LineShape extends AbstractShape implements SerializableShape {
      * @param strokeColor Colore del bordo della linea.
      */
     public LineShape(double x1, double y1, double x2, double y2, Color strokeColor) {
-        super(x1,y1,strokeColor, null);
+        super(x1, y1, strokeColor, null);
         this.x2 = x2;
         this.y2 = y2;
     }

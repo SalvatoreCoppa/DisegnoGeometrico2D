@@ -18,9 +18,9 @@ public class ChangeFillColorCommand implements DrawingCommand {
     /**
      * Costruisce un comando per cambiare il colore di riempimento di una forma specifica.
      *
-     * @param model     il modello su cui operare
-     * @param shape     la forma il cui colore di riempimento sarà modificato
-     * @param newColor  il nuovo colore da impostare
+     * @param model    il modello su cui operare
+     * @param shape    la forma il cui colore di riempimento sarà modificato
+     * @param newColor il nuovo colore da impostare
      */
     public ChangeFillColorCommand(DrawingModel model, ShapeInterface shape, Color newColor) {
         this.model = model;

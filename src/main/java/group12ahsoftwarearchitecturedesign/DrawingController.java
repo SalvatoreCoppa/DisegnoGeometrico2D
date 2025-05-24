@@ -18,8 +18,8 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
-import javafx.scene.paint.Color;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.stage.FileChooser;
 
@@ -40,8 +40,8 @@ import java.util.ResourceBundle;
  * </p>
  */
 public class DrawingController implements Initializable {
-    private Node selectedShape = null;
     private final CommandHistory commandHistory = new CommandHistory();
+    private Node selectedShape = null;
     @FXML
     private MenuButton menuShapes;
     @FXML
@@ -105,6 +105,7 @@ public class DrawingController implements Initializable {
             }
         });
     }
+
     /**
      * Imposta le funzionalità interattive per una forma {@link Node} selezionata all'interno della scena.
      * Fornisce un menu contestuale con le opzioni per:
@@ -265,7 +266,6 @@ public class DrawingController implements Initializable {
                 }
             }
         });
-
 
 
         shape.setOnMouseReleased(event -> {

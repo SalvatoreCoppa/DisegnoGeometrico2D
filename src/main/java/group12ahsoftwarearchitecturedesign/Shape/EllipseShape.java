@@ -36,7 +36,7 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
      * @param fillColor   colore di riempimento
      */
     public EllipseShape(double centerX, double centerY, double radiusX, double radiusY, Color strokeColor, Color fillColor) {
-        super(centerX, centerY,strokeColor, fillColor);
+        super(centerX, centerY, strokeColor, fillColor);
         this.radiusX = radiusX;
         this.radiusY = radiusY;
     }
@@ -133,8 +133,8 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
      * per assicurare che il nodo grafico rifletta lo stato aggiornato della forma.
      * </p>
      */
-    public void updateNodePosition(){
-        if(ellipse != null){
+    public void updateNodePosition() {
+        if (ellipse != null) {
             ellipse.setCenterX(x);
             ellipse.setCenterY(y);
             ellipse.setRadiusX(radiusX);

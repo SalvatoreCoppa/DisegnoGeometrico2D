@@ -35,10 +35,10 @@ public interface DrawingStrategy {
      * Crea e restituisce la figura definitiva da aggiungere al modello,
      * oppure restituisce {@code Optional.empty()} se la figura non è valida.
      *
-     * @param x coordinata X al rilascio del mouse
-     * @param y coordinata Y al rilascio del mouse
+     * @param x           coordinata X al rilascio del mouse
+     * @param y           coordinata Y al rilascio del mouse
      * @param strokeColor colore del bordo
-     * @param fillColor colore di riempimento
+     * @param fillColor   colore di riempimento
      * @return un {@code Optional} contenente la figura da aggiungere, se valida
      */
     Optional<ShapeInterface> onMouseReleased(double x, double y, Color strokeColor, Color fillColor);

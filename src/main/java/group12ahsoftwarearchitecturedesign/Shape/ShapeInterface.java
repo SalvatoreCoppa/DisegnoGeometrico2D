@@ -52,20 +52,6 @@ public interface ShapeInterface {
     // Stile
 
     /**
-     * Imposta il colore del bordo della forma.
-     *
-     * @param color nuovo colore del bordo
-     */
-    void setStrokeColor(Color color);
-
-    /**
-     * Imposta il colore di riempimento della forma.
-     *
-     * @param color nuovo colore di riempimento
-     */
-    void setFillColor(Color color);
-
-    /**
      * Restituisce il colore del bordo della forma.
      *
      * @return colore del bordo
@@ -73,10 +59,24 @@ public interface ShapeInterface {
     Color getStrokeColor();
 
     /**
+     * Imposta il colore del bordo della forma.
+     *
+     * @param color nuovo colore del bordo
+     */
+    void setStrokeColor(Color color);
+
+    /**
      * Restituisce il colore di riempimento della forma.
      *
      * @return colore di riempimento
      */
     Color getFillColor();
+
+    /**
+     * Imposta il colore di riempimento della forma.
+     *
+     * @param color nuovo colore di riempimento
+     */
+    void setFillColor(Color color);
 }
 

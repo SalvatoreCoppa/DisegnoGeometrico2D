@@ -1,4 +1,5 @@
 package group12ahsoftwarearchitecturedesign.TargetJson;
+
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import group12ahsoftwarearchitecturedesign.Creator.EllipseCreator;
@@ -29,9 +30,9 @@ public class AdapterJson implements TargetJson {
     public List<ShapeInterface> DeserializeFromJson(File file) {
         List<ShapeInterface> shapes = new ArrayList<>();
         try (FileReader reader = new FileReader(file)) {
-        List<Map<String, Object>> data = new Gson().fromJson(reader,
-                new TypeToken<List<Map<String, Object>>>() {
-                }.getType());
+            List<Map<String, Object>> data = new Gson().fromJson(reader,
+                    new TypeToken<List<Map<String, Object>>>() {
+                    }.getType());
             for (Map<String, Object> shapeMap : data) {
                 String type = (String) shapeMap.get("type");
 
@@ -63,7 +64,7 @@ public class AdapterJson implements TargetJson {
                         double x2 = ((Number) shapeMap.get("X2")).doubleValue();
                         double y2 = ((Number) shapeMap.get("Y2")).doubleValue();
                         Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
-                        shapes.add(lineCreator.createShape(x1, y1, x2, y2, stroke,null));
+                        shapes.add(lineCreator.createShape(x1, y1, x2, y2, stroke, null));
                     }
                     default -> System.err.println("Tipo non riconosciuto: " + type);
                 }
@@ -74,5 +75,5 @@ public class AdapterJson implements TargetJson {
 
         return shapes;
     }
-    }
+}
 

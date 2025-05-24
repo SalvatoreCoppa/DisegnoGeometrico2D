@@ -1,6 +1,7 @@
 package group12ahsoftwarearchitecturedesign;
 
-import group12ahsoftwarearchitecturedesign.Shape.*;
+import group12ahsoftwarearchitecturedesign.Shape.SerializableShape;
+import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.TargetJson.AdapterJson;
 
 import java.io.File;
@@ -54,7 +55,7 @@ public class FileManager {
      */
     public List<ShapeInterface> loadFromFile(File file) {
         List<ShapeInterface> shapes = new ArrayList<>();
-        shapes=new AdapterJson().DeserializeFromJson(file);
+        shapes = new AdapterJson().DeserializeFromJson(file);
         return shapes;
     }
 }

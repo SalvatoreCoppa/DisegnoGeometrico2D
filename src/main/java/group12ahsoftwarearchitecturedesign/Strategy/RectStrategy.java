@@ -100,10 +100,10 @@ public class RectStrategy implements DrawingStrategy {
      * Conclude il disegno. Se larghezza o altezza risultano inferiori alla soglia minima,
      * non viene creata alcuna figura. Altrimenti viene restituito il rettangolo finale.
      *
-     * @param x coordinata X al rilascio del mouse
-     * @param y coordinata Y al rilascio del mouse
+     * @param x           coordinata X al rilascio del mouse
+     * @param y           coordinata Y al rilascio del mouse
      * @param strokeColor colore del bordo del rettangolo
-     * @param fillColor colore di riempimento del rettangolo
+     * @param fillColor   colore di riempimento del rettangolo
      * @return la figura definitiva, oppure {@code Optional.empty()} se troppo piccola
      */
     @Override
