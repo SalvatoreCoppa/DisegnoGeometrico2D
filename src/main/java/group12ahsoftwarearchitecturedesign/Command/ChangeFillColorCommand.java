@@ -26,13 +26,23 @@ public class ChangeFillColorCommand implements DrawingCommand {
         if (shapeToModify != null) {
             oldColor = shapeToModify.getFillColor();
             model.changeFillColor(shapeToModify, newColor);
+
+            // Aggiornamento della vista (JavaFX)
+            if (shapeToModify.getNode() instanceof javafx.scene.shape.Shape fxShape) {
+                fxShape.setFill(newColor);
+            }
         }
     }
 
     @Override
     public void undo() {
         if (shapeToModify != null && oldColor != null) {
-            model.changeFillColorCommand(shapeToModify, oldColor);
+            model.changeFillColor(shapeToModify, oldColor);
+
+            // Ripristina la vista (JavaFX)
+            if (shapeToModify.getNode() instanceof javafx.scene.shape.Shape fxShape) {
+                fxShape.setFill(oldColor);
+            }
         }
     }
 }

@@ -149,8 +149,10 @@ public class LineStrategy implements DrawingStrategy {
 
         double length = Math.hypot(x - startX, y - startY);
         if (length < MIN_LENGTH) {
+            System.out.println("Linea troppa piccola: non creata");
             return Optional.empty();
         }
+        System.out.println("Linea valida, creata");
 
         ShapeInterface shape = creator.createShape(startX, startY, x, y, strokeColor, fillColor);
         return Optional.of(shape);

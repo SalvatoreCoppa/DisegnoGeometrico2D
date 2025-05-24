@@ -25,7 +25,11 @@ public class ChangeStrokeColorCommand implements DrawingCommand {
     public void execute() {
         if (shapeToModify != null) {
             oldColor = shapeToModify.getStrokeColor();
-            model.changeStrokeColorCommand(shapeToModify, newColor);
+            model.changeStrokeColor(shapeToModify, newColor);
+
+            if (shapeToModify.getNode() instanceof javafx.scene.shape.Shape fxShape) {
+                fxShape.setStroke(newColor); // aggiornamento vista
+            }
         }
     }
 
@@ -33,6 +37,11 @@ public class ChangeStrokeColorCommand implements DrawingCommand {
     public void undo() {
         if (shapeToModify != null && oldColor != null) {
             model.changeStrokeColor(shapeToModify, oldColor);
+
+            if (shapeToModify.getNode() instanceof javafx.scene.shape.Shape fxShape) {
+                fxShape.setStroke(oldColor); // aggiornamento vista
+            }
         }
     }
+
 }
