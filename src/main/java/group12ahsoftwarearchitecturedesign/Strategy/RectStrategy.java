@@ -152,10 +152,8 @@ public class RectStrategy implements DrawingStrategy {
         double ph = Math.abs(y - startY);
 
         if (pw < MIN_DIMENSION || ph < MIN_DIMENSION) {
-            System.out.println("Rettangolo troppo piccolo: non creato");
             return Optional.empty();
         }
-        System.out.println("Rettangolo valido, creata");
 
         ShapeInterface shape = creator.createShape(px, py, pw, ph, strokeColor, fillColor);
         return Optional.of(shape);

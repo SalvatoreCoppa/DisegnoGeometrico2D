@@ -125,6 +125,14 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
         return this.ellipse;
     }
 
+    /**
+     * Aggiorna la posizione e le dimensioni del nodo grafico {@code Ellipse}
+     * in base ai valori correnti delle proprietà della forma.
+     * <p>
+     * Questo metodo viene chiamato ogni volta che la posizione o i raggi della forma cambiano,
+     * per assicurare che il nodo grafico rifletta lo stato aggiornato della forma.
+     * </p>
+     */
     public void updateNodePosition(){
         if(ellipse != null){
             ellipse.setCenterX(x);

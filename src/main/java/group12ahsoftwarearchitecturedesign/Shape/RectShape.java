@@ -106,6 +106,10 @@ public class RectShape extends AbstractShape implements SerializableShape {
         return map;
     }
 
+    /**
+     * Aggiorna la posizione e le dimensioni del nodo grafico {@code Rectangle}
+     * in base ai valori correnti di {@code x}, {@code y}, {@code width} e {@code height}.
+     */
     public void updateNodePosition() {
         if (rect != null) {
             rect.setX(x);

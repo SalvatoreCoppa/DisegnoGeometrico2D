@@ -33,27 +33,27 @@ public abstract class AbstractShape implements ShapeInterface {
     }
 
     /**
-     * Restituisce la coordinata X del punto di applicazione.
+     * Restituisce la coordinata X del punto iniziale.
      *
-     * @return Valore X del punto di applicazione.
+     * @return Valore X del punto iniziale.
      */
     public double getX() {
         return x;
     }
 
     /**
-     * Imposta la coordinata X del punto di applicazione.
+     * Imposta la coordinata X del punto iniziale.
      *
-     * @param x Nuovo valore X del punto di applicazione.
+     * @param x Nuovo valore X del punto iniziale.
      */
     public void setX(double x) {
         this.x = x;
     }
 
     /**
-     * Restituisce la coordinata Y del punto di applicazione.
+     * Restituisce la coordinata Y del punto iniziale.
      *
-     * @return Valore Y del punto di applicazione.
+     * @return Valore Y del punto iniziale.
      */
     public double getY() {
         return y;
@@ -68,6 +68,12 @@ public abstract class AbstractShape implements ShapeInterface {
         this.y = y;
     }
 
+    /**
+     * Sposta la forma di un offset specificato.
+     *
+     * @param dx spostamento lungo l'asse X
+     * @param dy spostamento lungo l'asse Y
+     */
     @Override
     public void move(double dx, double dy) {
         this.x += dx;
@@ -75,6 +81,12 @@ public abstract class AbstractShape implements ShapeInterface {
         updateNodePosition();
     }
 
+    /**
+     * Imposta una nuova posizione assoluta per la forma.
+     *
+     * @param x nuova coordinata X
+     * @param y nuova coordinata Y
+     */
     @Override
     public void setPosition(double x, double y) {
         this.x = x;
@@ -128,8 +140,9 @@ public abstract class AbstractShape implements ShapeInterface {
     public abstract Node getNode();
 
     /**
-     * Metodo da implementare nelle sottoclassi per aggiornare
-     * la posizione del nodo grafico in base a (x, y).
+     * Metodo astratto che aggiorna la posizione del nodo grafico associato alla forma.
+     * Deve essere implementato dalle sottoclassi per riflettere visivamente le modifiche
+     * alle coordinate (x, y).
      */
     protected abstract void updateNodePosition();
 }

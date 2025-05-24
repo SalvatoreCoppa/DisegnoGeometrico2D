@@ -155,13 +155,9 @@ public class EllipseStrategy implements DrawingStrategy {
         double radiusX = Math.abs(x - startX) / 2.0;
         double radiusY = Math.abs(y - startY) / 2.0;
 
-        System.out.println("Ellipse released - rX: " + radiusX + ", rY: " + radiusY);
-
         if (radiusX < MIN_DIMENSION || radiusY < MIN_DIMENSION) {
-            System.out.println("Ellisse troppa piccola: non creata");
             return Optional.empty();
         }
-        System.out.println("Ellisse valida, creata");
 
         ShapeInterface shape = creator.createShape(centerX, centerY, radiusX, radiusY, strokeColor, fillColor);
         return Optional.of(shape);

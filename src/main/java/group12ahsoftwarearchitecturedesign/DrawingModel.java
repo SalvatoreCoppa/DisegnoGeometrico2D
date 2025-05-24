@@ -59,24 +59,50 @@ public class DrawingModel {
         shapes.clear();
     }
 
+    /**
+     * Sposta una forma di un certo offset (dx, dy) rispetto alla sua posizione attuale.
+     *
+     * @param shape la forma da spostare
+     * @param dx    lo spostamento orizzontale
+     * @param dy    lo spostamento verticale
+     */
     public void moveShape(ShapeInterface shape, double dx, double dy) {
         if (shape != null && shapes.contains(shape)) {
             shape.move(dx, dy);
         }
     }
 
+    /**
+     * Imposta una nuova posizione assoluta per una forma.
+     *
+     * @param shape la forma da posizionare
+     * @param x     la nuova coordinata x
+     * @param y     la nuova coordinata y
+     */
     public void setShapePosition(ShapeInterface shape, double x, double y) {
         if (shape != null && shapes.contains(shape)) {
             shape.setPosition(x, y);
         }
     }
 
+    /**
+     * Cambia il colore del bordo di una forma.
+     *
+     * @param shape    la forma di cui cambiare il colore del bordo
+     * @param newColor il nuovo colore da applicare
+     */
     public void changeStrokeColor(ShapeInterface shape, Color newColor) {
         if (shape != null && shapes.contains(shape)) {
             shape.setStrokeColor(newColor);
         }
     }
 
+    /**
+     * Cambia il colore di riempimento di una forma.
+     *
+     * @param shape    la forma di cui cambiare il colore di riempimento
+     * @param newColor il nuovo colore da applicare
+     */
     public void changeFillColor(ShapeInterface shape, Color newColor) {
         if (shape != null && shapes.contains(shape)) {
             shape.setFillColor(newColor);
