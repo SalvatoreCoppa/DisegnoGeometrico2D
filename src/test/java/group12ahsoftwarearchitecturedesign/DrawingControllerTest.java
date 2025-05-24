@@ -7,6 +7,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.input.MouseButton;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Line;
@@ -385,6 +386,62 @@ public class DrawingControllerTest extends ApplicationTest {
         assertTrue(ellipsePresent, "L'ellisse dovrebbe essere ancora presente.");
         assertEquals(2, controller.getAnchorPane().getChildren().size(), "Dovrebbero rimanere 2 figure nello schermo.");
         assertEquals(2, controller.getCommandHistory().size(), "Dovrebbero rimanere 2 comandi nello storico.");
+    }
+
+    /**
+     * Testa che una figura venga selezionata correttamente con un click destro.
+     * <p>
+     * Il test crea un rettangolo, simula un click destro su di esso e verifica
+     * che lo stile della figura venga aggiornato con un bordo tratteggiato
+     * per indicare la selezione.
+     */
+    @Test
+    public void testShapeSelectionByRightClick() {
+        interact(() -> {
+            controller.createNewRectangle(); // crea e aggiunge il rettangolo al pannello e applica ShapeSelection()
+        });
+
+        moveTo("#anchorPane").press(MouseButton.PRIMARY);
+        moveBy(50, 50);
+        release(MouseButton.PRIMARY);
+        sleep(300);
+
+
+        Rectangle rectangle = lookup(node -> node instanceof Rectangle)
+                .queryAll()
+                .stream()
+                .filter(r -> r.getStyleClass().isEmpty())
+                .map(r -> (Rectangle) r)
+                .findFirst()
+                .orElse(null);
+
+        assertNotNull(rectangle, "La figura non è stata trovata");
+
+        interact(() -> rectangle.setId("shape1"));
+
+        rightClickOn("#shape1");
+
+        interact(() -> {
+            String style = rectangle.getStyle();
+            assertTrue(style.contains("-fx-stroke-dash-array"), "La figura dovrebbe avere i bordi tratteggiati dopo la selezione.");
+        });
+    }
+
+    /**
+     * Test che verifica l'apertura di un disegno da file tramite selezione manuale da file system.
+     * Il test apre la finestra di dialogo del {@link javafx.stage.FileChooser}, consente all'utente
+     * di selezionare un file `.json` valido, e poi verifica che il canvas (AnchorPane) non sia vuoto.
+     * Requisito: l'utente deve selezionare manualmente un file valido durante l'esecuzione del test.
+     */
+    @Test
+    public void testOpenDrawingFromFile() {
+        interact(() -> {
+            controller.openDrawingFromFile();
+        });
+
+        AnchorPane anchorPane = lookup("#anchorPane").queryAs(AnchorPane.class);
+        assertNotNull(anchorPane, "AnchorPane non trovato!");
+        assertFalse(anchorPane.getChildren().isEmpty(), "AnchorPane è vuoto dopo il caricamento!");
     }
 
     /**
