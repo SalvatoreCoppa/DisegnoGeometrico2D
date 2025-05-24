@@ -65,7 +65,6 @@ public class DrawingController implements Initializable {
         model = new DrawingModel();
         strategy = null;
         setupModelListener();
-        setupColorPickers();
         setupMouseHandlers();
     }
 
@@ -96,7 +95,7 @@ public class DrawingController implements Initializable {
                     anchorPane.getChildren().remove(preview);
                 }
 
-                strategy.onMouseReleased(event.getX(), event.getY()).ifPresent(shape -> {
+                strategy.onMouseReleased(event.getX(), event.getY(), colorPickerOutline.getValue(), colorPickerFill.getValue()).ifPresent(shape -> {
                     DrawingCommand addCommand = new AddShapeCommand(model, shape);
                     addCommand.execute();
                     commandHistory.push(addCommand);
@@ -264,28 +263,8 @@ public class DrawingController implements Initializable {
         });
     }
 
-    private void setupColorPickers() {
-        colorPickerOutline.setOnAction(e -> {
-            if (strategy != null) {
-                strategy.setStrokeColor(colorPickerOutline.getValue());
-            }
-        });
-
-        colorPickerFill.setOnAction(e -> {
-            if (strategy != null) {
-                strategy.setFillColor(colorPickerFill.getValue());
-            }
-        });
-    }
-
     private void setStrategy(DrawingStrategy newStrategy) {
         this.strategy = newStrategy;
-        updateStrategyColors();
-    }
-
-    private void updateStrategyColors() {
-        strategy.setStrokeColor(colorPickerOutline.getValue());
-        strategy.setFillColor(colorPickerFill.getValue());
     }
 
     public AnchorPane getAnchorPane() {
