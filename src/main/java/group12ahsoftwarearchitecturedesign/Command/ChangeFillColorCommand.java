@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 
 /**
  * Comando per cambiare il colore di riempimento di una forma.
- * Il DrawingModel è il receiver della modifica.
+ * Il {@link DrawingModel} è il receiver della modifica.
  */
 public class ChangeFillColorCommand implements DrawingCommand {
 
@@ -15,12 +15,23 @@ public class ChangeFillColorCommand implements DrawingCommand {
     private final Color newColor;
     private Color oldColor;
 
+    /**
+     * Costruisce un comando per cambiare il colore di riempimento di una forma specifica.
+     *
+     * @param model     il modello su cui operare
+     * @param shape     la forma il cui colore di riempimento sarà modificato
+     * @param newColor  il nuovo colore da impostare
+     */
     public ChangeFillColorCommand(DrawingModel model, ShapeInterface shape, Color newColor) {
         this.model = model;
         this.shapeToModify = shape;
         this.newColor = newColor;
     }
 
+    /**
+     * Esegue il comando, cambiando il colore di riempimento della forma.
+     * Salva anche il colore precedente per poter effettuare l'undo.
+     */
     @Override
     public void execute() {
         if (shapeToModify != null) {
@@ -34,6 +45,9 @@ public class ChangeFillColorCommand implements DrawingCommand {
         }
     }
 
+    /**
+     * Annulla il comando ripristinando il colore di riempimento precedente della forma.
+     */
     @Override
     public void undo() {
         if (shapeToModify != null && oldColor != null) {

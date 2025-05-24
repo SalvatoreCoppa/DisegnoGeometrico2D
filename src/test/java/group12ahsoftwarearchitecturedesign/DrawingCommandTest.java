@@ -8,11 +8,20 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Classe di test per verificare il comportamento dei comandi
+ * relativi alle operazioni sulle forme (aggiunta, cancellazione,
+ * spostamento, cambio colore) nel modello di disegno.
+ */
 public class DrawingCommandTest {
 
     private DrawingModel model;
     private ShapeInterface shape;
 
+    /**
+     * Imposta l'ambiente di test creando un modello di disegno
+     * e una forma mockata da utilizzare nei test.
+     */
     @BeforeEach
     void setUp() {
         model = new DrawingModel();
@@ -23,6 +32,10 @@ public class DrawingCommandTest {
         model.addShape(shape);
     }
 
+    /**
+     * Verifica che il comando di cancellazione rimuova correttamente la forma
+     * e che l'operazione di undo la ripristini.
+     */
     @Test
     void testDeleteShapeCommandAndUndo() {
         DrawingCommand deleteCmd = new DeleteShapeCommand(model, shape);
@@ -33,6 +46,10 @@ public class DrawingCommandTest {
         assertTrue(model.getShapes().contains(shape), "La forma dovrebbe essere stata ripristinata con undo");
     }
 
+    /**
+     * Verifica che il comando di spostamento chiami i metodi attesi
+     * e che l'operazione di undo riporti la forma alla posizione originale.
+     */
     @Test
     void testMoveShapeCommandAndUndo() {
         DrawingModel model = mock(DrawingModel.class);
@@ -52,7 +69,10 @@ public class DrawingCommandTest {
         verify(model).setShapePosition(shape, 5.0, 10.0);
     }
 
-
+    /**
+     * Verifica che il comando di cambio del colore del bordo imposti il nuovo colore
+     * e che l'undo ripristini il colore originale.
+     */
     @Test
     void testChangeStrokeColorCommandAndUndo() {
         Color newColor = Color.BLUE;
@@ -64,6 +84,10 @@ public class DrawingCommandTest {
         verify(shape, times(1)).setStrokeColor(Color.BLACK);
     }
 
+    /**
+     * Verifica che il comando di cambio del colore di riempimento imposti il nuovo colore
+     * e che l'undo ripristini il colore originale.
+     */
     @Test
     void testChangeFillColorCommandAndUndo() {
         Color newColor = Color.RED;

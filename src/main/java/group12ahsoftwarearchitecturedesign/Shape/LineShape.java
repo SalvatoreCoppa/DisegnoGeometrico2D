@@ -104,6 +104,10 @@ public class LineShape extends AbstractShape implements SerializableShape {
         return map;
     }
 
+    /**
+     * Aggiorna la posizione del nodo grafico {@code Line}
+     * in base alle coordinate correnti della linea.
+     */
     @Override
     protected void updateNodePosition() {
         if (line != null) {

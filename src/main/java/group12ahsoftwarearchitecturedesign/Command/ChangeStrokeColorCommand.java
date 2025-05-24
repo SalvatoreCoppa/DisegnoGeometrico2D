@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 
 /**
  * Comando per cambiare il colore del contorno di una forma.
- * Il DrawingModel è il receiver della modifica.
+// * Il {@link DrawingModel} è il receiver della modifica.
  */
 public class ChangeStrokeColorCommand implements DrawingCommand {
 
@@ -15,12 +15,23 @@ public class ChangeStrokeColorCommand implements DrawingCommand {
     private final Color newColor;
     private Color oldColor;
 
+    /**
+     * Crea un nuovo comando per modificare il colore del bordo (stroke) di una forma.
+     *
+     * @param model          il modello su cui applicare il comando
+     * @param shapeToModify  la forma di cui modificare il colore del contorno
+     * @param newColor       il nuovo colore da applicare
+     */
     public ChangeStrokeColorCommand(DrawingModel model, ShapeInterface shapeToModify, Color newColor) {
         this.model = model;
         this.shapeToModify = shapeToModify;
         this.newColor = newColor;
     }
 
+    /**
+     * Esegue il comando, cambiando il colore del contorno della forma.
+     * Memorizza il colore precedente per poter eseguire l'operazione di undo.
+     */
     @Override
     public void execute() {
         if (shapeToModify != null) {
@@ -33,6 +44,9 @@ public class ChangeStrokeColorCommand implements DrawingCommand {
         }
     }
 
+    /**
+     * Annulla il comando ripristinando il colore di contorno precedente.
+     */
     @Override
     public void undo() {
         if (shapeToModify != null && oldColor != null) {

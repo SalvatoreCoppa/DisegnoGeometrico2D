@@ -5,7 +5,8 @@ import javafx.scene.paint.Color;
 
 /**
  * Interfaccia che rappresenta una forma grafica generica.
- * Ogni implementazione deve fornire un nodo JavaFX per la visualizzazione.
+ * Ogni implementazione deve fornire un nodo JavaFX per la visualizzazione
+ * e metodi per gestire posizione e stile grafico.
  */
 public interface ShapeInterface {
 
@@ -17,15 +18,65 @@ public interface ShapeInterface {
     Node getNode();
 
     // Posizionamento
+
+    /**
+     * Restituisce la coordinata X della posizione della forma.
+     *
+     * @return coordinata X
+     */
     double getX();
+
+    /**
+     * Restituisce la coordinata Y della posizione della forma.
+     *
+     * @return coordinata Y
+     */
     double getY();
+
+    /**
+     * Muove la forma di un certo offset orizzontale e verticale.
+     *
+     * @param dx spostamento lungo l'asse X
+     * @param dy spostamento lungo l'asse Y
+     */
     void move(double dx, double dy);
+
+    /**
+     * Imposta una nuova posizione assoluta per la forma.
+     *
+     * @param x nuova coordinata X
+     * @param y nuova coordinata Y
+     */
     void setPosition(double x, double y);
 
     // Stile
+
+    /**
+     * Imposta il colore del bordo della forma.
+     *
+     * @param color nuovo colore del bordo
+     */
     void setStrokeColor(Color color);
+
+    /**
+     * Imposta il colore di riempimento della forma.
+     *
+     * @param color nuovo colore di riempimento
+     */
     void setFillColor(Color color);
+
+    /**
+     * Restituisce il colore del bordo della forma.
+     *
+     * @return colore del bordo
+     */
     Color getStrokeColor();
+
+    /**
+     * Restituisce il colore di riempimento della forma.
+     *
+     * @return colore di riempimento
+     */
     Color getFillColor();
 }
 
