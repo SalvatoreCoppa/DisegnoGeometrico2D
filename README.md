@@ -9,6 +9,9 @@ https://drive.google.com/drive/folders/1ysOX-uylCCexuiiEdsingHcEkqU3UgFv?usp=dri
 
 ## Struttura del progetto
 ```bash
-├── src/                  # Codice sorgente
-├── tests/                # Test automatici
-└── README.md             # Questo file
+├── src/
+  ├── main/java/          # Codice sorgente Java
+  ├── main/resources/     # Risorse (file FXML, immagini)
+  ├── test/java/          # Codice dei test Java
+  ├── test/resources/     # Risorse per i test
+

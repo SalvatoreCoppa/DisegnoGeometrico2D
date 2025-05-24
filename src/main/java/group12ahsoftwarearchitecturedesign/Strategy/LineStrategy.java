@@ -12,6 +12,9 @@ import java.util.Optional;
  * Strategia di disegno per la creazione di linee.
  * Gestisce la logica di inizializzazione, aggiornamento e creazione
  * finale di una linea, inclusa la sua visualizzazione durante il trascinamento.
+ * <p>
+ * Questa strategia non mantiene internamente il colore della linea:
+ * i colori sono passati al momento della creazione della figura.
  */
 public class LineStrategy implements DrawingStrategy {
 
@@ -24,16 +27,6 @@ public class LineStrategy implements DrawingStrategy {
      * Factory method per la creazione dell'oggetto linea finale.
      */
     private final ShapeCreator creator;
-
-    /**
-     * Colore del bordo (stroke) della linea.
-     */
-    private Color strokeColor;
-
-    /**
-     * Colore di riempimento (non utilizzato per le linee).
-     */
-    private Color fillColor;
 
     /**
      * Coordinata X del punto iniziale della linea.
@@ -65,36 +58,6 @@ public class LineStrategy implements DrawingStrategy {
     }
 
     /**
-     * Imposta il colore del contorno da usare per la linea.
-     *
-     * @param strokeColor il colore del contorno
-     */
-    @Override
-    public void setStrokeColor(Color strokeColor) {
-        this.strokeColor = strokeColor;
-    }
-
-    /**
-     * Imposta il colore di riempimento. Nel caso della linea, questo valore non viene utilizzato.
-     *
-     * @param fillColor il colore di riempimento (ignorato per la linea)
-     */
-    @Override
-    public void setFillColor(Color fillColor) {
-        this.fillColor = fillColor;
-    }
-
-    /**
-     * Restituisce la figura di anteprima della linea attualmente in costruzione.
-     *
-     * @return il nodo JavaFX che rappresenta la linea di anteprima
-     */
-    @Override
-    public Node getPreviewShape() {
-        return previewLine;
-    }
-
-    /**
      * Gestisce l'inizio del disegno, creando la linea di anteprima e salvando il punto iniziale.
      *
      * @param x coordinata X dove è stato premuto il mouse
@@ -111,7 +74,7 @@ public class LineStrategy implements DrawingStrategy {
         previewLine.setStartY(y);
         previewLine.setEndX(x);
         previewLine.setEndY(y);
-        previewLine.setStroke(strokeColor);
+        previewLine.setStroke(Color.GRAY); // colore fisso per la preview
         previewLine.getStrokeDashArray().addAll(4.0, 4.0);
         previewLine.getStyleClass().add("preview-line");
     }
@@ -131,21 +94,21 @@ public class LineStrategy implements DrawingStrategy {
     }
 
     /**
-     * Conclude il disegno. Se i punti iniziale e finale coincidono o la lunghezza è inferiore alla soglia minima,
-     * non viene creata alcuna figura. Altrimenti viene restituita la linea finale creata dal {@code ShapeCreator}.
+     * Conclude il disegno della linea.
+     * Se i punti iniziale e finale coincidono o la lunghezza è inferiore alla soglia minima,
+     * non viene creata alcuna figura. Altrimenti viene restituita la linea finale.
      *
      * @param x coordinata X al rilascio del mouse
      * @param y coordinata Y al rilascio del mouse
-     * @return la figura definitiva, oppure {@code Optional.empty()} se la figura è troppo piccola
+     * @param strokeColor colore del bordo della linea
+     * @param fillColor colore di riempimento (non utilizzato per le linee, ma richiesto dalla firma)
+     * @return la figura definitiva, oppure {@code Optional.empty()} se troppo piccola
      */
     @Override
-    public Optional<ShapeInterface> onMouseReleased(double x, double y) {
+    public Optional<ShapeInterface> onMouseReleased(double x, double y, Color strokeColor, Color fillColor) {
         if (!isDrawing) return Optional.empty();
         isDrawing = false;
-
-        if (previewLine != null) {
-            previewLine = null;
-        }
+        previewLine = null;
 
         double length = Math.hypot(x - startX, y - startY);
         if (length < MIN_LENGTH) {
@@ -154,5 +117,15 @@ public class LineStrategy implements DrawingStrategy {
 
         ShapeInterface shape = creator.createShape(startX, startY, x, y, strokeColor, fillColor);
         return Optional.of(shape);
+    }
+
+    /**
+     * Restituisce il nodo JavaFX della figura di anteprima (linea tratteggiata).
+     *
+     * @return il nodo della figura di anteprima, oppure {@code null} se non presente
+     */
+    @Override
+    public Node getPreviewShape() {
+        return previewLine;
     }
 }

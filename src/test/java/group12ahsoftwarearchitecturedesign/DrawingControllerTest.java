@@ -7,6 +7,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.input.MouseButton;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Line;
@@ -107,20 +108,20 @@ public class DrawingControllerTest extends ApplicationTest {
         sleep(300);
 
         interact(() -> controller.createNewRectangle());
-        moveTo("#anchorPane").press(MouseButton.PRIMARY);
-        moveBy(-0.99, 1);
+        moveTo("#anchorPane").moveBy(-200, -200).press(MouseButton.PRIMARY);
+        moveBy(-0.1, 15);
         release(MouseButton.PRIMARY);
-        sleep(150);
+        sleep(300);
 
         interact(() -> controller.createNewEllipse());
-        moveTo("#anchorPane").moveBy(100, 50).press(MouseButton.PRIMARY);
-        moveBy(0.9, 0.1);
+        moveTo("#anchorPane").moveBy(200, 200).press(MouseButton.PRIMARY);
+        moveBy(-0.9, 1.9);
         release(MouseButton.PRIMARY);
-        sleep(150);
+        sleep(300);
 
         interact(() -> controller.createNewLine());
-        moveTo("#anchorPane").moveBy(80, 100).press(MouseButton.PRIMARY);
-        moveBy(-0.99, 0);
+        moveTo("#anchorPane").moveBy(200, 150).press(MouseButton.PRIMARY);
+        moveBy(-0.9, 0);
         release(MouseButton.PRIMARY);
         sleep(300);
 
@@ -388,6 +389,62 @@ public class DrawingControllerTest extends ApplicationTest {
     }
 
     /**
+     * Testa che una figura venga selezionata correttamente con un click destro.
+     * <p>
+     * Il test crea un rettangolo, simula un click destro su di esso e verifica
+     * che lo stile della figura venga aggiornato con un bordo tratteggiato
+     * per indicare la selezione.
+     */
+    @Test
+    public void testShapeSelectionByRightClick() {
+        interact(() -> {
+            controller.createNewRectangle(); // crea e aggiunge il rettangolo al pannello e applica ShapeSelection()
+        });
+
+        moveTo("#anchorPane").press(MouseButton.PRIMARY);
+        moveBy(50, 50);
+        release(MouseButton.PRIMARY);
+        sleep(300);
+
+
+        Rectangle rectangle = lookup(node -> node instanceof Rectangle)
+                .queryAll()
+                .stream()
+                .filter(r -> r.getStyleClass().isEmpty())
+                .map(r -> (Rectangle) r)
+                .findFirst()
+                .orElse(null);
+
+        assertNotNull(rectangle, "La figura non è stata trovata");
+
+        interact(() -> rectangle.setId("shape1"));
+
+        rightClickOn("#shape1");
+
+        interact(() -> {
+            String style = rectangle.getStyle();
+            assertTrue(style.contains("-fx-stroke-dash-array"), "La figura dovrebbe avere i bordi tratteggiati dopo la selezione.");
+        });
+    }
+
+    /**
+     * Test che verifica l'apertura di un disegno da file tramite selezione manuale da file system.
+     * Il test apre la finestra di dialogo del {@link javafx.stage.FileChooser}, consente all'utente
+     * di selezionare un file `.json` valido, e poi verifica che il canvas (AnchorPane) non sia vuoto.
+     * Requisito: l'utente deve selezionare manualmente un file valido durante l'esecuzione del test.
+     */
+    @Test
+    public void testOpenDrawingFromFile() {
+        interact(() -> {
+            controller.openDrawingFromFile();
+        });
+
+        AnchorPane anchorPane = lookup("#anchorPane").queryAs(AnchorPane.class);
+        assertNotNull(anchorPane, "AnchorPane non trovato!");
+        assertFalse(anchorPane.getChildren().isEmpty(), "AnchorPane è vuoto dopo il caricamento!");
+    }
+
+    /**
      * Testa il salvataggio del disegno usando un FileChooser mockato,
      * verificando che non vengano lanciate eccezioni.
      */
@@ -525,6 +582,27 @@ public class DrawingControllerTest extends ApplicationTest {
             assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna linea con lunghezza inferiore alla soglia minima.");
             assertEquals(0, controller.getCommandHistory().size(), "Nessun comando dovrebbe essere salvato.");
         }
+
+        /**
+         * Verifica che una linea venga creata anche se il rilascio del mouse
+         * avviene ben oltre i limiti dell’area visibile.
+         */
+        @Test
+        public void testLineCreatedOutsideBounds() {
+            moveTo("#anchorPane").moveBy(50, 50).press(MouseButton.PRIMARY);
+            moveBy(-1000, 2500);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            long lines = lookup(node -> node instanceof Line)
+                    .queryAll()
+                    .stream()
+                    .filter(e -> e.getStyleClass().isEmpty())
+                    .count();
+
+            assertEquals(1,lines, "La linea dovrebbe essere stata creata anche con rilascio fuori area.");
+            assertEquals(1, controller.getCommandHistory().size(), "Il comando dovrebbe essere salvato.");
+        }
     }
 
     /**
@@ -645,6 +723,27 @@ public class DrawingControllerTest extends ApplicationTest {
             assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
         }
 
+        /**
+         * Verifica che un rettangolo venga creato anche se il rilascio del mouse
+         * avviene ben oltre i limiti dell’area visibile.
+         */
+        @Test
+        public void testRectangleCreatedOutsideBounds() {
+            moveTo("#anchorPane").moveBy(20, 20).press(MouseButton.PRIMARY);
+            moveBy(3000, 3000);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            long rectangles = lookup(node -> node instanceof Rectangle)
+                    .queryAll()
+                    .stream()
+                    .filter(r -> r.getStyleClass().isEmpty())
+                    .count();
+
+            assertEquals(1, rectangles, "Il rettangolo dovrebbe essere stato creato anche con rilascio fuori area.");
+            assertEquals(1, controller.getCommandHistory().size(), "Il comando dovrebbe essere stato salvato.");
+        }
+
     }
 
     /**
@@ -762,6 +861,28 @@ public class DrawingControllerTest extends ApplicationTest {
             assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna linea con lunghezza inferiore alla soglia minima.");
             assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
         }
+
+        /**
+         * Verifica che un'ellisse venga creata anche se il rilascio del mouse
+         * avviene ben oltre i limiti dell’area visibile.
+         */
+        @Test
+        public void testEllipseCreatedOutsideBounds() {
+            moveTo("#anchorPane").moveBy(50, 50).press(MouseButton.PRIMARY);
+            moveBy(2000, 2500);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            long ellipses = lookup(node -> node instanceof Ellipse)
+                    .queryAll()
+                    .stream()
+                    .filter(e -> e.getStyleClass().isEmpty())
+                    .count();
+
+            assertEquals(1, ellipses, "L'ellisse dovrebbe essere stata creata anche con rilascio fuori area.");
+            assertEquals(1, controller.getCommandHistory().size(), "Il comando dovrebbe essere salvato.");
+        }
+
 
     }
 

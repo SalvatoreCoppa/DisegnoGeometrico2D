@@ -8,8 +8,7 @@ import java.util.Optional;
 
 /**
  * Interfaccia che definisce la strategia per il disegno di forme geometriche.
- * Ogni strategia specifica come gestire le azioni del mouse, i colori,
- * e la visualizzazione dell'anteprima durante il disegno.
+ * Ogni strategia specifica come gestire le azioni del mouse e la visualizzazione dell'anteprima durante il disegno.
  */
 public interface DrawingStrategy {
 
@@ -38,23 +37,11 @@ public interface DrawingStrategy {
      *
      * @param x coordinata X al rilascio del mouse
      * @param y coordinata Y al rilascio del mouse
+     * @param strokeColor colore del bordo
+     * @param fillColor colore di riempimento
      * @return un {@code Optional} contenente la figura da aggiungere, se valida
      */
-    Optional<ShapeInterface> onMouseReleased(double x, double y);
-
-    /**
-     * Imposta il colore del contorno da utilizzare per la figura da disegnare.
-     *
-     * @param strokeColor il colore del contorno
-     */
-    void setStrokeColor(Color strokeColor);
-
-    /**
-     * Imposta il colore di riempimento da utilizzare per la figura da disegnare.
-     *
-     * @param fillColor il colore di riempimento
-     */
-    void setFillColor(Color fillColor);
+    Optional<ShapeInterface> onMouseReleased(double x, double y, Color strokeColor, Color fillColor);
 
     /**
      * Restituisce il nodo JavaFX della figura di anteprima (preview) da visualizzare

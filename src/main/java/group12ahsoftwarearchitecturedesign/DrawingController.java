@@ -13,12 +13,14 @@ import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.paint.Color;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.paint.Paint;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -65,7 +67,6 @@ public class DrawingController implements Initializable {
         model = new DrawingModel();
         strategy = null;
         setupModelListener();
-        setupColorPickers();
         setupMouseHandlers();
     }
 
@@ -96,7 +97,7 @@ public class DrawingController implements Initializable {
                     anchorPane.getChildren().remove(preview);
                 }
 
-                strategy.onMouseReleased(event.getX(), event.getY()).ifPresent(shape -> {
+                strategy.onMouseReleased(event.getX(), event.getY(), colorPickerOutline.getValue(), colorPickerFill.getValue()).ifPresent(shape -> {
                     DrawingCommand addCommand = new AddShapeCommand(model, shape);
                     addCommand.execute();
                     commandHistory.push(addCommand);
@@ -104,7 +105,19 @@ public class DrawingController implements Initializable {
             }
         });
     }
-
+    /**
+     * Imposta le funzionalità interattive per una forma {@link Node} selezionata all'interno della scena.
+     * Fornisce un menu contestuale con le opzioni per:
+     * <ul>
+     *     <li>Cancellare la forma</li>
+     *     <li>Cambiare il colore del contorno</li>
+     *     <li>Cambiare il colore del riempimento</li>
+     * </ul>
+     * Inoltre abilita la selezione, trascinamento e rilascio per spostare la forma. Ogni modifica
+     * è incapsulata in un comando per supportare l'annullamento tramite una pila cronologica.
+     *
+     * @param shape Il nodo della forma selezionata a cui applicare il comportamento interattivo.
+     */
     private void ShapeSelection(Node shape) {
         ContextMenu contextMenu = new ContextMenu();
 
@@ -186,7 +199,20 @@ public class DrawingController implements Initializable {
                 for (Node node : anchorPane.getChildren()) {
                     node.setStyle("");
                 }
-                shape.setStyle("-fx-stroke: black; -fx-stroke-width: 2; -fx-stroke-dash-array: 4 4;");
+                if (shape instanceof javafx.scene.shape.Shape s) {
+                    Paint strokePaint = s.getStroke();
+                    String strokeColor = "#000000"; // fallback nero se null
+
+                    if (strokePaint instanceof Color color) {
+                        strokeColor = String.format("#%02x%02x%02x",
+                                (int) (color.getRed() * 255),
+                                (int) (color.getGreen() * 255),
+                                (int) (color.getBlue() * 255));
+                    }
+
+                    shape.setStyle("-fx-stroke: " + strokeColor + "; -fx-stroke-width: 2; -fx-stroke-dash-array: 4 4;");
+                }
+
                 if (shape instanceof javafx.scene.shape.Line) {
                     changeFillColor.setDisable(true);
                 }
@@ -201,9 +227,10 @@ public class DrawingController implements Initializable {
 
         shape.setOnMousePressed(event -> {
             if (event.getButton() == MouseButton.PRIMARY) {
-                strategy = null;
                 lastMouseX[0] = event.getSceneX();
                 lastMouseY[0] = event.getSceneY();
+                strategy = null;
+                shapesLabel.setText("Shapes");
             }
         });
 
@@ -219,6 +246,27 @@ public class DrawingController implements Initializable {
                 lastMouseY[0] = event.getSceneY();
             }
         });
+
+        anchorPane.setOnMouseClicked(event -> {
+            if (selectedShape != null) {
+                boolean clickInsideSelectedShape = event.getTarget() == selectedShape
+                        || (selectedShape instanceof Parent parent && parent.getChildrenUnmodifiable().contains(event.getTarget()));
+                if (event.getButton() == MouseButton.PRIMARY) {
+                    selectedShape.setStyle("");
+                    selectedShape = null;
+                    contextMenu.hide();
+                } else if (event.getButton() == MouseButton.SECONDARY) {
+
+                    if (!clickInsideSelectedShape) {
+                        selectedShape.setStyle("");
+                        selectedShape = null;
+                        contextMenu.hide();
+                    }
+                }
+            }
+        });
+
+
 
         shape.setOnMouseReleased(event -> {
             if (event.getButton() == MouseButton.PRIMARY) {
@@ -264,28 +312,8 @@ public class DrawingController implements Initializable {
         });
     }
 
-    private void setupColorPickers() {
-        colorPickerOutline.setOnAction(e -> {
-            if (strategy != null) {
-                strategy.setStrokeColor(colorPickerOutline.getValue());
-            }
-        });
-
-        colorPickerFill.setOnAction(e -> {
-            if (strategy != null) {
-                strategy.setFillColor(colorPickerFill.getValue());
-            }
-        });
-    }
-
     private void setStrategy(DrawingStrategy newStrategy) {
         this.strategy = newStrategy;
-        updateStrategyColors();
-    }
-
-    private void updateStrategyColors() {
-        strategy.setStrokeColor(colorPickerOutline.getValue());
-        strategy.setFillColor(colorPickerFill.getValue());
     }
 
     public AnchorPane getAnchorPane() {

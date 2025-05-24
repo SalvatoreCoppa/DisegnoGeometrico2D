@@ -12,6 +12,9 @@ import java.util.Optional;
  * Strategia di disegno per la creazione di ellissi.
  * Gestisce la logica di inizializzazione, aggiornamento e creazione
  * finale di un'ellisse, inclusa la sua visualizzazione durante il trascinamento.
+ * <p>
+ * Questa strategia è priva di stato relativamente a colori o proprietà grafiche:
+ * riceve i colori al momento della creazione della figura definitiva.
  */
 public class EllipseStrategy implements DrawingStrategy {
 
@@ -24,16 +27,6 @@ public class EllipseStrategy implements DrawingStrategy {
      * Factory method utilizzato per creare la figura definitiva (ellisse).
      */
     private final ShapeCreator creator;
-
-    /**
-     * Colore del bordo dell'ellisse.
-     */
-    private Color strokeColor;
-
-    /**
-     * Colore di riempimento dell'ellisse.
-     */
-    private Color fillColor;
 
     /**
      * Coordinata X del punto iniziale (pressione del mouse).
@@ -60,36 +53,6 @@ public class EllipseStrategy implements DrawingStrategy {
     }
 
     /**
-     * Imposta il colore del contorno da usare per l'ellisse.
-     *
-     * @param strokeColor il colore del contorno
-     */
-    @Override
-    public void setStrokeColor(Color strokeColor) {
-        this.strokeColor = strokeColor;
-    }
-
-    /**
-     * Imposta il colore di riempimento da usare per l'ellisse.
-     *
-     * @param fillColor il colore di riempimento
-     */
-    @Override
-    public void setFillColor(Color fillColor) {
-        this.fillColor = fillColor;
-    }
-
-    /**
-     * Restituisce la figura di anteprima dell'ellisse attualmente in costruzione.
-     *
-     * @return il nodo JavaFX che rappresenta l'ellisse di anteprima
-     */
-    @Override
-    public Node getPreviewShape() {
-        return previewEllipse;
-    }
-
-    /**
      * Gestisce l'inizio del disegno, creando l'ellisse di anteprima e salvando le coordinate iniziali.
      *
      * @param x coordinata X dove è stato premuto il mouse
@@ -105,9 +68,9 @@ public class EllipseStrategy implements DrawingStrategy {
         previewEllipse.setCenterY(y);
         previewEllipse.setRadiusX(0);
         previewEllipse.setRadiusY(0);
-        previewEllipse.setStroke(strokeColor);
-        previewEllipse.setFill(Color.TRANSPARENT); // Nessun riempimento per la preview
-        previewEllipse.getStrokeDashArray().addAll(4.0, 4.0); // Tratteggio per indicare preview
+        previewEllipse.setStroke(Color.GRAY); // colore fisso per anteprima
+        previewEllipse.setFill(Color.TRANSPARENT);
+        previewEllipse.getStrokeDashArray().addAll(4.0, 4.0);
         previewEllipse.getStyleClass().add("preview-ellipse");
     }
 
@@ -136,18 +99,18 @@ public class EllipseStrategy implements DrawingStrategy {
     /**
      * Conclude il disegno dell'ellisse. Calcola il centro e i raggi
      * in base al punto iniziale (pressione) e al punto finale (rilascio).
-     * <p>
      * Se uno dei due raggi è inferiore alla dimensione minima consentita,
-     * l’ellisse non viene creata. Altrimenti viene generata e restituita
-     * come oggetto {@code ShapeInterface}.
+     * l’ellisse non viene creata.
      *
      * @param x coordinata X al rilascio del mouse
      * @param y coordinata Y al rilascio del mouse
+     * @param strokeColor colore del bordo
+     * @param fillColor colore di riempimento
      * @return un {@code Optional} contenente la figura finale, oppure {@code Optional.empty()}
-     * se l’ellisse ha raggi troppo piccoli per essere accettata
+     *         se l’ellisse ha raggi troppo piccoli per essere accettata
      */
     @Override
-    public Optional<ShapeInterface> onMouseReleased(double x, double y) {
+    public Optional<ShapeInterface> onMouseReleased(double x, double y, Color strokeColor, Color fillColor) {
         previewEllipse = null;
 
         double centerX = (startX + x) / 2.0;
@@ -162,5 +125,15 @@ public class EllipseStrategy implements DrawingStrategy {
         ShapeInterface shape = creator.createShape(centerX, centerY, radiusX, radiusY, strokeColor, fillColor);
         return Optional.of(shape);
     }
-}
 
+    /**
+     * Restituisce il nodo JavaFX corrispondente all’ellisse di anteprima da visualizzare
+     * durante il trascinamento del mouse.
+     *
+     * @return il nodo della figura di anteprima, oppure {@code null} se non presente
+     */
+    @Override
+    public Node getPreviewShape() {
+        return previewEllipse;
+    }
+}
