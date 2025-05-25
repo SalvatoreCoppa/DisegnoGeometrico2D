@@ -117,4 +117,20 @@ public class LineShape extends AbstractShape implements SerializableShape {
             line.setEndY(y2);
         }
     }
+
+    /**
+     * Sposta la linea di un offset specificato (entrambi i punti).
+     *
+     * @param dx spostamento lungo l'asse X
+     * @param dy spostamento lungo l'asse Y
+     */
+    @Override
+    public void move(double dx, double dy) {
+        this.x += dx;
+        this.y += dy;
+        this.x2 += dx;
+        this.y2 += dy;
+        updateNodePosition();
+    }
+
 }

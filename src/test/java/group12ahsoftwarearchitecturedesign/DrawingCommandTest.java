@@ -17,6 +17,8 @@ import static org.mockito.Mockito.*;
  */
 public class DrawingCommandTest {
 
+    private final Color originalStrokeColor = Color.BLACK;
+    private final Color originalFillColor = Color.WHITE;
     private DrawingModel model;
     private ShapeInterface shape;
 
@@ -28,9 +30,9 @@ public class DrawingCommandTest {
     void setUp() {
         model = new DrawingModel();
         shape = mock(ShapeInterface.class);
-        when(shape.getStrokeColor()).thenReturn(Color.BLACK);
-        when(shape.getFillColor()).thenReturn(Color.WHITE);
-        when(shape.getNode()).thenReturn(null); // needed for internal checks
+        when(shape.getStrokeColor()).thenReturn(originalStrokeColor);
+        when(shape.getFillColor()).thenReturn(originalFillColor);
+        when(shape.getNode()).thenReturn(null); // necessario per i controlli interni
         model.addShape(shape);
     }
 
@@ -54,21 +56,21 @@ public class DrawingCommandTest {
      */
     @Test
     void testMoveShapeCommandAndUndo() {
-        DrawingModel model = mock(DrawingModel.class);
-        ShapeInterface shape = mock(ShapeInterface.class);
+        DrawingModel mockedModel = mock(DrawingModel.class);
+        ShapeInterface mockedShape = mock(ShapeInterface.class);
 
-        when(shape.getX()).thenReturn(5.0);
-        when(shape.getY()).thenReturn(10.0);
+        when(mockedShape.getX()).thenReturn(5.0);
+        when(mockedShape.getY()).thenReturn(10.0);
 
-        MoveShapeCommand moveCmd = new MoveShapeCommand(model, shape, 10, 15);
+        MoveShapeCommand moveCmd = new MoveShapeCommand(mockedModel, mockedShape, 10, 15);
 
         moveCmd.execute();
-        verify(shape).getX();
-        verify(shape).getY();
-        verify(model).moveShape(shape, 10, 15);
+        verify(mockedShape, times(1)).getX();
+        verify(mockedShape, times(1)).getY();
+        verify(mockedModel, times(1)).moveShape(mockedShape, 10, 15);
 
         moveCmd.undo();
-        verify(model).setShapePosition(shape, 5.0, 10.0);
+        verify(mockedModel, times(1)).setShapePosition(mockedShape, 5.0, 10.0);
     }
 
     /**
@@ -79,11 +81,12 @@ public class DrawingCommandTest {
     void testChangeStrokeColorCommandAndUndo() {
         Color newColor = Color.BLUE;
         DrawingCommand strokeCmd = new ChangeStrokeColorCommand(model, shape, newColor);
+
         strokeCmd.execute();
-        verify(shape).setStrokeColor(newColor);
+        verify(shape, times(1)).setStrokeColor(newColor);
 
         strokeCmd.undo();
-        verify(shape, times(1)).setStrokeColor(Color.BLACK);
+        verify(shape, times(1)).setStrokeColor(originalStrokeColor);
     }
 
     /**
@@ -94,10 +97,11 @@ public class DrawingCommandTest {
     void testChangeFillColorCommandAndUndo() {
         Color newColor = Color.RED;
         DrawingCommand fillCmd = new ChangeFillColorCommand(model, shape, newColor);
+
         fillCmd.execute();
-        verify(shape).setFillColor(newColor);
+        verify(shape, times(1)).setFillColor(newColor);
 
         fillCmd.undo();
-        verify(shape).setFillColor(Color.WHITE);
+        verify(shape, times(1)).setFillColor(originalFillColor);
     }
 }
