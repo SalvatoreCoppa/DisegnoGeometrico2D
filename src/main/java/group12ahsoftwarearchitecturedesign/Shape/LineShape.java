@@ -136,8 +136,8 @@ public class LineShape extends AbstractShape implements SerializableShape {
     /**
      * Imposta una nuova posizione assoluta per la linea.
      *
-     * @param x nuova coordinata X
-     * @param y nuova coordinata Y
+     * @param x nuova coordinata X punto iniziale
+     * @param y nuova coordinata Y punto iniziale
      */
     @Override
     public void setPosition(double x, double y) {
