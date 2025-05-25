@@ -133,4 +133,23 @@ public class LineShape extends AbstractShape implements SerializableShape {
         updateNodePosition();
     }
 
+    /**
+     * Imposta una nuova posizione assoluta per la linea.
+     *
+     * @param x nuova coordinata X
+     * @param y nuova coordinata Y
+     */
+    @Override
+    public void setPosition(double x, double y) {
+        double dx = x - this.x;
+        double dy = y - this.y;
+
+        this.x = x;
+        this.y = y;
+        this.x2 += dx;
+        this.y2 += dy;
+
+        updateNodePosition();
+    }
+
 }
