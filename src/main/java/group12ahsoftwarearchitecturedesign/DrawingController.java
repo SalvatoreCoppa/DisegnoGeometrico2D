@@ -4,6 +4,7 @@ import group12ahsoftwarearchitecturedesign.Command.*;
 import group12ahsoftwarearchitecturedesign.Creator.EllipseCreator;
 import group12ahsoftwarearchitecturedesign.Creator.LineCreator;
 import group12ahsoftwarearchitecturedesign.Creator.RectCreator;
+import group12ahsoftwarearchitecturedesign.Shape.AbstractShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Strategy.DrawingStrategy;
 import group12ahsoftwarearchitecturedesign.Strategy.EllipseStrategy;
@@ -15,6 +16,8 @@ import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
@@ -23,25 +26,60 @@ import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.stage.FileChooser;
 
+import java.awt.*;
 import java.io.File;
 import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.function.Consumer;
 
 /**
- * Controller principale per la gestione dell'applicazione di disegno.
- * <p>Responsabile di:
+ * Controller principale per la gestione dell'applicazione di disegno grafico.
+ * <p>
+ * Questa classe gestisce:
  * <ul>
- *     <li>Gestire le interazioni utente (mouse, colori, pulsanti)</li>
- *     <li>Applicare le strategie di disegno per figure geometriche</li>
- *     <li>Invocare i comandi del pattern Command (aggiunta, salvataggio, undo)</li>
- *     <li>Gestire il modello (DrawingModel) e aggiornare la vista</li>
+ *     <li>Le inizializzazioni dell'interfaccia e del modello</li>
+ *     <li>Le strategie di disegno selezionabili</li>
+ *     <li>Gli eventi utente sul canvas</li>
+ *     <li>Le operazioni di salvataggio, caricamento e undo</li>
  * </ul>
- * </p>
  */
 public class DrawingController implements Initializable {
+
+    // === Campi ===
+
+    /**
+     * Cronologia dei comandi per supportare l'operazione di undo.
+     */
     private final CommandHistory commandHistory = new CommandHistory();
+
+    /**
+     * ColorPicker riutilizzabile per popup dinamici.
+     */
+    private final ColorPicker dynamicColorPicker = new ColorPicker();
+
+    /**
+     * Riferimento alla forma attualmente selezionata (se presente).
+     */
     private Node selectedShape = null;
+
+    /**
+     * Modello dati che contiene la lista delle forme.
+     */
+    private DrawingModel model;
+
+    /**
+     * Strategia corrente per la creazione delle forme.
+     */
+    private DrawingStrategy strategy;
+
+    /**
+     * Offset del mouse usato per il trascinamento.
+     */
+    private double offsetX, offsetY;
+
+    // === FXML Elements ===
+
     @FXML
     private MenuButton menuShapes;
     @FXML
@@ -53,15 +91,11 @@ public class DrawingController implements Initializable {
     @FXML
     private Label shapesLabel;
 
-    private DrawingModel model;
-    private DrawingStrategy strategy;
+    // === Inizializzazione ===
 
-    private double offsetX, offsetY;
-
-    public CommandHistory getCommandHistory() {
-        return commandHistory;
-    }
-
+    /**
+     * Inizializza il controller: imposta il modello e i gestori degli eventi.
+     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         model = new DrawingModel();
@@ -70,6 +104,75 @@ public class DrawingController implements Initializable {
         setupMouseHandlers();
     }
 
+    // === Getter ===
+
+    /**
+     * Restituisce la cronologia dei comandi per le operazioni undo.
+     *
+     * @return la CommandHistory corrente
+     */
+    public CommandHistory getCommandHistory() {
+        return commandHistory;
+    }
+
+    /**
+     * Restituisce il pannello di disegno principale.
+     *
+     * @return l'AnchorPane che contiene le forme
+     */
+    public AnchorPane getAnchorPane() {
+        return anchorPane;
+    }
+
+    // === Strategie di disegno ===
+
+    /**
+     * Seleziona la strategia di disegno per la linea e aggiorna l'etichetta dell'interfaccia.
+     */
+    @FXML
+    public void createNewLine() {
+        shapesLabel.setText("Line");
+        setStrategy(new LineStrategy(new LineCreator()));
+    }
+
+    /**
+     * Seleziona la strategia di disegno per il rettangolo e aggiorna l'etichetta dell'interfaccia.
+     */
+    @FXML
+    public void createNewRectangle() {
+        shapesLabel.setText("Rectangle");
+        setStrategy(new RectStrategy(new RectCreator()));
+    }
+
+    /**
+     * Seleziona la strategia di disegno per l'ellisse e aggiorna l'etichetta dell'interfaccia.
+     */
+    @FXML
+    public void createNewEllipse() {
+        shapesLabel.setText("Ellipse");
+        setStrategy(new EllipseStrategy(new EllipseCreator()));
+    }
+
+    /**
+     * Imposta la strategia di disegno corrente da utilizzare per creare nuove forme.
+     *
+     * @param newStrategy la nuova strategia di disegno da applicare
+     */
+    private void setStrategy(DrawingStrategy newStrategy) {
+        this.strategy = newStrategy;
+    }
+
+
+    /**
+     * Imposta gli handler del mouse per l'area di disegno (anchorPane).
+     * <p>
+     * Gestisce:
+     * <ul>
+     *     <li>Pressione del mouse per avviare il disegno</li>
+     *     <li>Trascinamento per mostrare un'anteprima della forma</li>
+     *     <li>Rilascio per confermare la forma e aggiungerla al modello</li>
+     * </ul>
+     */
     private void setupMouseHandlers() {
         anchorPane.setOnMousePressed(event -> {
             if (strategy != null && event.getButton() == MouseButton.PRIMARY) {
@@ -97,27 +200,81 @@ public class DrawingController implements Initializable {
                     anchorPane.getChildren().remove(preview);
                 }
 
-                strategy.onMouseReleased(event.getX(), event.getY(), colorPickerOutline.getValue(), colorPickerFill.getValue()).ifPresent(shape -> {
-                    DrawingCommand addCommand = new AddShapeCommand(model, shape);
-                    addCommand.execute();
-                    commandHistory.push(addCommand);
-                });
+                strategy.onMouseReleased(event.getX(), event.getY(), colorPickerOutline.getValue(), colorPickerFill.getValue())
+                        .ifPresent(shape -> {
+                            DrawingCommand addCommand = new AddShapeCommand(model, shape);
+                            addCommand.execute();
+                            commandHistory.push(addCommand);
+                        });
             }
         });
     }
 
     /**
-     * Imposta le funzionalità interattive per una forma {@link Node} selezionata all'interno della scena.
-     * Fornisce un menu contestuale con le opzioni per:
+     * Imposta un listener sul modello per reagire all'aggiunta o rimozione di forme.
+     * <p>
+     * Quando una forma viene aggiunta al modello:
      * <ul>
-     *     <li>Cancellare la forma</li>
-     *     <li>Cambiare il colore del contorno</li>
-     *     <li>Cambiare il colore del riempimento</li>
+     *     <li>viene configurata per l'interazione (selezione, spostamento, menu)</li>
+     *     <li>viene aggiunta al pannello grafico (anchorPane)</li>
      * </ul>
-     * Inoltre abilita la selezione, trascinamento e rilascio per spostare la forma. Ogni modifica
-     * è incapsulata in un comando per supportare l'annullamento tramite una pila cronologica.
+     * Quando una forma viene rimossa:
+     * <ul>
+     *     <li>viene eliminata graficamente dall'interfaccia</li>
+     * </ul>
+     */
+    private void setupModelListener() {
+        model.getShapes().addListener((ListChangeListener<ShapeInterface>) change -> {
+            while (change.next()) {
+                if (change.wasAdded()) {
+                    for (ShapeInterface shape : change.getAddedSubList()) {
+                        ShapeSelection(shape.getNode());
+                        anchorPane.getChildren().add(shape.getNode());
+                    }
+                }
+                if (change.wasRemoved()) {
+                    for (ShapeInterface shape : change.getRemoved()) {
+                        anchorPane.getChildren().remove(shape.getNode());
+                    }
+                }
+            }
+        });
+    }
+
+    /**
+     * Mostra un popup con un ColorPicker per permettere all'utente di scegliere un colore.
      *
-     * @param shape Il nodo della forma selezionata a cui applicare il comportamento interattivo.
+     * @param initialColor  il colore iniziale da mostrare nel ColorPicker
+     * @param onColorChosen azione da eseguire quando l'utente seleziona un nuovo colore
+     * @param screenX       coordinata X (schermo) dove mostrare il popup
+     * @param screenY       coordinata Y (schermo) dove mostrare il popup
+     */
+    private void showColorPickerPopup(Color initialColor, Consumer<Color> onColorChosen, double screenX, double screenY) {
+        dynamicColorPicker.setValue(initialColor);
+        ContextMenu colorPopup = new ContextMenu();
+        CustomMenuItem colorItem = new CustomMenuItem(dynamicColorPicker, false);
+        colorPopup.getItems().add(colorItem);
+
+        dynamicColorPicker.setOnAction(e -> {
+            onColorChosen.accept(dynamicColorPicker.getValue());
+            colorPopup.hide();
+        });
+
+        colorPopup.show(anchorPane.getScene().getWindow(), screenX, screenY);
+    }
+
+    /**
+     * Configura il comportamento interattivo per una forma disegnata.
+     * <p>
+     * Per ogni forma aggiunta al pannello, vengono attivate:
+     * <ul>
+     *     <li>Un menu contestuale con le opzioni: cancella, cambia colore contorno, cambia colore riempimento</li>
+     *     <li>La possibilità di selezionare e trascinare la forma</li>
+     *     <li>La memorizzazione delle modifiche tramite comandi per supportare l'annullamento (Undo)</li>
+     *     <li>La visualizzazione del bordo selezionato e la gestione del click fuori dalla forma per deselezionarla</li>
+     * </ul>
+     *
+     * @param shape il nodo grafico della forma da configurare
      */
     private void ShapeSelection(Node shape) {
         ContextMenu contextMenu = new ContextMenu();
@@ -158,15 +315,17 @@ public class DrawingController implements Initializable {
                         .findFirst()
                         .orElse(null);
                 if (shapeObj != null) {
-                    Color newColor = colorPickerOutline.getValue();
-                    DrawingCommand cmd = new ChangeStrokeColorCommand(model, shapeObj, newColor);
-                    cmd.execute();
-                    commandHistory.push(cmd);
-
-                    if (selectedShape instanceof javafx.scene.shape.Shape s) {
-                        s.setStroke(newColor);
-                        s.getStrokeDashArray().clear();
-                    }
+                    Color initialColor = shapeObj.getStrokeColor();
+                    showColorPickerPopup(initialColor, newColor -> {
+                                DrawingCommand cmd = new ChangeStrokeColorCommand(model, shapeObj, newColor);
+                                cmd.execute();
+                                commandHistory.push(cmd);
+                                if (selectedShape instanceof javafx.scene.shape.Shape s) {
+                                    s.setStroke(newColor);
+                                    s.getStrokeDashArray().clear();
+                                }
+                            }, MouseInfo.getPointerInfo().getLocation().getX(),
+                            MouseInfo.getPointerInfo().getLocation().getY());
                 }
             }
         });
@@ -179,15 +338,17 @@ public class DrawingController implements Initializable {
                         .findFirst()
                         .orElse(null);
                 if (shapeObj != null) {
-                    Color newColor = colorPickerFill.getValue();
-                    DrawingCommand cmd = new ChangeFillColorCommand(model, shapeObj, newColor);
-                    cmd.execute();
-                    commandHistory.push(cmd);
-
-                    if (selectedShape instanceof javafx.scene.shape.Shape s) {
-                        s.setFill(newColor);
-                        s.getStrokeDashArray().clear();
-                    }
+                    Color initialColor = shapeObj.getFillColor();
+                    showColorPickerPopup(initialColor, newColor -> {
+                                DrawingCommand cmd = new ChangeFillColorCommand(model, shapeObj, newColor);
+                                cmd.execute();
+                                commandHistory.push(cmd);
+                                if (selectedShape instanceof javafx.scene.shape.Shape s) {
+                                    s.setFill(newColor);
+                                    s.getStrokeDashArray().clear();
+                                }
+                            }, MouseInfo.getPointerInfo().getLocation().getX(),
+                            MouseInfo.getPointerInfo().getLocation().getY());
                 }
             }
         });
@@ -202,15 +363,13 @@ public class DrawingController implements Initializable {
                 }
                 if (shape instanceof javafx.scene.shape.Shape s) {
                     Paint strokePaint = s.getStroke();
-                    String strokeColor = "#000000"; // fallback nero se null
-
+                    String strokeColor = "#000000";
                     if (strokePaint instanceof Color color) {
                         strokeColor = String.format("#%02x%02x%02x",
                                 (int) (color.getRed() * 255),
                                 (int) (color.getGreen() * 255),
                                 (int) (color.getBlue() * 255));
                     }
-
                     shape.setStyle("-fx-stroke: " + strokeColor + "; -fx-stroke-width: 2; -fx-stroke-dash-array: 4 4;");
                 }
 
@@ -239,10 +398,8 @@ public class DrawingController implements Initializable {
             if (event.getButton() == MouseButton.PRIMARY) {
                 double deltaX = event.getSceneX() - lastMouseX[0];
                 double deltaY = event.getSceneY() - lastMouseY[0];
-
                 shape.setTranslateX(shape.getTranslateX() + deltaX);
                 shape.setTranslateY(shape.getTranslateY() + deltaY);
-
                 lastMouseX[0] = event.getSceneX();
                 lastMouseY[0] = event.getSceneY();
             }
@@ -257,7 +414,6 @@ public class DrawingController implements Initializable {
                     selectedShape = null;
                     contextMenu.hide();
                 } else if (event.getButton() == MouseButton.SECONDARY) {
-
                     if (!clickInsideSelectedShape) {
                         selectedShape.setStyle("");
                         selectedShape = null;
@@ -267,25 +423,20 @@ public class DrawingController implements Initializable {
             }
         });
 
-
         shape.setOnMouseReleased(event -> {
             if (event.getButton() == MouseButton.PRIMARY) {
                 double totalDeltaX = shape.getTranslateX();
                 double totalDeltaY = shape.getTranslateY();
-
                 if (totalDeltaX != 0 || totalDeltaY != 0) {
                     var shapeObj = model.getShapes().stream()
                             .filter(s -> s.getNode() == shape)
                             .findFirst()
                             .orElse(null);
-
                     if (shapeObj != null) {
                         DrawingCommand moveCommand = new MoveShapeCommand(model, shapeObj, totalDeltaX, totalDeltaY);
                         moveCommand.execute();
                         commandHistory.push(moveCommand);
                     }
-
-                    // Reset translate to 0 and apply permanent move to layoutX/Y (optional)
                     shape.setTranslateX(0);
                     shape.setTranslateY(0);
                 }
@@ -294,50 +445,27 @@ public class DrawingController implements Initializable {
     }
 
 
-    private void setupModelListener() {
-        model.getShapes().addListener((ListChangeListener<ShapeInterface>) change -> {
-            while (change.next()) {
-                if (change.wasAdded()) {
-                    for (ShapeInterface shape : change.getAddedSubList()) {
-                        ShapeSelection(shape.getNode());
-                        anchorPane.getChildren().add(shape.getNode());
-                    }
-                }
-                if (change.wasRemoved()) {
-                    for (ShapeInterface shape : change.getRemoved()) {
-                        anchorPane.getChildren().remove(shape.getNode());
-                    }
-                }
-            }
-        });
-    }
+    // === Gestione file ===
 
-    private void setStrategy(DrawingStrategy newStrategy) {
-        this.strategy = newStrategy;
-    }
-
-    public AnchorPane getAnchorPane() {
-        return anchorPane;
-    }
-
+    /**
+     * Apre una finestra di dialogo per salvare il disegno corrente su file.
+     * <p>
+     * Utilizza un FileChooser predefinito per selezionare il percorso e il nome del file.
+     * Chiama la versione sovraccaricata del metodo con il FileChooser.
+     */
     @FXML
-    public void createNewLine() {
-        shapesLabel.setText("Line");
-        setStrategy(new LineStrategy(new LineCreator()));
+    public void saveDrawingToFile() {
+        saveDrawingToFile(new FileChooser());
     }
 
-    @FXML
-    public void createNewRectangle() {
-        shapesLabel.setText("Rectangle");
-        setStrategy(new RectStrategy(new RectCreator()));
-    }
-
-    @FXML
-    public void createNewEllipse() {
-        shapesLabel.setText("Ellipse");
-        setStrategy(new EllipseStrategy(new EllipseCreator()));
-    }
-
+    /**
+     * Salva il disegno corrente su file utilizzando il FileChooser fornito.
+     * <p>
+     * Il disegno viene salvato in formato JSON, solo se ci sono elementi nella scena.
+     * L'utente può selezionare il percorso e il nome del file tramite la finestra di dialogo.
+     *
+     * @param fileChooser il FileChooser da utilizzare per selezionare dove salvare il file
+     */
     public void saveDrawingToFile(FileChooser fileChooser) {
         if (!anchorPane.getChildren().isEmpty()) {
             fileChooser.setTitle("Salva disegno");
@@ -351,11 +479,14 @@ public class DrawingController implements Initializable {
         }
     }
 
-    @FXML
-    public void saveDrawingToFile() {
-        saveDrawingToFile(new FileChooser());
-    }
-
+    /**
+     * Gestisce la creazione di un nuovo disegno.
+     * <p>
+     * Se l'area di disegno contiene forme, chiede all'utente se vuole salvare il disegno attuale.
+     * - Se l'utente salva, il disegno corrente viene salvato e poi svuotato.
+     * - Se l'utente sceglie di non salvare, l'area viene semplicemente svuotata.
+     * - Se non ci sono forme, il nuovo disegno viene creato direttamente.
+     */
     @FXML
     public void newFile() {
         if (!anchorPane.getChildren().isEmpty()) {
@@ -385,6 +516,13 @@ public class DrawingController implements Initializable {
         }
     }
 
+    /**
+     * Apre un file JSON contenente un disegno e lo carica nell'interfaccia.
+     * <p>
+     * Mostra un file chooser che accetta solo file `.json`.
+     * Se l'utente seleziona un file valido, viene eseguito il comando di caricamento.
+     * Se il file non è valido o non viene selezionato, viene mostrato un messaggio di errore.
+     */
     @FXML
     public void openDrawingFromFile() {
         FileChooser fileChooser = new FileChooser();
@@ -407,12 +545,29 @@ public class DrawingController implements Initializable {
         openCommand.execute();
     }
 
+    /**
+     * Annulla l'ultima azione eseguita, se presente nella cronologia dei comandi.
+     * <p>
+     * Utilizza il pattern Command per invertire l'effetto dell'ultima operazione
+     * (ad esempio: aggiunta, eliminazione, spostamento, modifica colore).
+     */
     @FXML
     public void undoAction() {
         DrawingCommand undoCmd = new UndoCommand(commandHistory);
         undoCmd.execute();
     }
 
+    // === Utility ===
+
+    /**
+     * Mostra un messaggio di tipo Alert all'utente.
+     * <p>
+     * Utilizzato per fornire notifiche, errori o conferme.
+     *
+     * @param type    il tipo di alert (es. ERROR, CONFIRMATION, INFORMATION)
+     * @param title   il titolo della finestra dell'alert
+     * @param content il testo del messaggio da visualizzare all'utente
+     */
     private void showAlert(Alert.AlertType type, String title, String content) {
         Alert alert = new Alert(type);
         alert.setTitle(title);

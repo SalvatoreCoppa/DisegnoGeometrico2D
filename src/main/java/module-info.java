@@ -4,6 +4,7 @@ module group12ahsoftwarearchitecturedesign {
 
     requires com.dlsc.formsfx;
     requires com.google.gson;
+    requires java.desktop;
 
     opens group12ahsoftwarearchitecturedesign to javafx.fxml;
     exports group12ahsoftwarearchitecturedesign;
