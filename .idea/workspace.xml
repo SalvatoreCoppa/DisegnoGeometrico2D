@@ -7,10 +7,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Refactor DrawingCommandTest e fix bug spostamento linea">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/LineShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/LineShape.java" afterDir="false" />
-    </list>
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Fix bug undo spostamento linea" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -194,7 +191,7 @@
       <workItem from="1748189260545" duration="3034000" />
       <workItem from="1748193796039" duration="894000" />
       <workItem from="1748195545274" duration="822000" />
-      <workItem from="1748198728553" duration="1071000" />
+      <workItem from="1748198728553" duration="1708000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -380,7 +377,31 @@
       <option name="project" value="LOCAL" />
       <updated>1748195689605</updated>
     </task>
-    <option name="localTasksCounter" value="24" />
+    <task id="LOCAL-00024" summary="Fix bug undo spostamento linea">
+      <option name="closed" value="true" />
+      <created>1748199872515</created>
+      <option name="number" value="00024" />
+      <option name="presentableId" value="LOCAL-00024" />
+      <option name="project" value="LOCAL" />
+      <updated>1748199872515</updated>
+    </task>
+    <task id="LOCAL-00025" summary="Fix bug undo spostamento linea">
+      <option name="closed" value="true" />
+      <created>1748199881315</created>
+      <option name="number" value="00025" />
+      <option name="presentableId" value="LOCAL-00025" />
+      <option name="project" value="LOCAL" />
+      <updated>1748199881315</updated>
+    </task>
+    <task id="LOCAL-00026" summary="Fix bug undo spostamento linea">
+      <option name="closed" value="true" />
+      <created>1748200023945</created>
+      <option name="number" value="00026" />
+      <option name="presentableId" value="LOCAL-00026" />
+      <option name="project" value="LOCAL" />
+      <updated>1748200023945</updated>
+    </task>
+    <option name="localTasksCounter" value="27" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -408,6 +429,7 @@
     <MESSAGE value="Commenti javadoc per nuove classi implementate" />
     <MESSAGE value="Reformat del codice" />
     <MESSAGE value="Refactor DrawingCommandTest e fix bug spostamento linea" />
-    <option name="LAST_COMMIT_MESSAGE" value="Refactor DrawingCommandTest e fix bug spostamento linea" />
+    <MESSAGE value="Fix bug undo spostamento linea" />
+    <option name="LAST_COMMIT_MESSAGE" value="Fix bug undo spostamento linea" />
   </component>
 </project>
