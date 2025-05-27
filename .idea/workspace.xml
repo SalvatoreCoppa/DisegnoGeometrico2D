@@ -9,7 +9,20 @@
   <component name="ChangeListManager">
     <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Refactor DrawingCommandTest e fix bug spostamento linea">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingModel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingModel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/FileManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/FileManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/LineShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/LineShape.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/RectShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/RectShape.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/ShapeInterface.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/ShapeInterface.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/TargetJson/AdapterJson.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Adapter/AdapterJson.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/TargetJson/TargetJson.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Adapter/TargetInterface.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingCommandTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingCommandTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -35,7 +48,7 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design.git&quot;,
-    &quot;accountId&quot;: &quot;bdc88f63-7b75-4af3-9750-a501087f4627&quot;
+    &quot;accountId&quot;: &quot;edefb36f-852c-4674-989b-5d7182459800&quot;
   }
 }</component>
   <component name="KubernetesApiPersistence">{}</component>
@@ -57,30 +70,54 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.DisegnoGeometrico.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DrawingCommandTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DrawingControllerTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DrawingControllerTest.testCreateRectAddsShape.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DrawingControllerTest.testInitialDrawingAreaIsEmpty.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.DisegnoGeometrico.executor": "Run",
+    "JUnit.DrawingCommandTest.executor": "Run",
+    "JUnit.DrawingCommandTest.testChangeFillColorCommandAndUndo.executor": "Run",
+    "JUnit.DrawingCommandTest.testCopyAndPasteSequence.executor": "Run",
+    "JUnit.DrawingCommandTest.testCopyCommandAndUndo.executor": "Run",
+    "JUnit.DrawingCommandTest.testCopyCommandWithNullShape.executor": "Run",
+    "JUnit.DrawingCommandTest.testCopyEllipseCommand.executor": "Run",
+    "JUnit.DrawingCommandTest.testCopyLineCommand.executor": "Run",
+    "JUnit.DrawingCommandTest.testCopyRectangleCommand.executor": "Run",
+    "JUnit.DrawingCommandTest.testCutAndPasteSequence.executor": "Run",
+    "JUnit.DrawingCommandTest.testCutCommandAndUndo.executor": "Run",
+    "JUnit.DrawingCommandTest.testCutCommandWithNullShape.executor": "Run",
+    "JUnit.DrawingCommandTest.testCutEllipseCommand.executor": "Run",
+    "JUnit.DrawingCommandTest.testCutLineCommand.executor": "Run",
+    "JUnit.DrawingCommandTest.testCutRectangleCommand.executor": "Run",
+    "JUnit.DrawingCommandTest.testPasteCommandAndUndo.executor": "Run",
+    "JUnit.DrawingCommandTest.testPasteCommandWithEmptyClipboard.executor": "Run",
+    "JUnit.DrawingCommandTest.testPasteEllipseCommand.executor": "Run",
+    "JUnit.DrawingCommandTest.testPasteRectangleCommand.executor": "Run",
+    "JUnit.DrawingControllerTest.executor": "Run",
+    "JUnit.DrawingControllerTest.testCopySelectedShape.executor": "Run",
+    "JUnit.DrawingControllerTest.testCreateRectAddsShape.executor": "Run",
+    "JUnit.DrawingControllerTest.testCutSelectedShape.executor": "Run",
+    "JUnit.DrawingControllerTest.testDrawnWithCorrectFillColor.executor": "Run",
+    "JUnit.DrawingControllerTest.testInitialDrawingAreaIsEmpty.executor": "Run",
+    "JUnit.DrawingControllerTest.testPasteShape.executor": "Run",
+    "JUnit.DrawingControllerTest.testUndoCopyCommand.executor": "Run",
+    "JUnit.DrawingControllerTest.testUndoCutCommand.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "git-widget-placeholder": "main",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
+    "run.code.analysis.last.selected.profile": "pProject Default",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\sasyc\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\test\java\group12ahsoftwarearchitecturedesign" />
@@ -90,16 +127,80 @@
       <recent name="C:\Users\sasyc\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Creator" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.DisegnoGeometrico">
+  <component name="RunManager" selected="JUnit.DrawingCommandTest.testChangeFillColorCommandAndUndo">
     <configuration name="DisegnoGeometrico" type="Application" factoryName="Application">
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DisegnoGeometrico" />
-      <module name="Group-12-AH-Software-Architecture-Design" />
+      <module name="DisegnoGeometrico" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="Group-12-AH-Software-Architecture-Design" />
+    <configuration name="DrawingCommandTest.testChangeFillColorCommandAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="DisegnoGeometrico" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingCommandTest" />
+      <option name="METHOD_NAME" value="testChangeFillColorCommandAndUndo" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="DrawingCommandTest.testCopyAndPasteSequence" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="DisegnoGeometrico" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingCommandTest" />
+      <option name="METHOD_NAME" value="testCopyAndPasteSequence" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="DrawingCommandTest.testCopyCommandWithNullShape" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="DisegnoGeometrico" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingCommandTest" />
+      <option name="METHOD_NAME" value="testCopyCommandWithNullShape" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="DrawingCommandTest.testCutAndPasteSequence" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="DisegnoGeometrico" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingCommandTest" />
+      <option name="METHOD_NAME" value="testCutAndPasteSequence" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="DrawingControllerTest.testDrawnWithCorrectFillColor" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
           <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
@@ -108,22 +209,7 @@
       </extension>
       <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="TEST_OBJECT" value="class" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="DrawingControllerTest.testInitialDrawingAreaIsEmpty" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="Group-12-AH-Software-Architecture-Design" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testInitialDrawingAreaIsEmpty" />
+      <option name="METHOD_NAME" value="testDrawnWithCorrectFillColor" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -131,8 +217,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.DrawingControllerTest.testInitialDrawingAreaIsEmpty" />
-        <item itemvalue="JUnit.DrawingControllerTest" />
+        <item itemvalue="JUnit.DrawingCommandTest.testChangeFillColorCommandAndUndo" />
+        <item itemvalue="JUnit.DrawingControllerTest.testDrawnWithCorrectFillColor" />
+        <item itemvalue="JUnit.DrawingCommandTest.testCopyCommandWithNullShape" />
+        <item itemvalue="JUnit.DrawingCommandTest.testCutAndPasteSequence" />
+        <item itemvalue="JUnit.DrawingCommandTest.testCopyAndPasteSequence" />
       </list>
     </recent_temporary>
   </component>
@@ -195,6 +284,16 @@
       <workItem from="1748193796039" duration="894000" />
       <workItem from="1748195545274" duration="822000" />
       <workItem from="1748198728553" duration="1071000" />
+      <workItem from="1748268337807" duration="472000" />
+      <workItem from="1748287367071" duration="1900000" />
+      <workItem from="1748289299956" duration="1681000" />
+      <workItem from="1748291100389" duration="5000" />
+      <workItem from="1748291171956" duration="423000" />
+      <workItem from="1748326481854" duration="7890000" />
+      <workItem from="1748351301396" duration="6816000" />
+      <workItem from="1748358906654" duration="2483000" />
+      <workItem from="1748361495955" duration="2393000" />
+      <workItem from="1748363984530" duration="347000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
