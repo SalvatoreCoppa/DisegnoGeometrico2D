@@ -109,7 +109,7 @@ public class LineShape extends AbstractShape implements SerializableShape {
      * in base alle coordinate correnti della linea.
      */
     @Override
-    protected void updateNodePosition() {
+    public void updateNodePosition() {
         if (line != null) {
             line.setStartX(x);
             line.setStartY(y);
@@ -152,4 +152,21 @@ public class LineShape extends AbstractShape implements SerializableShape {
         updateNodePosition();
     }
 
+    @Override
+    public ShapeInterface duplicate() {
+        return new LineShape(
+                this.x,
+                this.y,
+                this.x2,
+                this.y2,
+                this.getStrokeColor()
+        );
+    }
+
+    @Override
+    public void centerAt(double centerX, double centerY) {
+        double newX = centerX - (x2 - x) / 2.0;
+        double newY = centerY - (y2 - y) / 2.0;
+        setPosition(newX, newY);
+    }
 }

@@ -2,7 +2,7 @@ package group12ahsoftwarearchitecturedesign;
 
 import group12ahsoftwarearchitecturedesign.Shape.SerializableShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
-import group12ahsoftwarearchitecturedesign.TargetJson.AdapterJson;
+import group12ahsoftwarearchitecturedesign.Adapter.AdapterJson;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -39,7 +39,7 @@ public class FileManager {
         }
 
         try (FileWriter writer = new FileWriter(file)) {
-            writer.write(new AdapterJson().SerializeToJson(serializedShapes));
+            writer.write(new AdapterJson().Serialize(serializedShapes));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -55,7 +55,7 @@ public class FileManager {
      */
     public List<ShapeInterface> loadFromFile(File file) {
         List<ShapeInterface> shapes = new ArrayList<>();
-        shapes = new AdapterJson().DeserializeFromJson(file);
+        shapes = new AdapterJson().Deserialize(file);
         return shapes;
     }
 }

@@ -1,4 +1,4 @@
-package group12ahsoftwarearchitecturedesign.TargetJson;
+package group12ahsoftwarearchitecturedesign.Adapter;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -15,19 +15,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class AdapterJson implements TargetJson {
+public class AdapterJson implements TargetInterface {
     private com.google.gson.Gson gson; // L'Adaptee
 
 
     @Override
-    public String SerializeToJson(List<Map<String, Object>> data) {
+    public String Serialize(List<Map<String, Object>> data) {
         this.gson = new com.google.gson.GsonBuilder().setPrettyPrinting().create();
         //delego il lavoro all'Adapte che in tal caso chiama la sua specif request
         return gson.toJson(data);
     }
 
     @Override
-    public List<ShapeInterface> DeserializeFromJson(File file) {
+    public List<ShapeInterface> Deserialize(File file) {
         List<ShapeInterface> shapes = new ArrayList<>();
         try (FileReader reader = new FileReader(file)) {
             List<Map<String, Object>> data = new Gson().fromJson(reader,

@@ -1,5 +1,8 @@
 package group12ahsoftwarearchitecturedesign;
 
+import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
+import group12ahsoftwarearchitecturedesign.Shape.LineShape;
+import group12ahsoftwarearchitecturedesign.Shape.RectShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -107,5 +110,29 @@ public class DrawingModel {
         if (shape != null && shapes.contains(shape)) {
             shape.setFillColor(newColor);
         }
+    }
+
+    public void changeLineSize(LineShape lineShape, double newX, double newY, double newX2, double newY2) {
+        if (lineShape != null && shapes.contains(lineShape)) {
+            lineShape.setX(newX);
+            lineShape.setY(newY);
+            lineShape.setX2(newX2);
+            lineShape.setY2(newY2);
+            lineShape.updateNodePosition();
+            lineShape.getNode();
+        }
+    }
+
+
+    public void changeRectangleSize(RectShape rectangleToModify, double newWidth, double newHeight) {
+        rectangleToModify.setWidth(newWidth);
+        rectangleToModify.setHeight(newHeight);
+        rectangleToModify.getNode();
+    }
+    public void changeEllipseSize(EllipseShape ellipseToModify, double newRadiusX, double newRadiusY ) {
+        ellipseToModify.setRadiusX(newRadiusX);
+        ellipseToModify.setRadiusY(newRadiusY);
+        ellipseToModify.updateNodePosition();
+        ellipseToModify.getNode();
     }
 }

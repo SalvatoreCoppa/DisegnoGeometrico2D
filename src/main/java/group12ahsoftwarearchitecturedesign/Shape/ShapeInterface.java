@@ -17,6 +17,13 @@ public interface ShapeInterface {
      */
     Node getNode();
 
+    /**
+     * Crea e restituisce una copia indipendente della forma.
+     * La nuova istanza ha lo stesso aspetto e proprietà della forma originale.
+     *
+     * @return una nuova forma duplicata
+     */
+    ShapeInterface duplicate();
     // Posizionamento
 
     /**
@@ -78,5 +85,7 @@ public interface ShapeInterface {
      * @param color nuovo colore di riempimento
      */
     void setFillColor(Color color);
+
+    void centerAt(double centerX, double centerY);
 }
 

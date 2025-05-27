@@ -118,4 +118,24 @@ public class RectShape extends AbstractShape implements SerializableShape {
             rect.setHeight(height);
         }
     }
+
+    @Override
+    public ShapeInterface duplicate() {
+        return new RectShape(
+                this.x,
+                this.y,
+                this.getWidth(),        // Supponendo esista un getter getWidth()
+                this.getHeight(),       // Supponendo esista un getter getHeight()
+                this.getStrokeColor(),
+                this.getFillColor()
+        );
+    }
+
+    @Override
+    public void centerAt(double centerX, double centerY) {
+        double newX = centerX - getWidth() / 2.0;
+        double newY = centerY - getHeight() / 2.0;
+        setPosition(newX, newY);
+    }
+
 }
