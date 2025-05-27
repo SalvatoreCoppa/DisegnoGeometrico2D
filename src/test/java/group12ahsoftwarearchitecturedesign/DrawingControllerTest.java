@@ -1,7 +1,11 @@
 package group12ahsoftwarearchitecturedesign;
 
 
+import group12ahsoftwarearchitecturedesign.Command.*;
+import group12ahsoftwarearchitecturedesign.Shape.*;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Point2D;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -41,7 +45,9 @@ public class DrawingControllerTest extends ApplicationTest {
     private static final double MIN_DIMENSION = 1.0;
     private static final double MIN_LENGTH = 1.0;
     private DrawingController controller;
-
+    private DrawingModel model;
+    private ShapeInterface shape;
+    private double anchorPane;
 
     /**
      * Metodo chiamato da TestFX prima dell'esecuzione dei test.
@@ -886,4 +892,4 @@ public class DrawingControllerTest extends ApplicationTest {
 
     }
 
-}
+   }

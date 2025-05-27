@@ -141,4 +141,19 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
             ellipse.setRadiusY(radiusY);
         }
     }
+
+    public ShapeInterface duplicate() {
+        return new EllipseShape(
+                this.x,
+                this.y,
+                this.getRadiusX(),
+                this.getRadiusY(),
+                this.getStrokeColor(),
+                this.getFillColor()
+        );
+    }
+
+    public void centerAt(double centerX, double centerY) {
+        setPosition(centerX, centerY);
+    }
 }

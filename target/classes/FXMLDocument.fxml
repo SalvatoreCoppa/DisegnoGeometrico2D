@@ -79,6 +79,21 @@
                                                                 <Cursor fx:constant="HAND" />
                                                             </cursor>
                                                             <children>
+                                                                <Button fx:id="btnSelect" mnemonicParsing="false" style="-fx-background-color: transparent;">
+                                                                    <graphic>
+                                                                        <ImageView fitHeight="30.0" fitWidth="24.0" preserveRatio="true">
+                                                                            <image>
+                                                                                <Image url="@img/selection.png" />
+                                                                            </image>
+                                                                        </ImageView>
+                                                                    </graphic>
+                                                                    <HBox.margin>
+                                                                        <Insets right="8.0" top="2.0" bottom="2.0" />
+                                                                    </HBox.margin>
+                                                                    <cursor>
+                                                                        <Cursor fx:constant="HAND" />
+                                                                    </cursor>
+                                                                </Button>
                                                                 <HBox prefHeight="35.0" prefWidth="157.0">
                                                                     <children>
                                                                         <Button mnemonicParsing="false" style="-fx-background-color: transparent;">
