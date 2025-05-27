@@ -62,16 +62,16 @@
                     <content>
                         <AnchorPane prefHeight="200.0" prefWidth="200.0">
                             <children>
-                                <VBox alignment="CENTER" fillWidth="false" nodeOrientation="LEFT_TO_RIGHT" prefHeight="117.0" prefWidth="439.0" style="ss: black;">
+                                <VBox alignment="CENTER" fillWidth="false" nodeOrientation="LEFT_TO_RIGHT" prefHeight="118.0" prefWidth="521.0" style="ss: black;">
                                     <padding>
                                         <Insets bottom="5.0" top="5.0" />
                                     </padding>
                                     <children>
-                                        <HBox prefHeight="70.0" prefWidth="434.0" VBox.vgrow="NEVER">
+                                        <HBox prefHeight="70.0" prefWidth="489.0" VBox.vgrow="NEVER">
                                             <children>
-                                                <VBox nodeOrientation="LEFT_TO_RIGHT" prefHeight="65.0" prefWidth="446.0" spacing="5.0">
+                                                <VBox nodeOrientation="LEFT_TO_RIGHT" prefHeight="91.0" prefWidth="494.0" spacing="5.0">
                                                     <children>
-                                                        <HBox prefHeight="30.0" prefWidth="352.0" VBox.vgrow="NEVER">
+                                                        <HBox prefHeight="33.0" prefWidth="466.0" VBox.vgrow="NEVER">
                                                             <VBox.margin>
                                                                 <Insets />
                                                             </VBox.margin>
@@ -79,22 +79,28 @@
                                                                 <Cursor fx:constant="HAND" />
                                                             </cursor>
                                                             <children>
-                                                                <Button fx:id="btnSelect" mnemonicParsing="false" style="-fx-background-color: transparent;">
-                                                                    <graphic>
-                                                                        <ImageView fitHeight="30.0" fitWidth="24.0" preserveRatio="true">
-                                                                            <image>
-                                                                                <Image url="@img/selection.png" />
-                                                                            </image>
-                                                                        </ImageView>
-                                                                    </graphic>
-                                                                    <HBox.margin>
-                                                                        <Insets right="8.0" top="2.0" bottom="2.0" />
-                                                                    </HBox.margin>
-                                                                    <cursor>
-                                                                        <Cursor fx:constant="HAND" />
-                                                                    </cursor>
-                                                                </Button>
-                                                                <HBox prefHeight="35.0" prefWidth="157.0">
+                                                <VBox>
+                                                   <children>
+                                                      <Button fx:id="btnSelect" mnemonicParsing="false" style="-fx-background-color: transparent;">
+                                                         <graphic>
+                                                            <ImageView accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" smooth="false">
+                                                               <image>
+                                                                  <Image url="@img/selection.png" />
+                                                               </image>
+                                                            </ImageView>
+                                                         </graphic>
+                                                         <cursor>
+                                                            <Cursor fx:constant="HAND" />
+                                                         </cursor>
+                                                      </Button>
+                                                      <Pane>
+                                                         <children>
+                                                            <Label alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutX="8.0" layoutY="-3.0" opacity="0.75" prefHeight="20.0" prefWidth="43.0" text="Select" textAlignment="CENTER" />
+                                                         </children>
+                                                      </Pane>
+                                                   </children>
+                                                </VBox>
+                                                                <HBox alignment="CENTER" prefHeight="54.0" prefWidth="112.0">
                                                                     <children>
                                                                         <Button mnemonicParsing="false" style="-fx-background-color: transparent;">
                                                                             <graphic>
@@ -108,12 +114,12 @@
                                                                                 <Insets bottom="-2.0" top="2.0" />
                                                                             </HBox.margin>
                                                                         </Button>
-                                                                        <Pane>
+                                                                        <Pane prefHeight="54.0" prefWidth="67.0">
                                                                             <children>
-                                                                                <Label fx:id="shapesLabel" alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Shapes" textAlignment="CENTER" />
+                                                                                <Label fx:id="shapesLabel" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" prefHeight="41.0" prefWidth="70.0" text="Shapes" textAlignment="CENTER" />
                                                                             </children>
                                                                         </Pane>
-                                                                        <MenuButton fx:id="menuShapes" lineSpacing="2.0" mnemonicParsing="false" popupSide="RIGHT" prefHeight="35.0" prefWidth="71.0" style="-fx-background-color: transparent;">
+                                                                        <MenuButton fx:id="menuShapes" lineSpacing="2.0" mnemonicParsing="false" popupSide="RIGHT" prefHeight="35.0" prefWidth="32.0" style="-fx-background-color: transparent;">
                                                                             <items>
                                                                                 <MenuItem fx:id="lineButton" mnemonicParsing="false" onAction="#createNewLine" text=" Line">
                                                                                     <graphic>
@@ -143,7 +149,7 @@
                                                                         <Cursor fx:constant="HAND" />
                                                                     </cursor>
                                                                 </HBox>
-                                                                <HBox prefHeight="33.0" prefWidth="278.0" HBox.hgrow="NEVER">
+                                                                <HBox alignment="CENTER" prefHeight="54.0" prefWidth="216.0" HBox.hgrow="NEVER">
                                                                     <children>
                                                                         <Button mnemonicParsing="false" prefWidth="18.0" style="-fx-background-color: transparent;">
                                                                             <graphic>
@@ -182,26 +188,32 @@
                                                                                 <Color />
                                                                             </value>
                                                                         </ColorPicker>
-                                                                        <Button fx:id="undoButton" mnemonicParsing="false" onAction="#undoAction" style="-fx-background-color: transparent;">
-                                                                            <graphic>
-                                                                                <ImageView fitHeight="30.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
-                                                                                    <image>
-                                                                                        <Image url="@img/undo.png" />
-                                                                                    </image>
-                                                                                </ImageView>
-                                                                            </graphic>
-                                                                            <HBox.margin>
-                                                                                <Insets left="10.0" />
-                                                                            </HBox.margin>
-                                                                            <cursor>
-                                                                                <Cursor fx:constant="HAND" />
-                                                                            </cursor>
-                                                                        </Button>
                                                                     </children>
                                                                     <HBox.margin>
                                                                         <Insets />
                                                                     </HBox.margin>
                                                                 </HBox>
+                                                <VBox prefHeight="54.0" prefWidth="50.0">
+                                                   <children>
+                                                      <Button fx:id="undoButton" mnemonicParsing="false" onAction="#undoAction" style="-fx-background-color: transparent;">
+                                                         <graphic>
+                                                            <ImageView accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" smooth="false">
+                                                               <image>
+                                                                  <Image url="@img/undo.png" />
+                                                               </image>
+                                                            </ImageView>
+                                                         </graphic>
+                                                         <cursor>
+                                                            <Cursor fx:constant="HAND" />
+                                                         </cursor>
+                                                      </Button>
+                                                      <Pane>
+                                                         <children>
+                                                            <Label alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutX="8.0" layoutY="-3.0" opacity="0.75" prefHeight="20.0" prefWidth="43.0" text="Undo" textAlignment="CENTER" />
+                                                         </children>
+                                                      </Pane>
+                                                   </children>
+                                                </VBox>
                                                             </children>
                                                         </HBox>
                                                         <Label alignment="CENTER" contentDisplay="CENTER" graphicTextGap="5.0" opacity="0.5" prefHeight="18.0" prefWidth="425.0" text="Toolbar">

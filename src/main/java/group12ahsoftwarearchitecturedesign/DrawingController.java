@@ -280,7 +280,11 @@ public class DrawingController implements Initializable {
     private void showContextMenu(Node shape, double screenX, double screenY) {
         contextMenu.getItems().clear();
 
-        MenuItem pasteItem = new MenuItem("Incolla");
+        ImageView pasteIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/paste.png")));
+        pasteIcon.setFitWidth(16);
+        pasteIcon.setFitHeight(16);
+
+        MenuItem pasteItem = new MenuItem("Incolla forma", pasteIcon);
         pasteItem.setDisable(clipboard == null);
         pasteItem.setOnAction(e -> {
             if (clipboard != null) {
@@ -304,6 +308,15 @@ public class DrawingController implements Initializable {
             ImageView fillColorIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/bucket.png")));
             fillColorIcon.setFitWidth(16);
             fillColorIcon.setFitHeight(16);
+            ImageView copyIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/copy.png")));
+            copyIcon.setFitWidth(16);
+            copyIcon.setFitHeight(16);
+            ImageView cutIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/cut.png")));
+            cutIcon.setFitWidth(16);
+            cutIcon.setFitHeight(16);
+            ImageView resizeIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/resize.png")));
+            resizeIcon.setFitWidth(16);
+            resizeIcon.setFitHeight(16);
 
             ShapeInterface shapeObj = model.getShapes().stream()
                     .filter(s -> s.getNode() == shape)
@@ -347,14 +360,14 @@ public class DrawingController implements Initializable {
                     }, screenX, screenY);
                 });
 
-                MenuItem copyItem = new MenuItem("Copia");
+                MenuItem copyItem = new MenuItem("Copia forma", copyIcon);
                 copyItem.setOnAction(e -> {
                     clipboard = shapeObj.duplicate();
                     DrawingCommand cmd = new CopyShapeCommand(shapeObj);
                     cmd.execute();
                 });
 
-                MenuItem cutItem = new MenuItem("Taglia");
+                MenuItem cutItem = new MenuItem("Taglia forma", cutIcon);
                 cutItem.setOnAction(e -> {
                     clipboard = shapeObj.duplicate();
                     DrawingCommand cmd = new CutShapeCommand(model, shapeObj);
@@ -363,7 +376,7 @@ public class DrawingController implements Initializable {
                     selectedShape = null;
                 });
 
-                MenuItem resizeItem = new MenuItem("Ridimensiona la forma ");
+                MenuItem resizeItem = new MenuItem("Ridimensiona forma", resizeIcon);
                 resizeItem.setOnAction(event -> openResizeDialog());
 
                 contextMenu.getItems().addAll(deleteItem, strokeItem, fillItem, copyItem, cutItem, resizeItem);
