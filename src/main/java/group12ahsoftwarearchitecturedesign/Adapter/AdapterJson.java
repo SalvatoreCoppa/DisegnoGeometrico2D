@@ -15,17 +15,45 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Questa classe agisce come un Adapter per la libreria Gson, implementando l'interfaccia
+ * {@code TargetInterface} per fornire funzionalità di serializzazione e deserializzazione
+ * di oggetti {@code ShapeInterface} da e verso il formato JSON.
+ * <p>
+ * Agisce da ponte tra il modello di dati interno (liste di {@code ShapeInterface}) e
+ * la rappresentazione esterna (file JSON), utilizzando la libreria Gson come "Adaptee".
+ */
 public class AdapterJson implements TargetInterface {
-    private com.google.gson.Gson gson; // L'Adaptee
+    /**
+     * L'istanza di Gson, che funge da "Adaptee" in questo pattern Adapter,
+     * responsabile della conversione effettiva degli oggetti Java in JSON e viceversa.
+     */
+    private com.google.gson.Gson gson;
 
-
+    /**
+     * Serializza una lista di mappe che rappresentano le proprietà delle forme in una stringa JSON.
+     * Questo metodo inizializza Gson con l'opzione di stampa pretty-printing per una migliore leggibilità.
+     * Delega il processo di serializzazione all'oggetto Gson (l'Adaptee).
+     *
+     * @param data Una lista di {@code Map<String, Object>} dove ogni mappa rappresenta
+     *             una forma con le sue proprietà chiave-valore.
+     * @return Una stringa JSON formattata che rappresenta i dati forniti.
+     */
     @Override
     public String Serialize(List<Map<String, Object>> data) {
         this.gson = new com.google.gson.GsonBuilder().setPrettyPrinting().create();
-        //delego il lavoro all'Adapte che in tal caso chiama la sua specif request
         return gson.toJson(data);
     }
 
+    /**
+     * Deserializza i dati da un file JSON e li converte in una lista di oggetti {@code ShapeInterface}.
+     * Il metodo legge il file JSON, lo trasforma in una lista di mappe e poi, per ogni mappa,
+     * identifica il tipo di forma e ricrea l'oggetto {@code ShapeInterface} corrispondente
+     * utilizzando i rispettivi Creator (es. {@code RectCreator}, {@code EllipseCreator}, {@code LineCreator}).
+     *
+     * @param file Il file JSON da cui leggere i dati delle forme.
+     * @return Una {@code List<ShapeInterface>} contenente le forme ricostruite dal file JSON.
+     */
     @Override
     public List<ShapeInterface> Deserialize(File file) {
         List<ShapeInterface> shapes = new ArrayList<>();
@@ -76,4 +104,3 @@ public class AdapterJson implements TargetInterface {
         return shapes;
     }
 }
-

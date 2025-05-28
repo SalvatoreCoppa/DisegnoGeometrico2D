@@ -1,7 +1,10 @@
 package group12ahsoftwarearchitecturedesign;
 
 import group12ahsoftwarearchitecturedesign.Command.*;
-import group12ahsoftwarearchitecturedesign.Shape.*;
+import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
+import group12ahsoftwarearchitecturedesign.Shape.LineShape;
+import group12ahsoftwarearchitecturedesign.Shape.RectShape;
+import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.scene.paint.Color;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -366,6 +369,98 @@ public class DrawingCommandTest {
         pasteCmd.execute();
 
         verify(mockedModel, times(1)).addShape(clipboardContent);
+    }
+
+    /**
+     * Verifica che il comando di ridimensionamento di un rettangolo imposti le nuove dimensioni
+     * e che l'undo ripristini le dimensioni originali.
+     */
+    @Test
+    void testResizeRectangleCommandAndUndo() {
+        DrawingModel mockedModel = mock(DrawingModel.class);
+        RectShape mockedRect = mock(RectShape.class);
+
+        double originalWidth = 100.0;
+        double originalHeight = 50.0;
+        when(mockedRect.getWidth()).thenReturn(originalWidth);
+        when(mockedRect.getHeight()).thenReturn(originalHeight);
+
+        double newWidth = 150.0;
+        double newHeight = 75.0;
+
+        ResizeRectangleCommand resizeCmd = new ResizeRectangleCommand(mockedModel, mockedRect, newWidth, newHeight);
+
+        resizeCmd.execute();
+        verify(mockedRect, times(1)).getWidth();
+        verify(mockedRect, times(1)).getHeight();
+        verify(mockedModel, times(1)).changeRectangleSize(mockedRect, newWidth, newHeight);
+
+        resizeCmd.undo();
+        verify(mockedModel, times(1)).changeRectangleSize(mockedRect, originalWidth, originalHeight);
+    }
+
+    /**
+     * Verifica che il comando di ridimensionamento di un'ellisse imposti i nuovi raggi
+     * e che l'undo ripristini i raggi originali.
+     */
+    @Test
+    void testResizeEllipseCommandAndUndo() {
+        DrawingModel mockedModel = mock(DrawingModel.class);
+        EllipseShape mockedEllipse = mock(EllipseShape.class);
+
+        double originalRadiusX = 60.0;
+        double originalRadiusY = 30.0;
+        when(mockedEllipse.getRadiusX()).thenReturn(originalRadiusX);
+        when(mockedEllipse.getRadiusY()).thenReturn(originalRadiusY);
+
+        double newRadiusX = 90.0;
+        double newRadiusY = 45.0;
+
+        ResizeEllipseCommand resizeCmd = new ResizeEllipseCommand(mockedModel, mockedEllipse, newRadiusX, newRadiusY);
+
+        resizeCmd.execute();
+        verify(mockedEllipse, times(1)).getRadiusX();
+        verify(mockedEllipse, times(1)).getRadiusY();
+        verify(mockedModel, times(1)).changeEllipseSize(mockedEllipse, newRadiusX, newRadiusY);
+
+        resizeCmd.undo();
+        verify(mockedModel, times(1)).changeEllipseSize(mockedEllipse, originalRadiusX, originalRadiusY);
+    }
+
+    /**
+     * Verifica che il comando di ridimensionamento di una linea imposti le nuove coordinate
+     * e che l'undo ripristini le coordinate originali.
+     */
+    @Test
+    void testResizeLineCommandAndUndo() {
+        DrawingModel mockedModel = mock(DrawingModel.class);
+        LineShape mockedLine = mock(LineShape.class);
+
+        double originalX1 = 10.0;
+        double originalY1 = 20.0;
+        double originalX2 = 100.0;
+        double originalY2 = 120.0;
+        when(mockedLine.getX()).thenReturn(originalX1);
+        when(mockedLine.getY()).thenReturn(originalY1);
+        when(mockedLine.getX2()).thenReturn(originalX2);
+        when(mockedLine.getY2()).thenReturn(originalY2);
+
+        double newX1 = 5.0;
+        double newY1 = 15.0;
+        double newX2 = 150.0;
+        double newY2 = 180.0;
+
+        ResizeLineCommand resizeCmd = new ResizeLineCommand(mockedModel, mockedLine, newX1, newY1, newX2, newY2);
+
+        resizeCmd.execute();
+        verify(mockedLine, times(1)).getX();
+        verify(mockedLine, times(1)).getY();
+        verify(mockedLine, times(1)).getX2();
+        verify(mockedLine, times(1)).getY2();
+        verify(mockedModel, times(1)).changeLineSize(mockedLine, newX1, newY1, newX2, newY2);
+
+        resizeCmd.undo();
+        verify(mockedModel, times(1)).changeLineSize(mockedLine, originalX1, originalY1, originalX2, originalY2);
     }
 
 }

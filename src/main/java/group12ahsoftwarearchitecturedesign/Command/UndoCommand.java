@@ -1,5 +1,7 @@
 package group12ahsoftwarearchitecturedesign.Command;
 
+import group12ahsoftwarearchitecturedesign.CommandHistory;
+
 /**
  * {@code UndoCommand} è un comando concreto che consente di annullare
  * l'ultima operazione eseguita dall'utente.

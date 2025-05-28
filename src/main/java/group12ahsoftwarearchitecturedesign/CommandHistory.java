@@ -1,4 +1,6 @@
-package group12ahsoftwarearchitecturedesign.Command;
+package group12ahsoftwarearchitecturedesign;
+
+import group12ahsoftwarearchitecturedesign.Command.DrawingCommand;
 
 import java.util.Stack;
 

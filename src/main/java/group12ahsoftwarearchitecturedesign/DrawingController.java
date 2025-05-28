@@ -43,10 +43,10 @@ import java.util.function.UnaryOperator;
  * <p>
  * Questa classe gestisce:
  * <ul>
- *     <li>Le inizializzazioni dell'interfaccia e del modello</li>
- *     <li>Le strategie di disegno selezionabili</li>
- *     <li>Gli eventi utente sul canvas</li>
- *     <li>Le operazioni di salvataggio, caricamento e undo</li>
+ * <li>Le inizializzazioni dell'interfaccia e del modello</li>
+ * <li>Le strategie di disegno selezionabili</li>
+ * <li>Gli eventi utente sul canvas</li>
+ * <li>Le operazioni di salvataggio, caricamento e undo</li>
  * </ul>
  */
 public class DrawingController implements Initializable {
@@ -61,14 +61,18 @@ public class DrawingController implements Initializable {
      * ColorPicker riutilizzabile per popup dinamici.
      */
     private ColorPicker dynamicColorPicker = new ColorPicker();
-    private Point2D lastRightClickPosition = new Point2D(0, 0);
-    private ShapeInterface clipboard = null;
+    /**
+     * Menu contestuale mostrato al click destro.
+     */
     private final ContextMenu contextMenu = new ContextMenu();
-
-    public ColorPicker getDynamicColorPicker() {
-        return dynamicColorPicker;
-    }
-
+    /**
+     * Posizione dell'ultimo click destro sul canvas.
+     */
+    private Point2D lastRightClickPosition = new Point2D(0, 0);
+    /**
+     * Riferimento alla forma copiata/tagliata negli appunti.
+     */
+    private ShapeInterface clipboard = null;
     /**
      * Riferimento alla forma attualmente selezionata (se presente).
      */
@@ -86,24 +90,51 @@ public class DrawingController implements Initializable {
 
     // === FXML Elements ===
 
+    /**
+     * Menu a discesa per la selezione del tipo di forme da disegnare.
+     */
     @FXML
     private MenuButton menuShapes;
+    /**
+     * ColorPicker per la selezione del colore di riempimento delle forme.
+     */
     @FXML
     private ColorPicker colorPickerFill;
+    /**
+     * ColorPicker per la selezione del colore del contorno delle forme.
+     */
     @FXML
     private ColorPicker colorPickerOutline;
+    /**
+     * Pannello principale dove vengono disegnate le forme.
+     */
     @FXML
     private AnchorPane anchorPane;
+    /**
+     * Etichetta che visualizza il tipo di forma attualmente selezionato per il
+     * disegno.
+     */
     @FXML
     private Label shapesLabel;
+    /**
+     * Bottone per deselezionare la strategia di disegno e abilitare la
+     * selezione/spostamento delle forme.
+     */
     @FXML
     private Button btnSelect;
-
 
     // === Inizializzazione ===
 
     /**
      * Inizializza il controller: imposta il modello e i gestori degli eventi.
+     * Questo metodo viene chiamato automaticamente dal framework JavaFX dopo che il
+     * file FXML è stato caricato.
+     *
+     * @param url            La posizione utilizzata per risolvere i percorsi
+     *                       relativi per l'oggetto radice o null se la posizione
+     *                       non è nota.
+     * @param resourceBundle Le risorse utilizzate per localizzare l'oggetto radice
+     *                       o null se le risorse non sono state trovate.
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -117,7 +148,8 @@ public class DrawingController implements Initializable {
                 Node target = e.getPickResult().getIntersectedNode();
                 lastRightClickPosition = anchorPane.screenToLocal(e.getScreenX(), e.getScreenY());
 
-                boolean clickedOnShape = target != null && target != anchorPane && target instanceof javafx.scene.shape.Shape;
+                boolean clickedOnShape = target != null && target != anchorPane
+                        && target instanceof javafx.scene.shape.Shape;
 
                 if (strategy == null) {
                     if (clickedOnShape) {
@@ -156,10 +188,22 @@ public class DrawingController implements Initializable {
         return anchorPane;
     }
 
+    /**
+     * Restituisce il {@link ColorPicker} dinamico riutilizzabile.
+     * Questo ColorPicker viene utilizzato per mostrare popup di selezione colore al bisogno,
+     * per modificare il colore del contorno o del riempimento di una forma esistente.
+     *
+     * @return L'istanza del {@link ColorPicker} dinamico.
+     */
+    public ColorPicker getDynamicColorPicker() {
+        return dynamicColorPicker;
+    }
+
     // === Strategie di disegno ===
 
     /**
-     * Seleziona la strategia di disegno per la linea e aggiorna l'etichetta dell'interfaccia.
+     * Seleziona la strategia di disegno per la linea e aggiorna l'etichetta
+     * dell'interfaccia.
      */
     @FXML
     public void createNewLine() {
@@ -168,7 +212,8 @@ public class DrawingController implements Initializable {
     }
 
     /**
-     * Seleziona la strategia di disegno per il rettangolo e aggiorna l'etichetta dell'interfaccia.
+     * Seleziona la strategia di disegno per il rettangolo e aggiorna l'etichetta
+     * dell'interfaccia.
      */
     @FXML
     public void createNewRectangle() {
@@ -177,7 +222,8 @@ public class DrawingController implements Initializable {
     }
 
     /**
-     * Seleziona la strategia di disegno per l'ellisse e aggiorna l'etichetta dell'interfaccia.
+     * Seleziona la strategia di disegno per l'ellisse e aggiorna l'etichetta
+     * dell'interfaccia.
      */
     @FXML
     public void createNewEllipse() {
@@ -186,7 +232,8 @@ public class DrawingController implements Initializable {
     }
 
     /**
-     * Imposta la strategia di disegno corrente da utilizzare per creare nuove forme.
+     * Imposta la strategia di disegno corrente da utilizzare per creare nuove
+     * forme.
      *
      * @param newStrategy la nuova strategia di disegno da applicare
      */
@@ -194,6 +241,13 @@ public class DrawingController implements Initializable {
         this.strategy = newStrategy;
     }
 
+    /**
+     * Configura un listener per la lista delle forme nel modello.
+     * Questo listener risponde ai cambiamenti (aggiunta o rimozione) nella lista
+     * delle forme,
+     * aggiornando di conseguenza le forme visualizzate sull'AnchorPane e
+     * configurandone l'interazione.
+     */
     private void setupModelListener() {
         model.getShapes().addListener((ListChangeListener<ShapeInterface>) change -> {
             while (change.next()) {
@@ -213,15 +267,14 @@ public class DrawingController implements Initializable {
         });
     }
 
-
     /**
      * Imposta gli handler del mouse per l'area di disegno (anchorPane).
      * <p>
      * Gestisce:
      * <ul>
-     *     <li>Pressione del mouse per avviare il disegno</li>
-     *     <li>Trascinamento per mostrare un'anteprima della forma</li>
-     *     <li>Rilascio per confermare la forma e aggiungerla al modello</li>
+     * <li>Pressione del mouse per avviare il disegno</li>
+     * <li>Trascinamento per mostrare un'anteprima della forma</li>
+     * <li>Rilascio per confermare la forma e aggiungerla al modello</li>
      * </ul>
      */
     private void setupDrawingListener() {
@@ -259,7 +312,8 @@ public class DrawingController implements Initializable {
                     anchorPane.getChildren().remove(preview);
                 }
 
-                strategy.onMouseReleased(event.getX(), event.getY(), colorPickerOutline.getValue(), colorPickerFill.getValue())
+                strategy.onMouseReleased(event.getX(), event.getY(), colorPickerOutline.getValue(),
+                                colorPickerFill.getValue())
                         .ifPresent(shape -> {
                             DrawingCommand addCommand = new AddShapeCommand(model, shape);
                             addCommand.execute();
@@ -270,6 +324,14 @@ public class DrawingController implements Initializable {
 
     }
 
+    /**
+     * Configura gli handler per la selezione, il click destro e il trascinamento di
+     * una forma.
+     * Questo metodo viene chiamato quando una forma viene aggiunta all'area di
+     * disegno.
+     *
+     * @param shape Il nodo (forma) da configurare.
+     */
     private void configureShapeSelection(Node shape) {
         shape.setOnMouseEntered(e -> handleMouseEnter(shape));
         shape.setOnMouseExited(e -> handleMouseExit(shape));
@@ -286,11 +348,26 @@ public class DrawingController implements Initializable {
         enableDrag(shape);
     }
 
-
+    /**
+     * Mostra un menu contestuale in base alla forma cliccata.
+     * Se una forma è stata cliccata, il menu include opzioni per cancellare,
+     * modificare colore, copiare, tagliare e ridimensionare.
+     * Se nessuna forma è stata cliccata (click sul canvas), viene mostrata solo
+     * l'opzione "Incolla".
+     *
+     * @param shape   Il nodo della forma su cui è stato fatto click destro, o null
+     *                se il click è stato sul canvas.
+     * @param screenX La coordinata X dello schermo dove mostrare il menu.
+     * @param screenY La coordinata Y dello schermo dove mostrare il menu.
+     */
     private void showContextMenu(Node shape, double screenX, double screenY) {
         contextMenu.getItems().clear();
 
-        MenuItem pasteItem = new MenuItem("Incolla");
+        ImageView pasteIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/paste.png")));
+        pasteIcon.setFitWidth(16);
+        pasteIcon.setFitHeight(16);
+
+        MenuItem pasteItem = new MenuItem("Incolla forma", pasteIcon);
         pasteItem.setDisable(clipboard == null);
         pasteItem.setOnAction(e -> {
             if (clipboard != null) {
@@ -308,12 +385,22 @@ public class DrawingController implements Initializable {
             ImageView deleteIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/delete.png")));
             deleteIcon.setFitWidth(16);
             deleteIcon.setFitHeight(16);
-            ImageView strokeColorIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/bordercolor.png")));
+            ImageView strokeColorIcon = new ImageView(
+                    new Image(getClass().getResourceAsStream("/img/bordercolor.png")));
             strokeColorIcon.setFitWidth(16);
             strokeColorIcon.setFitHeight(16);
             ImageView fillColorIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/bucket.png")));
             fillColorIcon.setFitWidth(16);
             fillColorIcon.setFitHeight(16);
+            ImageView copyIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/copy.png")));
+            copyIcon.setFitWidth(16);
+            copyIcon.setFitHeight(16);
+            ImageView cutIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/cut.png")));
+            cutIcon.setFitWidth(16);
+            cutIcon.setFitHeight(16);
+            ImageView resizeIcon = new ImageView(new Image(getClass().getResourceAsStream("/img/resize.png")));
+            resizeIcon.setFitWidth(16);
+            resizeIcon.setFitHeight(16);
 
             ShapeInterface shapeObj = model.getShapes().stream()
                     .filter(s -> s.getNode() == shape)
@@ -357,14 +444,14 @@ public class DrawingController implements Initializable {
                     }, screenX, screenY);
                 });
 
-                MenuItem copyItem = new MenuItem("Copia");
+                MenuItem copyItem = new MenuItem("Copia forma", copyIcon);
                 copyItem.setOnAction(e -> {
                     clipboard = shapeObj.duplicate();
                     DrawingCommand cmd = new CopyShapeCommand(shapeObj);
                     cmd.execute();
                 });
 
-                MenuItem cutItem = new MenuItem("Taglia");
+                MenuItem cutItem = new MenuItem("Taglia forma", cutIcon);
                 cutItem.setOnAction(e -> {
                     clipboard = shapeObj.duplicate();
                     DrawingCommand cmd = new CutShapeCommand(model, shapeObj);
@@ -373,8 +460,9 @@ public class DrawingController implements Initializable {
                     selectedShape = null;
                 });
 
-                MenuItem resizeItem = new MenuItem("Ridimensiona la forma ");
+                MenuItem resizeItem = new MenuItem("Ridimensiona forma", resizeIcon);
                 resizeItem.setOnAction(event -> openResizeDialog());
+
                 contextMenu.getItems().addAll(deleteItem, strokeItem, fillItem, copyItem, cutItem, resizeItem);
             }
         }
@@ -382,30 +470,45 @@ public class DrawingController implements Initializable {
         contextMenu.show(anchorPane, screenX, screenY);
     }
 
+    /**
+     * Gestisce l'evento di ingresso del mouse su una forma.
+     * Se non è selezionata una strategia di disegno, imposta il cursore a "MOVE"
+     * per indicare che la forma è trascinabile.
+     *
+     * @param shape Il nodo (forma) su cui il mouse è entrato.
+     */
     private void handleMouseEnter(Node shape) {
         if (strategy == null && shape instanceof javafx.scene.shape.Shape s) {
             s.setCursor(Cursor.MOVE);
         }
     }
 
+    /**
+     * Gestisce l'evento di uscita del mouse da una forma.
+     * Se non è selezionata una strategia di disegno, ripristina il cursore a
+     * "DEFAULT".
+     *
+     * @param shape Il nodo (forma) da cui il mouse è uscito.
+     */
     private void handleMouseExit(Node shape) {
         if (strategy == null && shape instanceof javafx.scene.shape.Shape s) {
             s.setCursor(Cursor.DEFAULT);
         }
     }
 
-
     /**
-     * Mostra un popup con un ColorPicker per permettere all'utente di scegliere un colore.
+     * Mostra un popup con un ColorPicker per permettere all'utente di scegliere un
+     * colore.
      *
      * @param initialColor  il colore iniziale da mostrare nel ColorPicker
-     * @param onColorChosen azione da eseguire quando l'utente seleziona un nuovo colore
+     * @param onColorChosen azione da eseguire quando l'utente seleziona un nuovo
+     *                      colore
      * @param screenX       coordinata X (schermo) dove mostrare il popup
      * @param screenY       coordinata Y (schermo) dove mostrare il popup
      */
     private void showColorPickerPopup(Color initialColor, Consumer<Color> onColorChosen, double screenX, double screenY) {
-        ColorPicker picker = new ColorPicker(initialColor); // ← crea uno nuovo
-        dynamicColorPicker = picker; // ← se vuoi accedervi nei test
+        ColorPicker picker = new ColorPicker(initialColor);
+        dynamicColorPicker = picker;
 
         ContextMenu colorPopup = new ContextMenu();
         CustomMenuItem colorItem = new CustomMenuItem(picker, false);
@@ -419,6 +522,15 @@ public class DrawingController implements Initializable {
         colorPopup.show(anchorPane.getScene().getWindow(), screenX, screenY);
     }
 
+    /**
+     * Abilita il trascinamento (spostamento) di una forma sull'AnchorPane.
+     * Registra gli handler per gli eventi di pressione, trascinamento e rilascio
+     * del mouse.
+     * Al rilascio, se la forma è stata spostata, viene creato ed eseguito un
+     * comando di spostamento.
+     *
+     * @param shape Il nodo (forma) a cui abilitare il trascinamento.
+     */
     private void enableDrag(Node shape) {
         final double[] lastMouseX = new double[1];
         final double[] lastMouseY = new double[1];
@@ -468,13 +580,13 @@ public class DrawingController implements Initializable {
         });
     }
 
-
     // === Gestione file ===
 
     /**
      * Apre una finestra di dialogo per salvare il disegno corrente su file.
      * <p>
-     * Utilizza un FileChooser predefinito per selezionare il percorso e il nome del file.
+     * Utilizza un FileChooser predefinito per selezionare il percorso e il nome del
+     * file.
      * Chiama la versione sovraccaricata del metodo con il FileChooser.
      */
     @FXML
@@ -485,10 +597,13 @@ public class DrawingController implements Initializable {
     /**
      * Salva il disegno corrente su file utilizzando il FileChooser fornito.
      * <p>
-     * Il disegno viene salvato in formato JSON, solo se ci sono elementi nella scena.
-     * L'utente può selezionare il percorso e il nome del file tramite la finestra di dialogo.
+     * Il disegno viene salvato in formato JSON, solo se ci sono elementi nella
+     * scena.
+     * L'utente può selezionare il percorso e il nome del file tramite la finestra
+     * di dialogo.
      *
-     * @param fileChooser il FileChooser da utilizzare per selezionare dove salvare il file
+     * @param fileChooser il FileChooser da utilizzare per selezionare dove salvare
+     *                    il file
      */
     public void saveDrawingToFile(FileChooser fileChooser) {
         if (!anchorPane.getChildren().isEmpty()) {
@@ -506,7 +621,8 @@ public class DrawingController implements Initializable {
     /**
      * Gestisce la creazione di un nuovo disegno.
      * <p>
-     * Se l'area di disegno contiene forme, chiede all'utente se vuole salvare il disegno attuale.
+     * Se l'area di disegno contiene forme, chiede all'utente se vuole salvare il
+     * disegno attuale.
      * - Se l'utente salva, il disegno corrente viene salvato e poi svuotato.
      * - Se l'utente sceglie di non salvare, l'area viene semplicemente svuotata.
      * - Se non ci sono forme, il nuovo disegno viene creato direttamente.
@@ -544,8 +660,10 @@ public class DrawingController implements Initializable {
      * Apre un file JSON contenente un disegno e lo carica nell'interfaccia.
      * <p>
      * Mostra un file chooser che accetta solo file `.json`.
-     * Se l'utente seleziona un file valido, viene eseguito il comando di caricamento.
-     * Se il file non è valido o non viene selezionato, viene mostrato un messaggio di errore.
+     * Se l'utente seleziona un file valido, viene eseguito il comando di
+     * caricamento.
+     * Se il file non è valido o non viene selezionato, viene mostrato un messaggio
+     * di errore.
      */
     @FXML
     public void openDrawingFromFile() {
@@ -735,7 +853,6 @@ public class DrawingController implements Initializable {
                         double newY = Double.parseDouble(yField.getText());
                         double newX2 = Double.parseDouble(x2Field.getText());
                         double newY2 = Double.parseDouble(y2Field.getText());
-                        // Crea ed esegue il comando
                         DrawingCommand resizeCommand = new ResizeLineCommand(model, lineShape, newX, newY, newX2, newY2);
                         resizeCommand.execute();
                         commandHistory.push(resizeCommand);
