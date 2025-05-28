@@ -931,8 +931,8 @@ public class DrawingControllerTest extends ApplicationTest {
         }
 
         /**
-         * Testa che l'operazione "Taglia" rimuova la figura selezionata dal canvas
-         * e che l'operazione di undo la ripristini alla sua posizione originale.
+         * Testa che le operazioni di taglia e incolla funzionino correttamente e che l'operazione di undo
+         * rimuova la forma incollata, ripristinando lo stato precedente.
          */
         @Test
         @DisplayName("Taglia, Incolla e Undo funzionano correttamente")
@@ -1052,6 +1052,14 @@ public class DrawingControllerTest extends ApplicationTest {
             assertEquals(originalFill, rect.getFill(), "Dopo undo il colore di riempimento dovrebbe tornare originale.");
         }
 
+        /**
+         * Test manuale per verificare il corretto funzionamento del cambio colore (bordo e riempimento)
+         * e delle successive operazioni di undo.
+         * Dopo un tempo prestabilito, il test esegue automaticamente le operazioni di undo e verifica
+         * che i colori siano tornati ai valori originali.
+         *
+         * @throws Exception Se si verifica un errore durante l'attesa per l'interazione manuale o altre operazioni.
+         */
         @Test
         @DisplayName("Test manuale: cambio colori e undo")
         public void testCambioColoriManualeConUndo() throws Exception {
@@ -1090,6 +1098,13 @@ public class DrawingControllerTest extends ApplicationTest {
             assertEquals(originalFill, rect.getFill(), "Dopo undo, il riempimento dovrebbe tornare originale.");
         }
 
+        /**
+         * Test manuale per verificare il corretto ridimensionamento di un rettangolo
+         * tramite la finestra di dialogo "Ridimensiona forma" accessibile dal menu contestuale,
+         * seguito da un'operazione di undo.
+         *
+         * @throws Exception Se si verifica un errore durante l'attesa per l'interazione manuale o altre operazioni.
+         */
         @Test
         @DisplayName("Test manuale: clic su Resize e modifica rettangolo")
         public void testManualResizeRectangleAfterClickMenu() throws Exception {
