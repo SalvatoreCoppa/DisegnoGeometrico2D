@@ -431,6 +431,7 @@ public class DrawingController implements Initializable {
                 });
 
                 MenuItem fillItem = new MenuItem("Cambia colore riempimento", fillColorIcon);
+                fillItem.setDisable(shapeObj instanceof LineShape);
                 fillItem.setOnAction(e -> {
                     Color initial = shapeObj.getFillColor();
                     showColorPickerPopup(initial, newColor -> {
