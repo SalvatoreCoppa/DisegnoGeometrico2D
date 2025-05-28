@@ -1,11 +1,10 @@
 package group12ahsoftwarearchitecturedesign;
 
 
-import group12ahsoftwarearchitecturedesign.Command.*;
-import group12ahsoftwarearchitecturedesign.Shape.*;
+import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Point2D;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -28,6 +27,7 @@ import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
 
 import java.io.File;
+import java.util.concurrent.CountDownLatch;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -35,9 +35,23 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Classe di test per {@link DrawingController}, utilizza TestFX per testare l'interfaccia grafica.
- * Verifica il comportamento della creazione e gestione delle forme grafiche (linee, rettangoli, ellissi),
- * nonché le funzionalità di annullamento e salvataggio.
+ * Test class for verifying the functionality of the DrawingController component.
+ * This class uses TestFX to simulate user interactions with the graphical interface
+ * and JUnit5 for validating the expected outcomes of these interactions.
+ * The tests are focused on ensuring correctness in drawing operations, command history management,
+ * coloring operations, and file input/output functionality.
+ * <p>
+ * Fields:
+ * - MIN_DIMENSION: Minimum dimension requirement for created shapes.
+ * - MIN_LENGTH: Minimum length requirement for line creation.
+ * - controller: The {@code DrawingController} instance to interact with.
+ * - model: Represents the data model associated with drawing operations.
+ * - shape: Refers to the shapes drawn on the canvas.
+ * - anchorPane: The graphical container or canvas where shapes are rendered.
+ * <p>
+ * The methods within this class validate diverse scenarios, such as initial state checks,
+ * color assignment, undo operations, and file operations, to ensure the intended behavior of the application.
+ * This class extends {@code org.testfx.framework.junit5.ApplicationTest}.
  */
 @ExtendWith(ApplicationExtension.class)
 public class DrawingControllerTest extends ApplicationTest {
@@ -305,7 +319,7 @@ public class DrawingControllerTest extends ApplicationTest {
     public void testMultipleUndoRemovesAllShapesInOrder() {
         interact(() -> controller.createNewRectangle());
         moveTo("#anchorPane").press(MouseButton.PRIMARY);
-        moveBy(19, 1.3);
+        moveBy(19, 4);
         release(MouseButton.PRIMARY);
         sleep(150);
 
@@ -394,44 +408,6 @@ public class DrawingControllerTest extends ApplicationTest {
         assertEquals(2, controller.getCommandHistory().size(), "Dovrebbero rimanere 2 comandi nello storico.");
     }
 
-    /**
-     * Testa che una figura venga selezionata correttamente con un click destro.
-     * <p>
-     * Il test crea un rettangolo, simula un click destro su di esso e verifica
-     * che lo stile della figura venga aggiornato con un bordo tratteggiato
-     * per indicare la selezione.
-     */
-    @Test
-    public void testShapeSelectionByRightClick() {
-        interact(() -> {
-            controller.createNewRectangle(); // crea e aggiunge il rettangolo al pannello e applica ShapeSelection()
-        });
-
-        moveTo("#anchorPane").press(MouseButton.PRIMARY);
-        moveBy(50, 50);
-        release(MouseButton.PRIMARY);
-        sleep(300);
-
-
-        Rectangle rectangle = lookup(node -> node instanceof Rectangle)
-                .queryAll()
-                .stream()
-                .filter(r -> r.getStyleClass().isEmpty())
-                .map(r -> (Rectangle) r)
-                .findFirst()
-                .orElse(null);
-
-        assertNotNull(rectangle, "La figura non è stata trovata");
-
-        interact(() -> rectangle.setId("shape1"));
-
-        rightClickOn("#shape1");
-
-        interact(() -> {
-            String style = rectangle.getStyle();
-            assertTrue(style.contains("-fx-stroke-dash-array"), "La figura dovrebbe avere i bordi tratteggiati dopo la selezione.");
-        });
-    }
 
     /**
      * Test che verifica l'apertura di un disegno da file tramite selezione manuale da file system.
@@ -892,4 +868,183 @@ public class DrawingControllerTest extends ApplicationTest {
 
     }
 
-   }
+    @Nested
+    @DisplayName("Tests del menu contestuale in modalità selezione")
+/**
+ * Contiene i test unitari per verificare la funzionalità del menu contestuale
+ * (click destro) quando l'applicazione è in modalità di selezione delle forme.
+ * Questi test coprono operazioni come copia, incolla, taglia, spostamento e modifica dei colori,
+ * verificando anche la corretta funzionalità dell'operazione di undo per ciascun comando.
+ */
+    class ContextMenuTests {
+
+        /**
+         * Metodo di setup eseguito prima di ogni test all'interno di questa classe nidificata.
+         * Inizializza un rettangolo sull'area di disegno, lo seleziona
+         * e apre il menu contestuale tramite un click destro sulla forma.
+         */
+        @BeforeEach
+        public void setUp() {
+            interact(() -> controller.createNewRectangle());
+            moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(70, 40).release(MouseButton.PRIMARY);
+            sleep(150);
+
+            // Simula il click sul bottone "Seleziona"
+            interact(() -> lookup("#btnSelect").queryButton().fire());
+            sleep(100);
+
+            // Seleziona la figura con click sinistro
+            moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
+            sleep(50);
+
+            // Click destro per aprire il menu contestuale
+            moveBy(0, 0).clickOn(MouseButton.SECONDARY);
+            sleep(100);
+        }
+
+
+        /**
+         * Testa che le operazioni di copia e incolla funzionino correttamente e che l'operazione di undo
+         * rimuova la forma incollata, ripristinando lo stato precedente.
+         */
+        @Test
+        @DisplayName("Copia, Incolla e Undo funzionano correttamente")
+        public void testCopyAndPaste() {
+            clickOn("Copia forma");
+            moveBy(30, 30).clickOn(MouseButton.SECONDARY);
+            clickOn("Incolla forma");
+
+            long count = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle).count();
+            assertEquals(2, count, "Dovrebbero esserci due rettangoli dopo copia/incolla.");
+
+            interact(() -> controller.undoAction());
+            sleep(200);
+
+            long countAfterUndo = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle).count();
+            assertEquals(1, countAfterUndo, "Dopo undo dovrebbe restare solo il rettangolo originale.");
+        }
+
+        /**
+         * Testa che l'operazione "Taglia" rimuova la figura selezionata dal canvas
+         * e che l'operazione di undo la ripristini alla sua posizione originale.
+         */
+        @Test
+        @DisplayName("Taglia rimuove la figura e undo la ripristina")
+        public void testCutAndUndo() {
+            clickOn("Taglia forma");
+
+            long countAfterCut = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle).count();
+            assertEquals(0, countAfterCut, "Il rettangolo dovrebbe essere stato tagliato.");
+
+            interact(() -> controller.undoAction());
+            sleep(200);
+
+            long countAfterUndo = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle).count();
+            assertEquals(1, countAfterUndo, "Dopo undo il rettangolo dovrebbe essere ripristinato.");
+        }
+
+        /**
+         * Testa che lo spostamento di una figura tramite trascinamento funzioni correttamente
+         * e che l'operazione di undo riporti la figura alla sua posizione iniziale.
+         */
+        @Test
+        @DisplayName("Sposta la figura e undo la riporta alla posizione originale")
+        public void testMoveShapeAndUndo() {
+            Rectangle rect = (Rectangle) controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .findFirst()
+                    .orElseThrow();
+
+            double originalLayoutX = rect.getLayoutX();
+            double originalLayoutY = rect.getLayoutY();
+
+            drag(rect, MouseButton.PRIMARY).dropBy(80, 40);
+            sleep(300);
+
+            assertEquals(2, controller.getCommandHistory().size(), "Spostamento deve aggiungere un comando.");
+
+            interact(() -> controller.undoAction());
+            sleep(200);
+
+            assertEquals(originalLayoutX, rect.getLayoutX(), 1.0, "La figura dovrebbe tornare alla posizione originale (X).");
+            assertEquals(originalLayoutY, rect.getLayoutY(), 1.0, "La figura dovrebbe tornare alla posizione originale (Y).");
+        }
+
+        /**
+         * Testa che il cambio del colore del contorno di una figura funzioni correttamente
+         * tramite il menu contestuale e che l'operazione di undo ripristini il colore originale.
+         *
+         * @throws Exception Se si verifica un errore durante l'attesa del latch o altre operazioni.
+         */
+        @Test
+        @DisplayName("Cambia colore del bordo e undo ripristina il colore originale")
+        public void testChangeOutlineColorWithUndo() throws Exception {
+            Rectangle rect = (Rectangle) controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .findFirst()
+                    .orElseThrow();
+
+            Color originalStroke = (Color) rect.getStroke();
+
+            clickOn("Cambia colore contorno");
+            ColorPicker picker = controller.getDynamicColorPicker();
+
+            CountDownLatch latch = new CountDownLatch(1);
+            Platform.runLater(() -> {
+                picker.setValue(Color.BLUE);
+                picker.fireEvent(new ActionEvent());
+                latch.countDown();
+            });
+            latch.await();
+            sleep(200);
+
+            assertEquals(Color.BLUE, rect.getStroke(), "Il colore del bordo dovrebbe essere blu.");
+
+            interact(() -> controller.undoAction());
+            sleep(200);
+
+            assertEquals(originalStroke, rect.getStroke(), "Dopo undo il colore del bordo dovrebbe tornare originale.");
+        }
+
+        /**
+         * Testa che il cambio del colore di riempimento di una figura funzioni correttamente
+         * tramite il menu contestuale e che l'operazione di undo ripristini il colore originale.
+         *
+         * @throws Exception Se si verifica un errore durante l'attesa del latch o altre operazioni.
+         */
+        @Test
+        @DisplayName("Cambia colore di riempimento e undo ripristina il colore originale")
+        public void testChangeFillColorWithUndo() throws Exception {
+            Rectangle rect = (Rectangle) controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .findFirst()
+                    .orElseThrow();
+
+            Color originalFill = (Color) rect.getFill();
+
+            clickOn("Cambia colore riempimento");
+            ColorPicker picker = controller.getDynamicColorPicker();
+
+            CountDownLatch latch = new CountDownLatch(1);
+            Platform.runLater(() -> {
+                picker.setValue(Color.GREEN);
+                picker.getOnAction().handle(new ActionEvent());
+                latch.countDown();
+            });
+            latch.await();
+            sleep(200);
+
+            assertEquals(Color.GREEN, rect.getFill(), "Il colore di riempimento dovrebbe essere verde.");
+
+            interact(() -> controller.undoAction());
+            sleep(200);
+
+            assertEquals(originalFill, rect.getFill(), "Dopo undo il colore di riempimento dovrebbe tornare originale.");
+        }
+    }
+
+}

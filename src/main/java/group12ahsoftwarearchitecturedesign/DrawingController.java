@@ -20,6 +20,9 @@ import javafx.geometry.Point2D;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
@@ -33,6 +36,7 @@ import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 /**
  * Controller principale per la gestione dell'applicazione di disegno grafico.
@@ -56,7 +60,7 @@ public class DrawingController implements Initializable {
     /**
      * ColorPicker riutilizzabile per popup dinamici.
      */
-    private final ColorPicker dynamicColorPicker = new ColorPicker();
+    private ColorPicker dynamicColorPicker = new ColorPicker();
     /**
      * Menu contestuale mostrato al click destro.
      */
@@ -182,6 +186,17 @@ public class DrawingController implements Initializable {
      */
     public AnchorPane getAnchorPane() {
         return anchorPane;
+    }
+
+    /**
+     * Restituisce il {@link ColorPicker} dinamico riutilizzabile.
+     * Questo ColorPicker viene utilizzato per mostrare popup di selezione colore al bisogno,
+     * per modificare il colore del contorno o del riempimento di una forma esistente.
+     *
+     * @return L'istanza del {@link ColorPicker} dinamico.
+     */
+    public ColorPicker getDynamicColorPicker() {
+        return dynamicColorPicker;
     }
 
     // === Strategie di disegno ===
@@ -491,15 +506,16 @@ public class DrawingController implements Initializable {
      * @param screenX       coordinata X (schermo) dove mostrare il popup
      * @param screenY       coordinata Y (schermo) dove mostrare il popup
      */
-    private void showColorPickerPopup(Color initialColor, Consumer<Color> onColorChosen, double screenX,
-                                      double screenY) {
-        dynamicColorPicker.setValue(initialColor);
+    private void showColorPickerPopup(Color initialColor, Consumer<Color> onColorChosen, double screenX, double screenY) {
+        ColorPicker picker = new ColorPicker(initialColor);
+        dynamicColorPicker = picker;
+
         ContextMenu colorPopup = new ContextMenu();
-        CustomMenuItem colorItem = new CustomMenuItem(dynamicColorPicker, false);
+        CustomMenuItem colorItem = new CustomMenuItem(picker, false);
         colorPopup.getItems().add(colorItem);
 
-        dynamicColorPicker.setOnAction(e -> {
-            onColorChosen.accept(dynamicColorPicker.getValue());
+        picker.setOnAction(e -> {
+            onColorChosen.accept(picker.getValue());
             colorPopup.hide();
         });
 
@@ -715,6 +731,13 @@ public class DrawingController implements Initializable {
             showAlert(Alert.AlertType.WARNING, "Nessuna selezione", "Seleziona una forma da ridimensionare.");
             return;
         }
+        UnaryOperator<TextFormatter.Change> filter = change -> {
+            String newText = change.getControlNewText();
+            if (newText.matches("\\d*")) {
+                return change;
+            }
+            return null;
+        };
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Ridimensiona la forma");
         dialog.setHeaderText("Inserisci le nuove dimensioni");
@@ -726,12 +749,11 @@ public class DrawingController implements Initializable {
         content.setPadding(new Insets(10));
 
         TextField widthField = new TextField();
-        widthField.setPromptText("Larghezza");
-
+        widthField.setTextFormatter(new TextFormatter<>(filter));
         TextField heightField = new TextField();
-        heightField.setPromptText("Altezza");
-
+        heightField.setTextFormatter(new TextFormatter<>(filter));
         TextField lengthField = new TextField();
+        lengthField.setTextFormatter(new TextFormatter<>(filter));
 
         if (selectedShape instanceof javafx.scene.shape.Rectangle rect) {
             ShapeInterface shapeObj = model.getShapes().stream()
@@ -741,6 +763,7 @@ public class DrawingController implements Initializable {
             content.getChildren().addAll(new Label("Nuova Larghezza:"), widthField,
                     new Label("Nuova Altezza:"), heightField);
 
+            // Precompila con dimensioni attuali
             widthField.setText(String.valueOf(rect.getWidth()));
             heightField.setText(String.valueOf(rect.getHeight()));
 
@@ -752,8 +775,8 @@ public class DrawingController implements Initializable {
                         double newWidth = Double.parseDouble(widthField.getText());
                         double newHeight = Double.parseDouble(heightField.getText());
 
-                        DrawingCommand resizeCommand = new ResizeRectangleCommand(model, (RectShape) shapeObj, newWidth,
-                                newHeight);
+
+                        DrawingCommand resizeCommand = new ResizeRectangleCommand(model, (RectShape) shapeObj, newWidth, newHeight);
                         resizeCommand.execute();
                         commandHistory.push(resizeCommand);
 
@@ -781,8 +804,7 @@ public class DrawingController implements Initializable {
                     try {
                         double newRadiusX = Double.parseDouble(widthField.getText());
                         double newRadiusY = Double.parseDouble(heightField.getText());
-                        DrawingCommand resizeCommand = new ResizeEllipseCommand(model, (EllipseShape) shapeObj,
-                                newRadiusX, newRadiusY);
+                        DrawingCommand resizeCommand = new ResizeEllipseCommand(model, (EllipseShape) shapeObj, newRadiusX, newRadiusY);
                         resizeCommand.execute();
                         commandHistory.push(resizeCommand);
                     } catch (NumberFormatException e) {
@@ -794,15 +816,20 @@ public class DrawingController implements Initializable {
 
         } else if (selectedShape instanceof javafx.scene.shape.Line) {
             TextField xField = new TextField();
+            xField.setTextFormatter(new TextFormatter<>(filter));
             TextField yField = new TextField();
+            yField.setTextFormatter(new TextFormatter<>(filter));
             TextField x2Field = new TextField();
+            x2Field.setTextFormatter(new TextFormatter<>(filter));
             TextField y2Field = new TextField();
+            y2Field.setTextFormatter(new TextFormatter<>(filter));
 
             content.getChildren().addAll(
                     new Label("Nuova X:"), xField,
                     new Label("Nuova Y:"), yField,
                     new Label("Nuova X2:"), x2Field,
-                    new Label("Nuova Y2:"), y2Field);
+                    new Label("Nuova Y2:"), y2Field
+            );
 
             ShapeInterface shapeObj = model.getShapes().stream()
                     .filter(s -> s.getNode() == selectedShape)
@@ -826,8 +853,7 @@ public class DrawingController implements Initializable {
                         double newY = Double.parseDouble(yField.getText());
                         double newX2 = Double.parseDouble(x2Field.getText());
                         double newY2 = Double.parseDouble(y2Field.getText());
-                        DrawingCommand resizeCommand = new ResizeLineCommand(model, lineShape, newX, newY, newX2,
-                                newY2);
+                        DrawingCommand resizeCommand = new ResizeLineCommand(model, lineShape, newX, newY, newX2, newY2);
                         resizeCommand.execute();
                         commandHistory.push(resizeCommand);
 
@@ -839,8 +865,7 @@ public class DrawingController implements Initializable {
             });
 
         } else {
-            showAlert(Alert.AlertType.WARNING, "Tipo non supportato",
-                    "La figura selezionata non supporta il ridimensionamento.");
+            showAlert(Alert.AlertType.WARNING, "Tipo non supportato", "La figura selezionata non supporta il ridimensionamento.");
             return;
         }
 
