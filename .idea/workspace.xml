@@ -7,16 +7,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Merge branch 'main' of https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml">
-      <change afterPath="$PROJECT_DIR$/src/main/resources/img/resize.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/copy.png" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/img/copy.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/cut.png" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/img/cut.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/paste.png" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/img/paste.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/selection.png" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/img/selection.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/undo.png" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/img/undo.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" afterDir="false" />
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Aggiunta javadoc alle classi + test">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -85,20 +77,31 @@
     "JUnit.DrawingCommandTest.testPasteCommandWithEmptyClipboard.executor": "Run",
     "JUnit.DrawingCommandTest.testPasteEllipseCommand.executor": "Run",
     "JUnit.DrawingCommandTest.testPasteRectangleCommand.executor": "Run",
+    "JUnit.DrawingCommandTest.testResizeEllipseCommandAndUndo.executor": "Run",
+    "JUnit.DrawingCommandTest.testResizeEllipseCommandToCircle.executor": "Run",
+    "JUnit.DrawingCommandTest.testResizeLineCommandAndUndo.executor": "Run",
+    "JUnit.DrawingCommandTest.testResizeRectangleCommandAndUndo.executor": "Run",
+    "JUnit.DrawingCommandTest.testResizeRectangleCommandToSmallerSize.executor": "Run",
+    "JUnit.DrawingControllerTest$ContextMenuTests.executor": "Run",
+    "JUnit.DrawingControllerTest$ContextMenuTests.testCopyAndPaste.executor": "Run",
+    "JUnit.DrawingControllerTest$ContextMenuTests.testCutAndUndo.executor": "Run",
     "JUnit.DrawingControllerTest.executor": "Run",
     "JUnit.DrawingControllerTest.testCopySelectedShape.executor": "Run",
     "JUnit.DrawingControllerTest.testCreateRectAddsShape.executor": "Run",
     "JUnit.DrawingControllerTest.testCutSelectedShape.executor": "Run",
     "JUnit.DrawingControllerTest.testDrawnWithCorrectFillColor.executor": "Run",
     "JUnit.DrawingControllerTest.testInitialDrawingAreaIsEmpty.executor": "Run",
+    "JUnit.DrawingControllerTest.testMultipleUndoRemovesAllShapesInOrder.executor": "Run",
+    "JUnit.DrawingControllerTest.testOpenDrawingFromFile.executor": "Run",
     "JUnit.DrawingControllerTest.testPasteShape.executor": "Run",
+    "JUnit.DrawingControllerTest.testShapeSelectionByRightClick.executor": "Run",
     "JUnit.DrawingControllerTest.testUndoCopyCommand.executor": "Run",
     "JUnit.DrawingControllerTest.testUndoCutCommand.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "Merging main",
+    "git-widget-placeholder": "main",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -120,6 +123,9 @@
       <recent name="C:\Users\sasyc\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Shape" />
       <recent name="C:\Users\sasyc\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Creator" />
     </key>
+    <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
+      <recent name="group12ahsoftwarearchitecturedesign" />
+    </key>
   </component>
   <component name="RunManager" selected="Application.DisegnoGeometrico">
     <configuration name="DisegnoGeometrico" type="Application" factoryName="Application">
@@ -129,7 +135,7 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingCommandTest.testChangeFillColorCommandAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest$ContextMenuTests" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -137,15 +143,14 @@
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingCommandTest" />
-      <option name="METHOD_NAME" value="testChangeFillColorCommandAndUndo" />
-      <option name="TEST_OBJECT" value="method" />
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest$ContextMenuTests" />
+      <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingCommandTest.testCopyAndPasteSequence" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest$ContextMenuTests.testCopyAndPaste" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -153,15 +158,15 @@
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingCommandTest" />
-      <option name="METHOD_NAME" value="testCopyAndPasteSequence" />
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest$ContextMenuTests" />
+      <option name="METHOD_NAME" value="testCopyAndPaste" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingCommandTest.testCopyCommandWithNullShape" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest$ContextMenuTests.testCutAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -169,31 +174,15 @@
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingCommandTest" />
-      <option name="METHOD_NAME" value="testCopyCommandWithNullShape" />
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest$ContextMenuTests" />
+      <option name="METHOD_NAME" value="testCutAndUndo" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingCommandTest.testCutAndPasteSequence" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="DisegnoGeometrico" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingCommandTest" />
-      <option name="METHOD_NAME" value="testCutAndPasteSequence" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="DrawingControllerTest.testDrawnWithCorrectFillColor" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest.testMultipleUndoRemovesAllShapesInOrder" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -203,7 +192,23 @@
       </extension>
       <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testDrawnWithCorrectFillColor" />
+      <option name="METHOD_NAME" value="testMultipleUndoRemovesAllShapesInOrder" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="DrawingControllerTest.testOpenDrawingFromFile" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="DisegnoGeometrico" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="METHOD_NAME" value="testOpenDrawingFromFile" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -211,11 +216,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.DrawingCommandTest.testChangeFillColorCommandAndUndo" />
-        <item itemvalue="JUnit.DrawingControllerTest.testDrawnWithCorrectFillColor" />
-        <item itemvalue="JUnit.DrawingCommandTest.testCopyCommandWithNullShape" />
-        <item itemvalue="JUnit.DrawingCommandTest.testCutAndPasteSequence" />
-        <item itemvalue="JUnit.DrawingCommandTest.testCopyAndPasteSequence" />
+        <item itemvalue="JUnit.DrawingControllerTest.testMultipleUndoRemovesAllShapesInOrder" />
+        <item itemvalue="JUnit.DrawingControllerTest$ContextMenuTests.testCutAndUndo" />
+        <item itemvalue="JUnit.DrawingControllerTest$ContextMenuTests.testCopyAndPaste" />
+        <item itemvalue="JUnit.DrawingControllerTest$ContextMenuTests" />
+        <item itemvalue="JUnit.DrawingControllerTest.testOpenDrawingFromFile" />
       </list>
     </recent_temporary>
   </component>
@@ -288,6 +293,10 @@
       <workItem from="1748358906654" duration="2483000" />
       <workItem from="1748361495955" duration="2393000" />
       <workItem from="1748363984530" duration="5254000" />
+      <workItem from="1748374405540" duration="98000" />
+      <workItem from="1748374532689" duration="2347000" />
+      <workItem from="1748376999203" duration="5515000" />
+      <workItem from="1748414095856" duration="768000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -489,7 +498,23 @@
       <option name="project" value="LOCAL" />
       <updated>1748364443604</updated>
     </task>
-    <option name="localTasksCounter" value="26" />
+    <task id="LOCAL-00026" summary="Modifiche controller">
+      <option name="closed" value="true" />
+      <created>1748369876672</created>
+      <option name="number" value="00026" />
+      <option name="presentableId" value="LOCAL-00026" />
+      <option name="project" value="LOCAL" />
+      <updated>1748369876672</updated>
+    </task>
+    <task id="LOCAL-00027" summary="Aggiunta javadoc alle classi + test">
+      <option name="closed" value="true" />
+      <created>1748414492938</created>
+      <option name="number" value="00027" />
+      <option name="presentableId" value="LOCAL-00027" />
+      <option name="project" value="LOCAL" />
+      <updated>1748414492938</updated>
+    </task>
+    <option name="localTasksCounter" value="28" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -518,6 +543,8 @@
     <MESSAGE value="Reformat del codice" />
     <MESSAGE value="Refactor DrawingCommandTest e fix bug spostamento linea" />
     <MESSAGE value="Implementazione funzionalità copia, taglia, incolla e ridimensionamento" />
-    <option name="LAST_COMMIT_MESSAGE" value="Implementazione funzionalità copia, taglia, incolla e ridimensionamento" />
+    <MESSAGE value="Modifiche controller" />
+    <MESSAGE value="Aggiunta javadoc alle classi + test" />
+    <option name="LAST_COMMIT_MESSAGE" value="Aggiunta javadoc alle classi + test" />
   </component>
 </project>
