@@ -4,6 +4,9 @@ import group12ahsoftwarearchitecturedesign.Command.*;
 import group12ahsoftwarearchitecturedesign.Creator.EllipseCreator;
 import group12ahsoftwarearchitecturedesign.Creator.LineCreator;
 import group12ahsoftwarearchitecturedesign.Creator.RectCreator;
+import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
+import group12ahsoftwarearchitecturedesign.Shape.LineShape;
+import group12ahsoftwarearchitecturedesign.Shape.RectShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Strategy.DrawingStrategy;
 import group12ahsoftwarearchitecturedesign.Strategy.EllipseStrategy;
@@ -12,6 +15,7 @@ import group12ahsoftwarearchitecturedesign.Strategy.RectStrategy;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -23,6 +27,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
 
@@ -31,6 +36,7 @@ import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 /**
  * Controller principale per la gestione dell'applicazione di disegno grafico.
@@ -54,10 +60,14 @@ public class DrawingController implements Initializable {
     /**
      * ColorPicker riutilizzabile per popup dinamici.
      */
-    private final ColorPicker dynamicColorPicker = new ColorPicker();
+    private ColorPicker dynamicColorPicker = new ColorPicker();
     private Point2D lastRightClickPosition = new Point2D(0, 0);
     private ShapeInterface clipboard = null;
     private final ContextMenu contextMenu = new ContextMenu();
+
+    public ColorPicker getDynamicColorPicker() {
+        return dynamicColorPicker;
+    }
 
     /**
      * Riferimento alla forma attualmente selezionata (se presente).
@@ -365,7 +375,6 @@ public class DrawingController implements Initializable {
 
                 MenuItem resizeItem = new MenuItem("Ridimensiona la forma ");
                 resizeItem.setOnAction(event -> openResizeDialog());
-
                 contextMenu.getItems().addAll(deleteItem, strokeItem, fillItem, copyItem, cutItem, resizeItem);
             }
         }
@@ -395,13 +404,15 @@ public class DrawingController implements Initializable {
      * @param screenY       coordinata Y (schermo) dove mostrare il popup
      */
     private void showColorPickerPopup(Color initialColor, Consumer<Color> onColorChosen, double screenX, double screenY) {
-        dynamicColorPicker.setValue(initialColor);
+        ColorPicker picker = new ColorPicker(initialColor); // ← crea uno nuovo
+        dynamicColorPicker = picker; // ← se vuoi accedervi nei test
+
         ContextMenu colorPopup = new ContextMenu();
-        CustomMenuItem colorItem = new CustomMenuItem(dynamicColorPicker, false);
+        CustomMenuItem colorItem = new CustomMenuItem(picker, false);
         colorPopup.getItems().add(colorItem);
 
-        dynamicColorPicker.setOnAction(e -> {
-            onColorChosen.accept(dynamicColorPicker.getValue());
+        picker.setOnAction(e -> {
+            onColorChosen.accept(picker.getValue());
             colorPopup.hide();
         });
 
@@ -589,10 +600,158 @@ public class DrawingController implements Initializable {
         alert.showAndWait();
     }
 
+    /**
+     * Apre una finestra di dialogo per consentire all'utente di ridimensionare la
+     * forma selezionata.
+     * La finestra di dialogo cambia i campi di input in base al tipo di forma
+     * selezionata (Rettangolo, Ellisse, Linea).
+     * Se l'utente applica le modifiche, viene creato ed eseguito un comando di
+     * ridimensionamento.
+     */
     private void openResizeDialog() {
         if (selectedShape == null) {
             showAlert(Alert.AlertType.WARNING, "Nessuna selezione", "Seleziona una forma da ridimensionare.");
             return;
         }
+        UnaryOperator<TextFormatter.Change> filter = change -> {
+            String newText = change.getControlNewText();
+            if (newText.matches("\\d*")) {
+                return change;
+            }
+            return null;
+        };
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Ridimensiona la forma");
+        dialog.setHeaderText("Inserisci le nuove dimensioni");
+
+        ButtonType okButtonType = new ButtonType("Applica", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(okButtonType, ButtonType.CANCEL);
+
+        VBox content = new VBox(10);
+        content.setPadding(new Insets(10));
+
+        TextField widthField = new TextField();
+        widthField.setTextFormatter(new TextFormatter<>(filter));
+        TextField heightField = new TextField();
+        heightField.setTextFormatter(new TextFormatter<>(filter));
+        TextField lengthField = new TextField();
+        lengthField.setTextFormatter(new TextFormatter<>(filter));
+
+        if (selectedShape instanceof javafx.scene.shape.Rectangle rect) {
+            ShapeInterface shapeObj = model.getShapes().stream()
+                    .filter(s -> s.getNode() == selectedShape)
+                    .findFirst()
+                    .orElse(null);
+            content.getChildren().addAll(new Label("Nuova Larghezza:"), widthField,
+                    new Label("Nuova Altezza:"), heightField);
+
+            // Precompila con dimensioni attuali
+            widthField.setText(String.valueOf(rect.getWidth()));
+            heightField.setText(String.valueOf(rect.getHeight()));
+
+            dialog.getDialogPane().setContent(content);
+
+            dialog.setResultConverter(dialogButton -> {
+                if (dialogButton == okButtonType) {
+                    try {
+                        double newWidth = Double.parseDouble(widthField.getText());
+                        double newHeight = Double.parseDouble(heightField.getText());
+
+
+                        DrawingCommand resizeCommand = new ResizeRectangleCommand(model, (RectShape) shapeObj, newWidth, newHeight);
+                        resizeCommand.execute();
+                        commandHistory.push(resizeCommand);
+
+                    } catch (NumberFormatException e) {
+                        showAlert(Alert.AlertType.ERROR, "Errore", "Inserisci valori numerici validi.");
+                    }
+                }
+                return null;
+            });
+
+        } else if (selectedShape instanceof javafx.scene.shape.Ellipse ellipse) {
+            content.getChildren().addAll(new Label("Nuovo Raggio X:"), widthField,
+                    new Label("Nuovo Raggio Y:"), heightField);
+            ShapeInterface shapeObj = model.getShapes().stream()
+                    .filter(s -> s.getNode() == selectedShape)
+                    .findFirst()
+                    .orElse(null);
+            widthField.setText(String.valueOf(ellipse.getRadiusX()));
+            heightField.setText(String.valueOf(ellipse.getRadiusY()));
+
+            dialog.getDialogPane().setContent(content);
+
+            dialog.setResultConverter(dialogButton -> {
+                if (dialogButton == okButtonType) {
+                    try {
+                        double newRadiusX = Double.parseDouble(widthField.getText());
+                        double newRadiusY = Double.parseDouble(heightField.getText());
+                        DrawingCommand resizeCommand = new ResizeEllipseCommand(model, (EllipseShape) shapeObj, newRadiusX, newRadiusY);
+                        resizeCommand.execute();
+                        commandHistory.push(resizeCommand);
+                    } catch (NumberFormatException e) {
+                        showAlert(Alert.AlertType.ERROR, "Errore", "Inserisci valori numerici validi.");
+                    }
+                }
+                return null;
+            });
+
+        } else if (selectedShape instanceof javafx.scene.shape.Line) {
+            TextField xField = new TextField();
+            xField.setTextFormatter(new TextFormatter<>(filter));
+            TextField yField = new TextField();
+            yField.setTextFormatter(new TextFormatter<>(filter));
+            TextField x2Field = new TextField();
+            x2Field.setTextFormatter(new TextFormatter<>(filter));
+            TextField y2Field = new TextField();
+            y2Field.setTextFormatter(new TextFormatter<>(filter));
+
+            content.getChildren().addAll(
+                    new Label("Nuova X:"), xField,
+                    new Label("Nuova Y:"), yField,
+                    new Label("Nuova X2:"), x2Field,
+                    new Label("Nuova Y2:"), y2Field
+            );
+
+            ShapeInterface shapeObj = model.getShapes().stream()
+                    .filter(s -> s.getNode() == selectedShape)
+                    .findFirst()
+                    .orElse(null);
+
+            LineShape lineShape = (LineShape) shapeObj;
+
+            // Precompila i campi con i valori correnti
+            xField.setText(String.valueOf(lineShape.getX()));
+            yField.setText(String.valueOf(lineShape.getY()));
+            x2Field.setText(String.valueOf(lineShape.getX2()));
+            y2Field.setText(String.valueOf(lineShape.getY2()));
+
+            dialog.getDialogPane().setContent(content);
+
+            dialog.setResultConverter(dialogButton -> {
+                if (dialogButton == okButtonType) {
+                    try {
+                        double newX = Double.parseDouble(xField.getText());
+                        double newY = Double.parseDouble(yField.getText());
+                        double newX2 = Double.parseDouble(x2Field.getText());
+                        double newY2 = Double.parseDouble(y2Field.getText());
+                        // Crea ed esegue il comando
+                        DrawingCommand resizeCommand = new ResizeLineCommand(model, lineShape, newX, newY, newX2, newY2);
+                        resizeCommand.execute();
+                        commandHistory.push(resizeCommand);
+
+                    } catch (NumberFormatException e) {
+                        showAlert(Alert.AlertType.ERROR, "Errore", "Inserisci valori numerici validi.");
+                    }
+                }
+                return null;
+            });
+
+        } else {
+            showAlert(Alert.AlertType.WARNING, "Tipo non supportato", "La figura selezionata non supporta il ridimensionamento.");
+            return;
+        }
+
+        dialog.showAndWait();
     }
 }
