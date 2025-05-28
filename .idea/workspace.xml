@@ -197,6 +197,8 @@
       <workItem from="1748264538098" duration="3040000" />
       <workItem from="1748353115904" duration="9126000" />
       <workItem from="1748368351915" duration="2528000" />
+      <workItem from="1748379462234" duration="2828000" />
+      <workItem from="1748416165574" duration="44000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -430,7 +432,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748368713178</updated>
     </task>
-    <option name="localTasksCounter" value="30" />
+    <task id="LOCAL-00030" summary="Modifica UI e controller per menu contestuale">
+      <option name="closed" value="true" />
+      <created>1748379494925</created>
+      <option name="number" value="00030" />
+      <option name="presentableId" value="LOCAL-00030" />
+      <option name="project" value="LOCAL" />
+      <updated>1748379494925</updated>
+    </task>
+    <option name="localTasksCounter" value="31" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
