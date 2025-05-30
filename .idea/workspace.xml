@@ -7,32 +7,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Disable riempimento">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/ResizeEllipseCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/ResizeEllipseCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/ResizeLineCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/ResizeLineCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/ResizeRectangleCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/ResizeRectangleCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingModel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingModel.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/LineShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/LineShape.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/RectShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/RectShape.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/bordercolor.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/bucket.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/copy.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/cut.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/delete.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/newfile.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/openfile.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/paint-icon.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/paste.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/resize.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/savefile.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/selection.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/shapes.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" afterDir="false" />
-    </list>
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Refactor Controller, Resize e integrazione TextShape" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -320,7 +295,7 @@
       <workItem from="1748540475390" duration="4271000" />
       <workItem from="1748595893150" duration="26092000" />
       <workItem from="1748624273120" duration="478000" />
-      <workItem from="1748628807602" duration="13273000" />
+      <workItem from="1748628807602" duration="13615000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -522,7 +497,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748417770218</updated>
     </task>
-    <option name="localTasksCounter" value="26" />
+    <task id="LOCAL-00026" summary="Refactor Controller, Resize e integrazione TextShape">
+      <option name="closed" value="true" />
+      <created>1748645239573</created>
+      <option name="number" value="00026" />
+      <option name="presentableId" value="LOCAL-00026" />
+      <option name="project" value="LOCAL" />
+      <updated>1748645239573</updated>
+    </task>
+    <option name="localTasksCounter" value="27" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -551,7 +534,8 @@
     <MESSAGE value="Reformat del codice" />
     <MESSAGE value="Refactor DrawingCommandTest e fix bug spostamento linea" />
     <MESSAGE value="Refactor test" />
-    <option name="LAST_COMMIT_MESSAGE" value="Refactor test" />
+    <MESSAGE value="Refactor Controller, Resize e integrazione TextShape" />
+    <option name="LAST_COMMIT_MESSAGE" value="Refactor Controller, Resize e integrazione TextShape" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
