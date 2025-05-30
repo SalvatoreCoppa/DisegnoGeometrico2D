@@ -1,9 +1,6 @@
 package group12ahsoftwarearchitecturedesign;
 
-import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
-import group12ahsoftwarearchitecturedesign.Shape.LineShape;
-import group12ahsoftwarearchitecturedesign.Shape.RectShape;
-import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import group12ahsoftwarearchitecturedesign.Shape.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.paint.Color;
@@ -53,13 +50,6 @@ public class DrawingModel {
      */
     public ObservableList<ShapeInterface> getShapes() {
         return shapes;
-    }
-
-    /**
-     * Rimuove tutte le forme dalla lista, svuotando il disegno.
-     */
-    public void clear() {
-        shapes.clear();
     }
 
     /**
@@ -161,4 +151,31 @@ public class DrawingModel {
         ellipseToModify.updateNodePosition();
         ellipseToModify.getNode(); // Assicura che il nodo grafico sia aggiornato
     }
+
+    /**
+     * Modifica il contenuto testuale di una forma TextShape.
+     *
+     * @param textShape  La {@link TextShape} da modificare.
+     * @param newContent Il nuovo contenuto testuale.
+     */
+    public void changeTextContent(TextShape textShape, String newContent) {
+        if (textShape != null && shapes.contains(textShape)) {
+            textShape.setContent(newContent);
+            textShape.getNode(); // Assicura che il nodo grafico sia aggiornato
+        }
+    }
+
+    /**
+     * Modifica la dimensione del font di una forma TextShape.
+     *
+     * @param textShape   La {@link TextShape} da modificare.
+     * @param newFontSize La nuova dimensione del font.
+     */
+    public void changeTextFontSize(TextShape textShape, int newFontSize) {
+        if (textShape != null && shapes.contains(textShape)) {
+            textShape.setFontSize(newFontSize);
+            textShape.getNode(); // Assicura che il nodo grafico sia aggiornato
+        }
+    }
+
 }

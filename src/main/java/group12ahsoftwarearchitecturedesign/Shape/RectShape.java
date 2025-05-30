@@ -71,6 +71,24 @@ public class RectShape extends AbstractShape implements SerializableShape {
     }
 
     /**
+     * Imposta la coordinata X dell'angolo superiore sinistro del rettangolo.
+     *
+     * @param x nuova coordinata X
+     */
+    public void setX(double x) {
+        this.x = x;
+    }
+
+    /**
+     * Imposta la coordinata Y dell'angolo superiore sinistro del rettangolo.
+     *
+     * @param y nuova coordinata Y
+     */
+    public void setY(double y) {
+        this.y = y;
+    }
+
+    /**
      * Restituisce il nodo JavaFX corrispondente al rettangolo.
      * Il nodo viene creato una sola volta e riutilizzato per migliorare le prestazioni.
      *
@@ -124,8 +142,8 @@ public class RectShape extends AbstractShape implements SerializableShape {
         return new RectShape(
                 this.x,
                 this.y,
-                this.getWidth(),        // Supponendo esista un getter getWidth()
-                this.getHeight(),       // Supponendo esista un getter getHeight()
+                this.getWidth(),
+                this.getHeight(),
                 this.getStrokeColor(),
                 this.getFillColor()
         );
@@ -137,5 +155,4 @@ public class RectShape extends AbstractShape implements SerializableShape {
         double newY = centerY - getHeight() / 2.0;
         setPosition(newX, newY);
     }
-
 }

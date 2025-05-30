@@ -78,6 +78,31 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
     }
 
     /**
+     * Imposta la coordinata X del centro.
+     *
+     * @param x nuova coordinata X
+     */
+    public void setX(double x) {
+        this.x = x;
+    }
+
+    /**
+     * Imposta la coordinata Y del centro.
+     *
+     * @param y nuova coordinata Y
+     */
+    public void setY(double y) {
+        this.y = y;
+    }
+
+    /**
+     * Aggiorna il nodo associato con i valori attuali di posizione e dimensioni.
+     */
+    public void updateNode() {
+        updateNodePosition();
+    }
+
+    /**
      * Restituisce una rappresentazione serializzabile della forma sotto forma di {@code Map}.
      * <p>
      * Include tipo, coordinate, raggi e colori (in formato stringa).
@@ -122,6 +147,7 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
             this.ellipse.setStroke(getStrokeColor());
             this.ellipse.setFill(getFillColor());
         }
+        updateNodePosition();
         return this.ellipse;
     }
 
@@ -153,6 +179,7 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
         );
     }
 
+    @Override
     public void centerAt(double centerX, double centerY) {
         setPosition(centerX, centerY);
     }

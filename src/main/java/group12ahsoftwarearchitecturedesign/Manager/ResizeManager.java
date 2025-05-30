@@ -1,0 +1,211 @@
+package group12ahsoftwarearchitecturedesign.Manager;
+
+import group12ahsoftwarearchitecturedesign.Command.ResizeEllipseCommand;
+import group12ahsoftwarearchitecturedesign.Command.ResizeLineCommand;
+import group12ahsoftwarearchitecturedesign.Command.ResizeRectangleCommand;
+import group12ahsoftwarearchitecturedesign.CommandHistory;
+import group12ahsoftwarearchitecturedesign.DrawingModel;
+import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
+import group12ahsoftwarearchitecturedesign.Shape.LineShape;
+import group12ahsoftwarearchitecturedesign.Shape.RectShape;
+import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import javafx.scene.Node;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.AnchorPane;
+import javafx.scene.shape.Rectangle;
+
+public class ResizeManager {
+
+    private final AnchorPane anchorPane;
+    private final DrawingModel model;
+    private final CommandHistory commandHistory;
+    private final SelectionManager selectionManager;
+
+    private Rectangle selectionRect; // rettangolo di selezione da modificare
+    private String handleId;
+
+    private double startX, startY;
+    private double originalX, originalY, originalWidth, originalHeight;
+
+    public ResizeManager(AnchorPane anchorPane, DrawingModel model, CommandHistory commandHistory, SelectionManager selectionManager) {
+        this.anchorPane = anchorPane;
+        this.model = model;
+        this.commandHistory = commandHistory;
+        this.selectionManager = selectionManager;
+    }
+
+    private void updateHandlePositions() {
+        for (Node node : anchorPane.getChildren()) {
+            if (node instanceof Rectangle handle && handle.getId() != null && handle.getId().startsWith("resize-")) {
+                double x = selectionRect.getX();
+                double y = selectionRect.getY();
+                double w = selectionRect.getWidth();
+                double h = selectionRect.getHeight();
+
+                switch (handle.getId()) {
+                    case "resize-top-left" -> {
+                        handle.setX(x - 4);
+                        handle.setY(y - 4);
+                    }
+                    case "resize-top" -> {
+                        handle.setX(x + w / 2 - 4);
+                        handle.setY(y - 4);
+                    }
+                    case "resize-top-right" -> {
+                        handle.setX(x + w - 4);
+                        handle.setY(y - 4);
+                    }
+                    case "resize-right" -> {
+                        handle.setX(x + w - 4);
+                        handle.setY(y + h / 2 - 4);
+                    }
+                    case "resize-bottom-right" -> {
+                        handle.setX(x + w - 4);
+                        handle.setY(y + h - 4);
+                    }
+                    case "resize-bottom" -> {
+                        handle.setX(x + w / 2 - 4);
+                        handle.setY(y + h - 4);
+                    }
+                    case "resize-bottom-left" -> {
+                        handle.setX(x - 4);
+                        handle.setY(y + h - 4);
+                    }
+                    case "resize-left" -> {
+                        handle.setX(x - 4);
+                        handle.setY(y + h / 2 - 4);
+                    }
+                }
+            }
+        }
+    }
+
+    public void enableResizeHandles(Rectangle selectionRect) {
+        this.selectionRect = selectionRect;
+
+        for (Node node : anchorPane.getChildren()) {
+            if (node.getId() != null && node.getId().startsWith("resize-") && node instanceof Rectangle handle) {
+                handle.setOnMousePressed(this::onMousePressed);
+                handle.setOnMouseDragged(this::onMouseDragged);
+                handle.setOnMouseReleased(this::onMouseReleased);
+            }
+        }
+    }
+
+    private void onMousePressed(MouseEvent event) {
+        handleId = ((Node) event.getSource()).getId();
+        startX = event.getSceneX();
+        startY = event.getSceneY();
+
+        originalX = selectionRect.getX();
+        originalY = selectionRect.getY();
+        originalWidth = selectionRect.getWidth();
+        originalHeight = selectionRect.getHeight();
+
+        event.consume();
+    }
+
+    private void onMouseDragged(MouseEvent event) {
+        double dx = event.getSceneX() - startX;
+        double dy = event.getSceneY() - startY;
+
+        double newX = originalX;
+        double newY = originalY;
+        double newW = originalWidth;
+        double newH = originalHeight;
+
+        switch (handleId) {
+            case "resize-right" -> newW = Math.max(5, originalWidth + dx);
+            case "resize-bottom" -> newH = Math.max(5, originalHeight + dy);
+            case "resize-bottom-right" -> {
+                newW = Math.max(5, originalWidth + dx);
+                newH = Math.max(5, originalHeight + dy);
+            }
+            case "resize-left" -> {
+                newW = Math.max(5, originalWidth - dx);
+                newX = originalX + (originalWidth - newW);
+            }
+            case "resize-top" -> {
+                newH = Math.max(5, originalHeight - dy);
+                newY = originalY + (originalHeight - newH);
+            }
+            case "resize-top-left" -> {
+                newW = Math.max(5, originalWidth - dx);
+                newH = Math.max(5, originalHeight - dy);
+                newX = originalX + (originalWidth - newW);
+                newY = originalY + (originalHeight - newH);
+            }
+            case "resize-top-right" -> {
+                newW = Math.max(5, originalWidth + dx);
+                newH = Math.max(5, originalHeight - dy);
+                newY = originalY + (originalHeight - newH);
+            }
+            case "resize-bottom-left" -> {
+                newW = Math.max(5, originalWidth - dx);
+                newH = Math.max(5, originalHeight + dy);
+                newX = originalX + (originalWidth - newW);
+            }
+        }
+
+        // Aggiorna il rettangolo di selezione
+        selectionRect.setX(newX);
+        selectionRect.setY(newY);
+        selectionRect.setWidth(newW);
+        selectionRect.setHeight(newH);
+
+        event.consume();
+        updateHandlePositions();
+    }
+
+
+    private void onMouseReleased(MouseEvent event) {
+        ShapeInterface shape = selectionManager.getSelectedShape();
+        if (shape != null) {
+            double x = selectionRect.getX();
+            double y = selectionRect.getY();
+            double w = selectionRect.getWidth();
+            double h = selectionRect.getHeight();
+
+            if (shape instanceof RectShape rect) {
+                ResizeRectangleCommand cmd = new ResizeRectangleCommand(model, rect, x, y, w, h);
+                cmd.execute();  // esegue e aggiorna la figura
+                commandHistory.push(cmd);
+
+            } else if (shape instanceof EllipseShape ellipse) {
+                double centerX = x + w / 2;
+                double centerY = y + h / 2;
+                double rx = w / 2;
+                double ry = h / 2;
+
+                ResizeEllipseCommand cmd = new ResizeEllipseCommand(model, ellipse, centerX, centerY, rx, ry);
+                cmd.execute();
+                commandHistory.push(cmd);
+
+            } else if (shape instanceof LineShape line) {
+                double newX1 = x;
+                double newY1 = y;
+                double newX2 = x + w;
+                double newY2 = y + h;
+
+                ResizeLineCommand cmd = new ResizeLineCommand(model, line,
+                        newX1, newY1, newX2, newY2);
+                cmd.execute();
+                commandHistory.push(cmd);
+
+            } else {
+                System.out.println("⚠️ Ridimensionamento non supportato per questa figura: " + shape.getClass().getSimpleName());
+            }
+        }
+
+        selectionManager.removeSelectionRectangle();
+        event.consume();
+    }
+
+
+}
+
+
+
+
+
+
