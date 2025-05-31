@@ -181,35 +181,34 @@ public class SelectionManager {
     }
 
     public void setupContextMenuHandler() {
-
+        // Chiude il menu se premi tasto sinistro o centrale
         anchorPane.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
             if (e.getButton() == MouseButton.PRIMARY || e.getButton() == MouseButton.MIDDLE) {
                 contextMenu.hide();
             }
         });
 
+        // Mostra il menu quando clicchi con il destro
         anchorPane.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.SECONDARY) {
                 lastRightClickPosition = anchorPane.screenToLocal(e.getScreenX(), e.getScreenY());
 
                 Node target = e.getPickResult().getIntersectedNode();
 
+                // Verifica se il click è su una figura
                 ShapeInterface shapeObj = model.getShapes().stream()
                         .filter(s -> s.getNode() == target)
                         .findFirst()
                         .orElse(null);
 
-                boolean clickedOnShape = shapeObj != null;
-
-                if (drawingManager.getStrategy() != null) {
-                    showContextMenu(null, e.getScreenX(), e.getScreenY());
+                // Mostra il menu (sempre), anche se sei in modalità disegno
+                if (shapeObj != null) {
+                    showContextMenu(shapeObj.getNode(), e.getScreenX(), e.getScreenY());
                 } else {
-                    if (clickedOnShape) {
-                        showContextMenu(shapeObj.getNode(), e.getScreenX(), e.getScreenY());
-                    } else {
-                        showContextMenu(null, e.getScreenX(), e.getScreenY());
-                    }
+                    showContextMenu(null, e.getScreenX(), e.getScreenY());
                 }
+
+                e.consume(); // Previene altri eventi
             }
         });
     }
@@ -377,5 +376,11 @@ public class SelectionManager {
 
     public void setSelectedShape(ShapeInterface shape) {
         this.selectedShape = shape;
+    }
+
+    public void updateSelectionRectangle() {
+        if (selectedShape != null) {
+            showSelectionRectangle(selectedShape.getNode());
+        }
     }
 }

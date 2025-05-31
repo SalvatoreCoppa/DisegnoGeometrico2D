@@ -7,7 +7,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Merge branch 'main' of https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml&#10;#&#9;src/main/resources/FXMLDocument.fxml&#10;#&#9;target/classes/FXMLDocument.fxml" />
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Merge branch 'main' of https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml&#10;#&#9;src/main/resources/FXMLDocument.fxml&#10;#&#9;target/classes/FXMLDocument.fxml">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -58,63 +62,63 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Application.DisegnoGeometrico.executor": "Run",
-    "DefaultPlantUmlFileTemplate": "UML Class",
-    "JUnit.DrawingCommandTest.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testCambiaColoreContornoConUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testCambiaColoreRiempimentoConUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testCambiaColoriBordoERiempimentoConUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testCambiaColoriManualeConUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testCambioColoreBordoERiempimentoConUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testCambioColoriManuale.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testCambioColoriManualeConUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testColoreBordoEContornoConUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testColoreBordoERiempimentoConUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testCopyAndPaste.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testCut.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testCutAndPaste.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testCutAndUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testFlussoCompletoSemiAutomatico.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testIntegrazioneColoriCopiaSpostaUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testIntegrazioneCompleta.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testManualResizeLineAfterClickMenu.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testManualResizeLineWithUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testManualResizeRectangleAfterClickMenu.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testManualResizeRectangleWithUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testModificaColoriConUndoMultipli.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testModificaColoriECopia.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testOperazioniManualiColoriECopiaTaglia.executor": "Run",
-    "JUnit.DrawingControllerTest$ContextMenuTests.testSpostaFiguraConUndo.executor": "Run",
-    "JUnit.DrawingControllerTest$EllipseTests.testPreviewIsVisibleDashedAndNotSavedDuringDrag.executor": "Run",
-    "JUnit.DrawingControllerTest$EllipseTests.testPreviewRemovedAndFinalShapeCreatedAfterRelease.executor": "Run",
-    "JUnit.DrawingControllerTest$RectangleTests.testPreviewRemovedAndFinalShapeCreatedAfterRelease.executor": "Run",
-    "JUnit.DrawingControllerTest.executor": "Run",
-    "JUnit.DrawingControllerTest.testCreateRectAddsShape.executor": "Run",
-    "JUnit.DrawingControllerTest.testDisegnoESelezioneRettangolo.executor": "Run",
-    "JUnit.DrawingControllerTest.testInitialDrawingAreaIsEmpty.executor": "Run",
-    "JUnit.DrawingControllerTest.testManualResizeLineWithUndo.executor": "Run",
-    "JUnit.DrawingControllerTest.testSelezioneFiguraConClick.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "Merging main",
-    "last_opened_file_path": "C:/Users/utente/IdeaProjects/Group-12-AH-Software-Architecture-Design/src/main/java/group12ahsoftwarearchitecturedesign/Command",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Modules",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.DisegnoGeometrico.executor&quot;: &quot;Run&quot;,
+    &quot;DefaultPlantUmlFileTemplate&quot;: &quot;UML Class&quot;,
+    &quot;JUnit.DrawingCommandTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testCambiaColoreContornoConUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testCambiaColoreRiempimentoConUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testCambiaColoriBordoERiempimentoConUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testCambiaColoriManualeConUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testCambioColoreBordoERiempimentoConUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testCambioColoriManuale.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testCambioColoriManualeConUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testColoreBordoEContornoConUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testColoreBordoERiempimentoConUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testCopyAndPaste.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testCut.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testCutAndPaste.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testCutAndUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testFlussoCompletoSemiAutomatico.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testIntegrazioneColoriCopiaSpostaUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testIntegrazioneCompleta.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testManualResizeLineAfterClickMenu.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testManualResizeLineWithUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testManualResizeRectangleAfterClickMenu.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testManualResizeRectangleWithUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testModificaColoriConUndoMultipli.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testModificaColoriECopia.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testOperazioniManualiColoriECopiaTaglia.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$ContextMenuTests.testSpostaFiguraConUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$EllipseTests.testPreviewIsVisibleDashedAndNotSavedDuringDrag.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$EllipseTests.testPreviewRemovedAndFinalShapeCreatedAfterRelease.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$RectangleTests.testPreviewRemovedAndFinalShapeCreatedAfterRelease.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest.testCreateRectAddsShape.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest.testDisegnoESelezioneRettangolo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest.testInitialDrawingAreaIsEmpty.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest.testManualResizeLineWithUndo.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest.testSelezioneFiguraConClick.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/utente/IdeaProjects/Group-12-AH-Software-Architecture-Design/src/main/java/group12ahsoftwarearchitecturedesign/Command&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Command" />
@@ -296,6 +300,8 @@
       <workItem from="1748595893150" duration="26092000" />
       <workItem from="1748624273120" duration="478000" />
       <workItem from="1748628807602" duration="13615000" />
+      <workItem from="1748645388531" duration="137000" />
+      <workItem from="1748677573210" duration="1574000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -505,7 +511,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748645239573</updated>
     </task>
-    <option name="localTasksCounter" value="27" />
+    <task id="LOCAL-00027" summary="Merge branch 'main' of https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml&#10;#&#9;src/main/resources/FXMLDocument.fxml&#10;#&#9;target/classes/FXMLDocument.fxml">
+      <option name="closed" value="true" />
+      <created>1748645428730</created>
+      <option name="number" value="00027" />
+      <option name="presentableId" value="LOCAL-00027" />
+      <option name="project" value="LOCAL" />
+      <updated>1748645428730</updated>
+    </task>
+    <option name="localTasksCounter" value="28" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -534,9 +548,9 @@
     <MESSAGE value="Reformat del codice" />
     <MESSAGE value="Refactor DrawingCommandTest e fix bug spostamento linea" />
     <MESSAGE value="Refactor test" />
-    <MESSAGE value="Merge branch 'main' of https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml&#10;#&#9;src/main/resources/FXMLDocument.fxml&#10;#&#9;target/classes/FXMLDocument.fxml" />
     <MESSAGE value="Refactor Controller, Resize e integrazione TextShape" />
-    <option name="LAST_COMMIT_MESSAGE" value="Refactor Controller, Resize e integrazione TextShape" />
+    <MESSAGE value="Merge branch 'main' of https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml&#10;#&#9;src/main/resources/FXMLDocument.fxml&#10;#&#9;target/classes/FXMLDocument.fxml" />
+    <option name="LAST_COMMIT_MESSAGE" value="Merge branch 'main' of https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml&#10;#&#9;src/main/resources/FXMLDocument.fxml&#10;#&#9;target/classes/FXMLDocument.fxml" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -552,7 +566,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java</url>
-          <line>352</line>
+          <line>354</line>
           <properties class="group12ahsoftwarearchitecturedesign.Manager.SelectionManager" method="showColorPickerPopup">
             <option name="EMULATED" value="true" />
             <option name="WATCH_EXIT" value="false" />
@@ -579,7 +593,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java</url>
-          <line>375</line>
+          <line>377</line>
           <option name="timeStamp" value="13" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">

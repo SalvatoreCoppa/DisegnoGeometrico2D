@@ -145,6 +145,7 @@ public class DrawingController implements Initializable {
             }
         });
 
+        selectionManager.setupContextMenuHandler();
         selectionManager.setResizeManager(resizeManager);
         setupModelListener();
     }
@@ -299,6 +300,15 @@ public class DrawingController implements Initializable {
     public void undoAction() {
         DrawingCommand undoCmd = new UndoCommand(commandHistory);
         undoCmd.execute();
+
+        var selected = selectionManager.getSelectedShape();
+
+        // Se la figura selezionata è stata eliminata, rimuovi la selezione
+        if (selected == null || !model.getShapes().contains(selected)) {
+            selectionManager.removeSelectionRectangle();
+        } else {
+            selectionManager.updateSelectionRectangle();
+        }
     }
 
     // === Utility ===
