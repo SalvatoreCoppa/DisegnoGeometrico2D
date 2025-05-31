@@ -24,7 +24,6 @@ public interface ShapeInterface {
      * @return una nuova forma duplicata
      */
     ShapeInterface duplicate();
-    // Posizionamento
 
     /**
      * Restituisce la coordinata X della posizione della forma.
@@ -55,8 +54,6 @@ public interface ShapeInterface {
      * @param y nuova coordinata Y
      */
     void setPosition(double x, double y);
-
-    // Stile
 
     /**
      * Restituisce il colore del bordo della forma.

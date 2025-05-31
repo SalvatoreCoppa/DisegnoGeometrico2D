@@ -9,6 +9,7 @@ import group12ahsoftwarearchitecturedesign.Manager.DrawingManager;
 import group12ahsoftwarearchitecturedesign.Manager.FileOperationManager;
 import group12ahsoftwarearchitecturedesign.Manager.ResizeManager;
 import group12ahsoftwarearchitecturedesign.Manager.SelectionManager;
+import group12ahsoftwarearchitecturedesign.Shape.AbstractShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Shape.TextShape;
 import group12ahsoftwarearchitecturedesign.Strategy.EllipseStrategy;
@@ -61,9 +62,6 @@ public class DrawingController implements Initializable {
     private Label shapesLabel;
 
     @FXML
-    private Button btnSelect;
-
-    @FXML
     private TextField textInputField;
 
     @FXML
@@ -85,14 +83,18 @@ public class DrawingController implements Initializable {
     private Slider gridSlider;
 
     @FXML
+    private Button horizontalFlipButton;
+    @FXML
+    private Label horizontalFlipLabel;
+    @FXML
     private Button verticalFlipButton;
+    @FXML
+    private Label verticalFlipLabel;
 
     @FXML
-    private void handleVerticalFlip(ActionEvent event) {
-        System.out.println("Vertical flip eseguito!");
-        // TODO: aggiungi la logica per il flip verticale della figura selezionata
-    }
-
+    private Button rotateButton;
+    @FXML
+    private Label rotateLabel;
 
     private DrawingManager drawingManager;
 
@@ -114,14 +116,30 @@ public class DrawingController implements Initializable {
 
         drawingManager.setupDrawingListener();
         selectionManager.setupContextMenuHandler();
+        setupTextControls(); // Chiamata per inizializzare i controlli del testo
+
+        gridOnIcon = new Image(getClass().getResource("/img/gridon.png").toExternalForm());
+        gridOffIcon = new Image(getClass().getResource("/img/gridoff.png").toExternalForm());
+
+        // Imposta stato iniziale
+        gridImageView.setImage(gridOffIcon);
+        gridSlider.setVisible(false);
+
+        // Listener per il bottone
+        gridButton.setOnAction(event -> toggleGrid());
 
         textInputField.textProperty().addListener((obs, oldText, newText) -> {
             textCreator.setContent(newText);
         });
-        textInputField.setDisable(true);
-        plusTextSizeButton.setDisable(true);
-        minusTextSizeButton.setDisable(true);
-        textSizeLabel.setDisable(true);
+        toggleTextControls(false);
+
+        // Inizialmente nascondi i controlli flip
+        toggleFlipControls(false);
+
+        // Listener per la selezione della forma nel SelectionManager
+        selectionManager.selectedShapeProperty().addListener((obs, oldVal, newVal) -> {
+            toggleFlipControls(newVal != null);
+        });
 
         anchorPane.setOnMouseReleased(event -> {
             if (event.getButton() == MouseButton.PRIMARY) {
@@ -144,7 +162,7 @@ public class DrawingController implements Initializable {
                 selectionManager.removeSelectionRectangle();
             }
         });
-
+        selectionManager.setupContextMenuHandler();
         selectionManager.setResizeManager(resizeManager);
         setupModelListener();
     }
@@ -165,33 +183,21 @@ public class DrawingController implements Initializable {
     public void createNewLine() {
         shapesLabel.setText("Line");
         drawingManager.setDrawingStrategy(new LineStrategy(new LineCreator()), new LineCreator());
-        textInputField.setDisable(true);
-        plusTextSizeButton.setDisable(true);
-        minusTextSizeButton.setDisable(true);
-        textSizeLabel.setDisable(true);
-        textInputField.clear();
+        toggleTextControls(false);
     }
 
     @FXML
     public void createNewRectangle() {
         shapesLabel.setText("Rectangle");
         drawingManager.setDrawingStrategy(new RectStrategy(new RectCreator()), new RectCreator());
-        textInputField.setDisable(true);
-        plusTextSizeButton.setDisable(true);
-        minusTextSizeButton.setDisable(true);
-        textSizeLabel.setDisable(true);
-        textInputField.clear();
+        toggleTextControls(false);
     }
 
     @FXML
     public void createNewEllipse() {
         shapesLabel.setText("Ellipse");
         drawingManager.setDrawingStrategy(new EllipseStrategy(new EllipseCreator()), new EllipseCreator());
-        textInputField.setDisable(true);
-        plusTextSizeButton.setDisable(true);
-        minusTextSizeButton.setDisable(true);
-        textSizeLabel.setDisable(true);
-        textInputField.clear();
+        toggleTextControls(false);
     }
 
     @FXML
@@ -205,24 +211,17 @@ public class DrawingController implements Initializable {
         textCreator.setFontSize(currentTextSize);
 
         drawingManager.setDrawingStrategy(new TextStrategy(textCreator), textCreator);
-        textInputField.setDisable(false);
-        plusTextSizeButton.setDisable(false);
-        minusTextSizeButton.setDisable(false);
-        textSizeLabel.setDisable(false);
+        toggleTextControls(true);
     }
 
 
 
     @FXML
     public void activateSelectionMode() {
-        shapesLabel.setText("Selection Mode");
+        shapesLabel.setText("Shapes");
         drawingManager.setDrawingStrategy(null, null); // disattiva disegno
         selectionManager.removeSelectionRectangle();  // pulizia eventuali selezioni
-        textInputField.setDisable(true);
-        plusTextSizeButton.setDisable(true);
-        minusTextSizeButton.setDisable(true);
-        textSizeLabel.setDisable(true);
-        textInputField.clear();
+        toggleTextControls(false);
     }
 
     private void setupModelListener() {
@@ -299,6 +298,15 @@ public class DrawingController implements Initializable {
     public void undoAction() {
         DrawingCommand undoCmd = new UndoCommand(commandHistory);
         undoCmd.execute();
+
+        var selected = selectionManager.getSelectedShape();
+
+        // Se la figura selezionata è stata eliminata, rimuovi la selezione
+        if (selected == null || !model.getShapes().contains(selected)) {
+            selectionManager.removeSelectionRectangle();
+        } else {
+            selectionManager.updateSelectionRectangle();
+        }
     }
 
     // === Utility ===
@@ -331,4 +339,126 @@ public class DrawingController implements Initializable {
         textCreator.setContent(textInputField.getText());
     }
 
+    // === Gestione controlli testo ===
+    private void setupTextControls() {
+        // Listener per l'input del testo: aggiorna il TextCreator in tempo reale
+        textInputField.textProperty().addListener((obs, oldText, newText) -> {
+            // Aggiorna il contenuto nel TextCreator
+            textCreator.setContent(newText);
+            // Se la strategia corrente è TextStrategy e c'è un'anteprima, aggiorna il testo dell'anteprima
+            if (drawingManager.getStrategy() instanceof TextStrategy) {
+                Node preview = drawingManager.getStrategy().getPreviewShape();
+                if (preview instanceof javafx.scene.text.Text) {
+                    ((javafx.scene.text.Text) preview).setText(newText);
+                }
+            }
+        });
+
+        // Listener per il bottone "+" (aumenta dimensione testo)
+        plusTextSizeButton.setOnAction(e -> {
+            if (currentTextSize < MAX_TEXT_SIZE) {
+                currentTextSize++;
+                textSizeLabel.setText(String.valueOf(currentTextSize));
+                // Aggiorna la dimensione nel TextCreator
+                textCreator.setFontSize(currentTextSize);
+                // Se la strategia corrente è TextStrategy e c'è un'anteprima, aggiorna la dimensione dell'anteprima
+                if (drawingManager.getStrategy() instanceof TextStrategy) {
+                    Node preview = drawingManager.getStrategy().getPreviewShape();
+                    if (preview instanceof javafx.scene.text.Text) {
+                        ((javafx.scene.text.Text) preview).setFont(javafx.scene.text.Font.font("SansSerif", currentTextSize));
+                    }
+                }
+            }
+        });
+
+        // Listener per il bottone "-" (diminuisce dimensione testo)
+        minusTextSizeButton.setOnAction(e -> {
+            if (currentTextSize > MIN_TEXT_SIZE) {
+                currentTextSize--;
+                textSizeLabel.setText(String.valueOf(currentTextSize));
+                // Aggiorna la dimensione nel TextCreator
+                textCreator.setFontSize(currentTextSize);
+                // Se la strategia corrente è TextStrategy e c'è un'anteprima, aggiorna la dimensione dell'anteprima
+                if (drawingManager.getStrategy() instanceof TextStrategy) {
+                    Node preview = drawingManager.getStrategy().getPreviewShape();
+                    if (preview instanceof javafx.scene.text.Text) {
+                        ((javafx.scene.text.Text) preview).setFont(javafx.scene.text.Font.font("SansSerif", currentTextSize));
+                    }
+                }
+            }
+        });
+
+        // Imposta il testo iniziale nel campo input e nell'etichetta
+        textInputField.setText(textCreator.getContent());
+        textSizeLabel.setText(String.valueOf(currentTextSize));
+
+        // Inizialmente disabilita i controlli del testo
+        toggleTextControls(false);
+    }
+
+    private void toggleTextControls(boolean visible) {
+        textInputField.setVisible(visible);
+        textInputField.clear();
+        plusTextSizeButton.setVisible(visible);
+        minusTextSizeButton.setVisible(visible);
+        textSizeLabel.setVisible(visible);
+    }
+
+    private void toggleGrid() {
+        isGridOn = !isGridOn;
+
+        if (isGridOn) {
+            gridImageView.setImage(gridOnIcon);
+            gridSlider.setVisible(true);
+        } else {
+            gridImageView.setImage(gridOffIcon);
+            gridSlider.setVisible(false);
+        }
+    }
+
+    @FXML
+    private void handleVerticalFlip() {
+        ShapeInterface selected = selectionManager.getSelectedShape();
+        if (selected != null) {
+            DrawingCommand flipCommand = new VerticalFlipCommand((AbstractShape) selected);
+            flipCommand.execute();
+            commandHistory.push(flipCommand);
+        } else {
+            showAlert(Alert.AlertType.WARNING, "Nessuna forma selezionata", "Seleziona una forma per applicare il flip verticale.");
+        }
+    }
+
+    @FXML
+    private void handleHorizontalFlip() {
+        ShapeInterface selected = selectionManager.getSelectedShape();
+        if (selected != null) {
+            // Assicurati che HorizontalFlipCommand prenda ShapeInterface come parametro
+            DrawingCommand flipCommand = new HorizontalFlipCommand((AbstractShape) selected);
+            flipCommand.execute();
+            commandHistory.push(flipCommand);
+        } else {
+            showAlert(Alert.AlertType.WARNING, "Nessuna forma selezionata", "Seleziona una forma per applicare il flip orizzontale.");
+        }
+    }
+
+    @FXML
+    private void handleRotate() {
+        //TODO
+    }
+    private void toggleFlipControls(boolean visible) {
+        verticalFlipButton.setVisible(visible);
+        verticalFlipButton.setManaged(visible);
+        verticalFlipLabel.setVisible(visible);
+        verticalFlipLabel.setManaged(visible);
+
+        horizontalFlipButton.setVisible(visible);
+        horizontalFlipButton.setManaged(visible);
+        horizontalFlipLabel.setVisible(visible);
+        horizontalFlipLabel.setManaged(visible);
+
+        rotateButton.setVisible(visible);
+        rotateButton.setManaged(visible);
+        rotateLabel.setVisible(visible);
+        rotateLabel.setManaged(visible);
+    }
 }

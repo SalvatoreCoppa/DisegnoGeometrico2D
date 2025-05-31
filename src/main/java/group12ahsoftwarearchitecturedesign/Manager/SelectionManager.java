@@ -1,3 +1,5 @@
+// SelectionManager.java (Modificato)
+
 package group12ahsoftwarearchitecturedesign.Manager;
 
 import group12ahsoftwarearchitecturedesign.Command.*;
@@ -5,6 +7,8 @@ import group12ahsoftwarearchitecturedesign.CommandHistory;
 import group12ahsoftwarearchitecturedesign.DrawingModel;
 import group12ahsoftwarearchitecturedesign.Shape.LineShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.scene.Cursor;
@@ -35,7 +39,8 @@ public class SelectionManager {
     private final ContextMenu contextMenu = new ContextMenu();
     private Point2D lastRightClickPosition = new Point2D(0, 0);
     private ResizeManager resizeManager;
-    private ShapeInterface selectedShape;
+
+    private final ObjectProperty<ShapeInterface> selectedShapeProperty = new SimpleObjectProperty<>();
 
     public SelectionManager(AnchorPane anchorPane, DrawingModel model, DrawingManager drawingManager, CommandHistory commandHistory) {
         this.anchorPane = anchorPane;
@@ -65,12 +70,17 @@ public class SelectionManager {
                 lastRightClickPosition = anchorPane.screenToLocal(e.getScreenX(), e.getScreenY());
                 showContextMenu(node, e.getScreenX(), e.getScreenY());
             } else if (e.getButton() == MouseButton.PRIMARY) {
-                showSelectionRectangle(node);
+                // Modificato: Chiamata a showSelectionRectangle prima di impostare la selezione
                 ShapeInterface shapeObj = model.getShapes().stream()
                         .filter(s -> s.getNode() == node)
                         .findFirst()
                         .orElse(null);
-                setSelectedShape(shapeObj);
+                setSelectedShape(shapeObj); // Imposta la proprietà osservabile
+                if (shapeObj != null) {
+                    showSelectionRectangle(shapeObj.getNode()); // Mostra il rettangolo per la nuova selezione
+                } else {
+                    removeSelectionRectangle(); // Rimuove il rettangolo se nessuna forma è selezionata
+                }
             }
         });
         enableDrag(node);
@@ -221,7 +231,7 @@ public class SelectionManager {
                                 node.getId().startsWith("resize-")
                 )
         );
-        setSelectedShape(null);
+        setSelectedShape(null); // Imposta la selezione a null
     }
 
     private void addResizeHandlesFromShape(Node shape) {
@@ -371,11 +381,30 @@ public class SelectionManager {
         this.resizeManager = resizeManager;
     }
 
+    // Modificato: Ora restituisce la proprietà osservabile
     public ShapeInterface getSelectedShape() {
-        return selectedShape;
+        return selectedShapeProperty.get();
     }
 
+    // Modificato: Ora imposta la proprietà osservabile
     public void setSelectedShape(ShapeInterface shape) {
-        this.selectedShape = shape;
+        this.selectedShapeProperty.set(shape);
+        // Quando la selezione cambia, aggiorniamo il rettangolo di selezione
+        if (shape != null) {
+            updateSelectionRectangle();
+        } else {
+            removeSelectionRectangle();
+        }
+    }
+
+    public void updateSelectionRectangle() {
+        if (selectedShapeProperty.get() != null) {
+            showSelectionRectangle(selectedShapeProperty.get().getNode());
+        }
+    }
+
+    // Nuovo metodo: Getter per la proprietà osservabile
+    public ObjectProperty<ShapeInterface> selectedShapeProperty() {
+        return selectedShapeProperty;
     }
 }

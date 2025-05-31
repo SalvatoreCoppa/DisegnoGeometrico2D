@@ -130,6 +130,11 @@ public abstract class AbstractShape implements ShapeInterface {
         this.fillColor = fillColor;
     }
 
+    public void flipVertical() {
+        getNode().setScaleX(-getNode().getScaleX());
+    }
+
+    public void flipHorizontal() {getNode().setScaleY(-getNode().getScaleY());}
     /**
      * Restituisce il nodo JavaFX che rappresenta graficamente la forma.
      * Questo metodo deve essere implementato dalle sottoclassi.
