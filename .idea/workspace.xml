@@ -303,6 +303,7 @@
       <workItem from="1748679316168" duration="3475000" />
       <workItem from="1748682851729" duration="17000" />
       <workItem from="1748682956953" duration="6341000" />
+      <workItem from="1748692755783" duration="3605000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -528,7 +529,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748686884014</updated>
     </task>
-    <option name="localTasksCounter" value="29" />
+    <task id="LOCAL-00029" summary="Modifiche UI, testo e flip forme">
+      <option name="closed" value="true" />
+      <created>1748693977771</created>
+      <option name="number" value="00029" />
+      <option name="presentableId" value="LOCAL-00029" />
+      <option name="project" value="LOCAL" />
+      <updated>1748693977771</updated>
+    </task>
+    <option name="localTasksCounter" value="30" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -567,8 +576,8 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java</url>
-          <line>1056</line>
-          <properties class="group12ahsoftwarearchitecturedesign.DrawingControllerTest.ContextMenuTests" method="testCambioColoriManualeConUndo">
+          <line>994</line>
+          <properties class="group12ahsoftwarearchitecturedesign.DrawingControllerTest.ContextMenuTests">
             <option name="EMULATED" value="true" />
             <option name="WATCH_EXIT" value="false" />
           </properties>
