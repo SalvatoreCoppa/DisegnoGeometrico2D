@@ -157,15 +157,14 @@ public class SelectionManager {
                     cmd.execute();
                     commandHistory.push(cmd);
                 });
-                MenuItem bringToFrontItem = new MenuItem("Porta in primo piano");
-                bringToFrontItem.setOnAction(e -> {
-                    DrawingCommand cmd = new BringToFrontCommand(model,shapeObj);
+                MenuItem bringToFrontItem = makeMenuItem("Porta in primo piano", "/img/toFront.png", () -> {
+                    DrawingCommand cmd = new BringToFrontCommand(model, shapeObj);
                     cmd.execute();
                     commandHistory.push(cmd);
                 });
-                MenuItem bringToBackItem = new MenuItem("Manda sullo sfondo ");
-                bringToBackItem.setOnAction(e -> {
-                    DrawingCommand cmd = new BringToBackCommand(model,shapeObj);
+
+                MenuItem bringToBackItem = makeMenuItem("Manda sullo sfondo", "/img/toBack.png", () -> {
+                    DrawingCommand cmd = new BringToBackCommand(model, shapeObj);
                     cmd.execute();
                     commandHistory.push(cmd);
                 });
@@ -410,7 +409,6 @@ public class SelectionManager {
         }
     }
 
-    // Nuovo metodo: Getter per la proprietà osservabile
     public ObjectProperty<ShapeInterface> selectedShapeProperty() {
         return selectedShapeProperty;
     }

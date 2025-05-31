@@ -2,9 +2,7 @@ package group12ahsoftwarearchitecturedesign.Adapter;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import group12ahsoftwarearchitecturedesign.Creator.EllipseCreator;
-import group12ahsoftwarearchitecturedesign.Creator.LineCreator;
-import group12ahsoftwarearchitecturedesign.Creator.RectCreator;
+import group12ahsoftwarearchitecturedesign.Creator.*;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.scene.paint.Color;
 
@@ -94,6 +92,38 @@ public class AdapterJson implements TargetInterface {
                         Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
                         shapes.add(lineCreator.createShape(x1, y1, x2, y2, stroke, null));
                     }
+                    case "Polygon" -> {
+                        PolygonCreator polygonCreator = new PolygonCreator();
+
+                        // Recupera la lista dei punti
+                        List<Double> pointList = (List<Double>) shapeMap.get("points");
+
+                        // Cast a lista di Double
+                        List<Double> points = new ArrayList<>();
+                        for (Object o : pointList) {
+                            points.add(((Number) o).doubleValue());
+                        }
+
+                        Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
+                        Color fill = Color.valueOf((String) shapeMap.get("fillColor"));
+
+                        shapes.add(polygonCreator.createPolygonShape(points, stroke, fill));
+                    }
+                    case "Text" -> {
+                        TextCreator textCreator = new TextCreator();
+
+                        double x = ((Number) shapeMap.get("x")).doubleValue();
+                        double y = ((Number) shapeMap.get("y")).doubleValue();
+                        String content = (String) shapeMap.get("content");
+                        int fontSize = ((Number) shapeMap.get("fontSize")).intValue();
+                        String strokeColorStr = (String) shapeMap.get("strokeColor");
+
+                        Color stroke = strokeColorStr.equals("none") ? null : Color.valueOf(strokeColorStr);
+                        textCreator.setContent(content);
+                        textCreator.setFontSize(fontSize);
+                        shapes.add(textCreator.createShape(x, y, 0, 0, stroke, null));
+                    }
+
                     default -> System.err.println("Tipo non riconosciuto: " + type);
                 }
             }
@@ -103,4 +133,5 @@ public class AdapterJson implements TargetInterface {
 
         return shapes;
     }
+
 }

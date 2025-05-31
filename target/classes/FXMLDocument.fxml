@@ -56,6 +56,7 @@
 <?import javafx.scene.shape.Line?>
 <?import javafx.scene.shape.Rectangle?>
 
+<?import javafx.scene.shape.Polygon?>
 <VBox prefHeight="600.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="group12ahsoftwarearchitecturedesign.DrawingController">
     <children>
         <TabPane prefHeight="157.0" prefWidth="960.0" tabClosingPolicy="UNAVAILABLE">
@@ -322,6 +323,15 @@
                                                                         <MenuItem fx:id="ellipseButton" mnemonicParsing="false" onAction="#createNewEllipse" text=" Ellipse">
                                                                            <graphic>
                                                                               <Ellipse fill="#1f93ff00" radiusX="15.0" radiusY="8.0" stroke="BLACK" strokeType="INSIDE" />
+                                                                           </graphic>
+                                                                        </MenuItem>
+                                                                        <MenuItem fx:id="PolygonButton" mnemonicParsing="false" onAction="#createNewPolygon" text="Polygon">
+                                                                           <graphic>
+                                                                              <ImageView>
+                                                                                 <image>
+                                                                                    <Image url="@img/polygon.png" />
+                                                                                 </image>
+                                                                              </ImageView>
                                                                            </graphic>
                                                                         </MenuItem>
                                                                         <MenuItem fx:id="textButton" mnemonicParsing="false" onAction="#createNewText" text="Text">
