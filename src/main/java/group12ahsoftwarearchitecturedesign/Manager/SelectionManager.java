@@ -65,7 +65,6 @@ public class SelectionManager {
                 lastRightClickPosition = anchorPane.screenToLocal(e.getScreenX(), e.getScreenY());
                 showContextMenu(node, e.getScreenX(), e.getScreenY());
             } else if (e.getButton() == MouseButton.PRIMARY) {
-                // ✅ SOLO il click mostra la selezione
                 showSelectionRectangle(node);
                 ShapeInterface shapeObj = model.getShapes().stream()
                         .filter(s -> s.getNode() == node)
@@ -74,15 +73,13 @@ public class SelectionManager {
                 setSelectedShape(shapeObj);
             }
         });
-
-        enableDrag(node); // ⬅️ il drag ora non tocca più la selezione
+        enableDrag(node);
     }
 
     private void showContextMenu(Node shape, double screenX, double screenY) {
         contextMenu.hide();
         contextMenu.getItems().clear();
 
-        // INCOLLA (sempre visibile)
         MenuItem pasteItem = makeMenuItem("Incolla forma", "/img/paste.png", () -> {
             if (clipboard != null) {
                 ShapeInterface newShape = clipboard.duplicate();
@@ -96,7 +93,7 @@ public class SelectionManager {
         pasteItem.setDisable(clipboard == null);
         contextMenu.getItems().add(pasteItem);
 
-        // Se non siamo in modalità disegno e abbiamo cliccato su una figura
+
         if (drawingManager.getStrategy() == null && shape != null) {
             ShapeInterface shapeObj = model.getShapes().stream()
                     .filter(s -> s.getNode() == shape)
@@ -146,8 +143,20 @@ public class SelectionManager {
                     cmd.execute();
                     commandHistory.push(cmd);
                 });
+                MenuItem bringToFrontItem = new MenuItem("Porta in primo piano");
+                bringToFrontItem.setOnAction(e -> {
+                    DrawingCommand cmd = new BringToFrontCommand(model,shapeObj);
+                    cmd.execute();
+                    commandHistory.push(cmd);
+                });
+                MenuItem bringToBackItem = new MenuItem("Manda sullo sfondo ");
+                bringToBackItem.setOnAction(e -> {
+                    DrawingCommand cmd = new BringToBackCommand(model,shapeObj);
+                    cmd.execute();
+                    commandHistory.push(cmd);
+                });
 
-                contextMenu.getItems().addAll(deleteItem, strokeItem, fillItem, copyItem, cutItem);
+                contextMenu.getItems().addAll(deleteItem, strokeItem, fillItem, copyItem, cutItem,bringToFrontItem, bringToBackItem);
             }
         }
 
@@ -160,8 +169,8 @@ public class SelectionManager {
         if (stream != null) {
             icon = new ImageView(new Image(stream));
         } else {
-            // fallback icona predefinita se il file non esiste
-            icon = new ImageView(); // oppure metti un'icona di errore
+
+            icon = new ImageView();
         }
         icon.setFitWidth(16);
         icon.setFitHeight(16);
@@ -172,14 +181,13 @@ public class SelectionManager {
     }
 
     public void setupContextMenuHandler() {
-        // Chiudi il menu con tasto sinistro o centrale OVUNQUE
+
         anchorPane.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
             if (e.getButton() == MouseButton.PRIMARY || e.getButton() == MouseButton.MIDDLE) {
                 contextMenu.hide();
             }
         });
 
-        // Mostra il menu con tasto destro
         anchorPane.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.SECONDARY) {
                 lastRightClickPosition = anchorPane.screenToLocal(e.getScreenX(), e.getScreenY());
@@ -255,10 +263,8 @@ public class SelectionManager {
         selectionRect.setId("selection-rectangle");
         anchorPane.getChildren().add(selectionRect);
 
-        // Aggiungi maniglie al rettangolo di selezione
         addResizeHandlesFromShape(selectionRect);
 
-        // Ora abilita il resize manager sulle maniglie del rettangolo di selezione
         resizeManager.enableResizeHandles(selectionRect);
     }
 
@@ -308,7 +314,7 @@ public class SelectionManager {
                 lastMouseX[0] = event.getSceneX();
                 lastMouseY[0] = event.getSceneY();
 
-                // 🔸 aggiorna solo il rettangolo di selezione
+
                 Rectangle rect = (Rectangle) anchorPane.lookup("#selection-rectangle");
                 if (rect != null) {
                     Bounds bounds = shape.getBoundsInParent();
@@ -318,7 +324,6 @@ public class SelectionManager {
                     rect.setHeight(bounds.getHeight());
                 }
 
-                // 🔸 rimuove le maniglie durante il drag
                 anchorPane.getChildren().removeIf(n ->
                         n.getId() != null && n.getId().startsWith("resize-"));
             }
@@ -344,8 +349,6 @@ public class SelectionManager {
                     shape.setTranslateX(0);
                     shape.setTranslateY(0);
                 }
-
-                // ❌ non mostra nulla al rilascio
             }
         });
     }

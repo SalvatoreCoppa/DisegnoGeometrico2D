@@ -24,7 +24,7 @@ public class DrawingCommandTest {
     private DrawingModel model;
     private ShapeInterface shape;
     private DrawingController controller;
-
+    private ShapeInterface shape2;
     /**
      * Imposta l'ambiente di test creando un modello di disegno
      * e una forma mockata da utilizzare nei test.
@@ -461,6 +461,60 @@ public class DrawingCommandTest {
 
         resizeCmd.undo();
         verify(mockedModel, times(1)).changeLineSize(mockedLine, originalX1, originalY1, originalX2, originalY2);
+    }
+
+    /**
+     * Testa il comportamento del comando BringToFrontCommand.
+     * <p>
+     * Verifica che:
+     * <ul>
+     *   <li>La forma inizialmente si trovi nella sua posizione originale nella lista.</li>
+     *   <li>Dopo l'esecuzione del comando, la forma venga spostata in cima alla lista (ultimo indice).</li>
+     *   <li>Dopo l'undo del comando, la forma venga riportata alla posizione originale.</li>
+     * </ul>
+     */
+    @Test
+    public void testBringToFrontCommand_executeAndUndo() {
+        assertEquals(shape, model.getShapes().get(0));
+        assertEquals(shape2, model.getShapes().get(1));
+        BringToFrontCommand cmd = new BringToFrontCommand(model, shape);
+        cmd.execute();
+        assertEquals(shape2, model.getShapes().get(0));
+        assertEquals(shape, model.getShapes().get(1));
+        cmd.undo();
+        assertEquals(shape, model.getShapes().get(0));
+        assertEquals(shape2, model.getShapes().get(1));
+    }
+    /**
+     * Testa il funzionamento del comando {@code BringToBackCommand} verificando
+     * che l'esecuzione sposti la forma specificata in fondo alla lista e che
+     * l'operazione di undo riporti la forma alla posizione originale.
+     *
+     * <p>Il test assume che inizialmente {@code shape} sia in posizione 0 e
+     * {@code shape2} in posizione 1 all'interno della lista delle forme del modello.</p>
+     *
+     * <p>Procedura del test:
+     * <ul>
+     *   <li>Verifica le posizioni iniziali di {@code shape} e {@code shape2}.</li>
+     *   <li>Esegue il comando per portare {@code shape2} in fondo (indice 0).</li>
+     *   <li>Verifica che {@code shape2} sia effettivamente spostata in fondo.</li>
+     *   <li>Esegue l'undo del comando.</li>
+     *   <li>Verifica che le forme siano ritornate nella posizione originale.</li>
+     * </ul>
+     * </p>
+     */
+    @Test
+    public void testExecuteAndUndo() {
+        assertEquals(shape, model.getShapes().get(0));
+        assertEquals(shape2, model.getShapes().get(1));
+        BringToBackCommand cmd = new BringToBackCommand(model, shape2);
+        cmd.execute();
+        assertEquals(shape2, model.getShapes().get(0));
+        assertEquals(shape, model.getShapes().get(1));
+
+        cmd.undo();
+        assertEquals(shape, model.getShapes().get(0));
+        assertEquals(shape2, model.getShapes().get(1));
     }
 
 }

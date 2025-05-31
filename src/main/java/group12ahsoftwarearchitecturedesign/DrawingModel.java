@@ -177,5 +177,39 @@ public class DrawingModel {
             textShape.getNode(); // Assicura che il nodo grafico sia aggiornato
         }
     }
+    /**
+     * Sposta una forma all'indice specificato nella lista delle forme.
+     *
+     * @param shape la forma da spostare
+     * @param index la posizione di destinazione nella lista
+     */
 
+    public void moveToIndex(ShapeInterface shape, int index) {
+        if (!shapes.contains(shape) || index < 0 || index > shapes.size()) return;
+        shapes.remove(shape);
+        shapes.add(index, shape);
+    }
+
+    /**
+     * Porta la forma specificata in primo piano, ovvero la sposta alla fine della lista delle forme.
+     *
+     * @param shape la forma da portare in primo piano
+     */
+    public void bringToFront(ShapeInterface shape) {
+        if (shapes.remove(shape)) {
+            shapes.add(shape);
+        }
+    }
+
+    /**
+     * Porta la forma specificata in sul fondo dello schermo, ovvero la sposta all'inizio della lista delle forme.
+     *
+     * @param shapeBringToBack la forma da portare in primo piano
+     */
+    public void bringToBack(ShapeInterface shapeBringToBack) {
+        if (shapes.remove(shapeBringToBack)) {
+            shapes.add(0, shapeBringToBack);
+        }
+
+    }
 }

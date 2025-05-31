@@ -25,6 +25,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
+import javafx.collections.ListChangeListener;
 
 import javafx.scene.image.ImageView;
 import java.net.URL;
@@ -225,28 +226,17 @@ public class DrawingController implements Initializable {
     }
 
     private void setupModelListener() {
-        model.getShapes().addListener((javafx.collections.ListChangeListener<ShapeInterface>) change -> {
+        model.getShapes().addListener((ListChangeListener<ShapeInterface>) change -> {
             while (change.next()) {
-                if (change.wasAdded()) {
-                    for (ShapeInterface shape : change.getAddedSubList()) {
-                        Node node = shape.getNode();
-
-                        // Configura la selezione per ogni nuova forma aggiunta
-                        selectionManager.configureShapeSelection(node);
-
-                        // Aggiungi il nodo all'interfaccia grafica
-                        anchorPane.getChildren().add(node);
-                    }
-                }
-
-                if (change.wasRemoved()) {
-                    for (ShapeInterface shape : change.getRemoved()) {
-                        Node node = shape.getNode();
-                        anchorPane.getChildren().remove(node);
-                    }
-                }
+                anchorPane.getChildren().setAll(
+                        model.getShapes().stream().map(ShapeInterface::getNode).toList()
+                );
+            }
+            for (ShapeInterface shape : model.getShapes()) {
+                selectionManager.configureShapeSelection(shape.getNode());
             }
         });
+
     }
 
     // === Gestione file ===
@@ -279,17 +269,23 @@ public class DrawingController implements Initializable {
                 if (result.get() == buttonTypeSave) {
                     boolean saved = fileOperationManager.saveDrawingToFile(anchorPane.getScene().getWindow());
                     if (saved) {
-                        anchorPane.getChildren().clear();
+                        clearModelAndView();
                     }
                 } else if (result.get() == buttonTypeDontSave) {
-                    anchorPane.getChildren().clear();
+                    clearModelAndView();
                 }
-                // Se Annulla o chiuso la finestra: non fare nulla
             }
         } else {
-            fileOperationManager.createNewFile();
+            clearModelAndView();
         }
     }
+
+    private void clearModelAndView() {
+        model.getShapes().clear();  // Pulisce il modello
+        anchorPane.getChildren().clear();  // Pulisce la vista (AnchorPane)
+        selectionManager.removeSelectionRectangle(); // Rimuovi eventuali selezioni
+    }
+
 
     @FXML
     public void openDrawingFromFile() {

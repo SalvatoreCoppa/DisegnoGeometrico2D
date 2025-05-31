@@ -73,24 +73,20 @@ public class DrawingManager {
         });
     }
 
-    public void handleMouseReleased(double x, double y, Color colorOutline, Color colorFill) {
-        if (strategy == null) return;
+        public void handleMouseReleased(double x, double y, Color colorOutline, Color colorFill) {
+            if (strategy == null) return;
 
-        if (!(strategy instanceof TextStrategy) && preview != null) {
-            anchorPane.getChildren().remove(preview);
-            preview = null;
+            if (!(strategy instanceof TextStrategy) && preview != null) {
+                anchorPane.getChildren().remove(preview);
+                preview = null;
+            }
+
+            Optional<ShapeInterface> result = strategy.onMouseReleased(x, y, colorOutline, colorFill);
+            result.ifPresent(shape -> {
+                AddShapeCommand command = new AddShapeCommand(model, shape);
+                command.execute();
+                commandHistory.push(command);
+            });
         }
 
-        if (preview != null) {
-            anchorPane.getChildren().remove(preview); // rimuove il nodo grigio
-            preview = null;
-
-        Optional<ShapeInterface> result = strategy.onMouseReleased(x, y, colorOutline, colorFill);
-        result.ifPresent(shape -> {
-            AddShapeCommand command = new AddShapeCommand(model, shape);
-            command.execute();
-            commandHistory.push(command);
-        });
     }
-}
-}
