@@ -191,17 +191,12 @@ public class ResizeManager {
                         newX1, newY1, newX2, newY2);
                 cmd.execute();
                 commandHistory.push(cmd);
-
-            } else {
-                System.out.println("⚠️ Ridimensionamento non supportato per questa figura: " + shape.getClass().getSimpleName());
             }
+
+            selectionManager.removeSelectionRectangle();
+            event.consume();
         }
-
-        selectionManager.removeSelectionRectangle();
-        event.consume();
     }
-
-
 }
 
 

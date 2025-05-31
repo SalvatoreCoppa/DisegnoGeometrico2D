@@ -100,7 +100,7 @@
                                                       </VBox>
                                                       <VBox>
                                                          <children>
-                                                            <Button fx:id="btnSelect" onAction="#activateSelectionMode" mnemonicParsing="false" style="-fx-background-color: transparent;">
+                                                            <Button fx:id="btnSelect" mnemonicParsing="false" onAction="#activateSelectionMode" style="-fx-background-color: transparent;">
                                                                <graphic>
                                                                   <ImageView accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" smooth="false">
                                                                      <image>
@@ -125,7 +125,7 @@
                                                    <children>
                                                       <HBox VBox.vgrow="NEVER">
                                                          <children>
-                                                            <Button fx:id="horizontalFlipButton" mnemonicParsing="false" style="-fx-background-color: transparent;" HBox.hgrow="NEVER">
+                                                            <Button fx:id="horizontalFlipButton" mnemonicParsing="false" onAction="#handleHorizontalFlip" style="-fx-background-color: transparent;" HBox.hgrow="NEVER">
                                                                <graphic>
                                                                   <ImageView accessibleRole="BUTTON" disable="true" fitHeight="30.0" fitWidth="21.0" pickOnBounds="true" preserveRatio="true" smooth="false">
                                                                      <image>
@@ -139,7 +139,7 @@
                                                             </Button>
                                                             <Pane>
                                                                <children>
-                                                                  <Label alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Horizontal flip" textAlignment="CENTER" />
+                                                                  <Label fx:id="horizontalFlipLabel" alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Horizontal flip" textAlignment="CENTER" />
                                                                </children>
                                                             </Pane>
                                                          </children>
@@ -160,7 +160,28 @@
                                                             </Button>
                                                             <Pane>
                                                                <children>
-                                                                  <Label alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Vertical flip" textAlignment="CENTER" />
+                                                                  <Label fx:id="verticalFlipLabel" alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Vertical flip" textAlignment="CENTER" />
+                                                               </children>
+                                                            </Pane>
+                                                         </children>
+                                                      </HBox>
+                                                      <HBox>
+                                                         <children>
+                                                            <Button fx:id="rotateButton" mnemonicParsing="false" onAction="#handleRotate" style="-fx-background-color: transparent;" HBox.hgrow="NEVER">
+                                                               <graphic>
+                                                                  <ImageView accessibleRole="BUTTON" disable="true" fitHeight="30.0" fitWidth="21.0" pickOnBounds="true" preserveRatio="true" smooth="false">
+                                                                     <image>
+                                                                        <Image url="@img/rotate.png" />
+                                                                     </image>
+                                                                  </ImageView>
+                                                               </graphic>
+                                                               <cursor>
+                                                                  <Cursor fx:constant="HAND" />
+                                                               </cursor>
+                                                            </Button>
+                                                            <Pane>
+                                                               <children>
+                                                                  <Label fx:id="rotateLabel" alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Rotate" textAlignment="CENTER" />
                                                                </children>
                                                             </Pane>
                                                          </children>
