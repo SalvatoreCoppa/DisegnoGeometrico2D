@@ -7,15 +7,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Merge branch 'main' of https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml&#10;#&#9;src/main/resources/FXMLDocument.fxml&#10;#&#9;target/classes/FXMLDocument.fxml">
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Modifiche UI, testo e flip forme">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/AbstractShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/AbstractShape.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/ShapeInterface.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/ShapeInterface.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/FXMLDocument.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/img/stretch.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/FXMLDocument.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -309,7 +302,7 @@
       <workItem from="1748675199905" duration="3537000" />
       <workItem from="1748679316168" duration="3475000" />
       <workItem from="1748682851729" duration="17000" />
-      <workItem from="1748682956953" duration="3748000" />
+      <workItem from="1748682956953" duration="6341000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -519,7 +512,23 @@
       <option name="project" value="LOCAL" />
       <updated>1748645239573</updated>
     </task>
-    <option name="localTasksCounter" value="27" />
+    <task id="LOCAL-00027" summary="Modifiche UI, testo e flip forme">
+      <option name="closed" value="true" />
+      <created>1748686821828</created>
+      <option name="number" value="00027" />
+      <option name="presentableId" value="LOCAL-00027" />
+      <option name="project" value="LOCAL" />
+      <updated>1748686821828</updated>
+    </task>
+    <task id="LOCAL-00028" summary="Modifiche UI, testo e flip forme">
+      <option name="closed" value="true" />
+      <created>1748686884014</created>
+      <option name="number" value="00028" />
+      <option name="presentableId" value="LOCAL-00028" />
+      <option name="project" value="LOCAL" />
+      <updated>1748686884014</updated>
+    </task>
+    <option name="localTasksCounter" value="29" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -550,7 +559,8 @@
     <MESSAGE value="Refactor test" />
     <MESSAGE value="Merge branch 'main' of https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml&#10;#&#9;src/main/resources/FXMLDocument.fxml&#10;#&#9;target/classes/FXMLDocument.fxml" />
     <MESSAGE value="Refactor Controller, Resize e integrazione TextShape" />
-    <option name="LAST_COMMIT_MESSAGE" value="Refactor Controller, Resize e integrazione TextShape" />
+    <MESSAGE value="Modifiche UI, testo e flip forme" />
+    <option name="LAST_COMMIT_MESSAGE" value="Modifiche UI, testo e flip forme" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
