@@ -138,7 +138,9 @@ public class DrawingController implements Initializable {
 
         // Listener per la selezione della forma nel SelectionManager
         selectionManager.selectedShapeProperty().addListener((obs, oldVal, newVal) -> {
+            System.out.println("→ Listener attivato. newVal: " + newVal);
             toggleFlipControls(newVal != null);
+            toggleTextControls(newVal instanceof TextShape);
         });
 
         anchorPane.setOnMouseReleased(event -> {
@@ -158,10 +160,19 @@ public class DrawingController implements Initializable {
         });
 
         anchorPane.setOnMouseClicked(e -> {
-            if (e.getTarget() == anchorPane) {
-                selectionManager.removeSelectionRectangle();
+            if (e.getButton() == MouseButton.PRIMARY) {
+                Node clickedNode = e.getPickResult().getIntersectedNode();
+
+                boolean clickedOutsideAnyShape = model.getShapes().stream()
+                        .noneMatch(s -> s.getNode() == clickedNode);
+
+                if (clickedOutsideAnyShape) {
+                    System.out.println("→ Click su AnchorPane vuoto: clear selection");
+                    selectionManager.setSelectedShape(null);
+                }
             }
         });
+
         selectionManager.setupContextMenuHandler();
         selectionManager.setResizeManager(resizeManager);
         setupModelListener();
@@ -213,8 +224,6 @@ public class DrawingController implements Initializable {
         drawingManager.setDrawingStrategy(new TextStrategy(textCreator), textCreator);
         toggleTextControls(true);
     }
-
-
 
     @FXML
     public void activateSelectionMode() {
@@ -285,7 +294,6 @@ public class DrawingController implements Initializable {
         selectionManager.removeSelectionRectangle(); // Rimuovi eventuali selezioni
     }
 
-
     @FXML
     public void openDrawingFromFile() {
         boolean success = fileOperationManager.openDrawingFromFile(anchorPane.getScene().getWindow());
@@ -316,27 +324,6 @@ public class DrawingController implements Initializable {
         alert.setHeaderText(null);
         alert.setContentText(content);
         alert.showAndWait();
-    }
-
-    @FXML
-    private void onIncreaseFontSize() {
-        if (currentTextSize < MAX_TEXT_SIZE) {
-            currentTextSize += 2;
-            textCreator.setFontSize(currentTextSize);
-        }
-    }
-
-    @FXML
-    private void onDecreaseFontSize() {
-        if (currentTextSize > MIN_TEXT_SIZE) {
-            currentTextSize -= 2;
-            textCreator.setFontSize(currentTextSize);
-        }
-    }
-
-    @FXML
-    private void onTextChanged() {
-        textCreator.setContent(textInputField.getText());
     }
 
     // === Gestione controlli testo ===
@@ -397,6 +384,7 @@ public class DrawingController implements Initializable {
     }
 
     private void toggleTextControls(boolean visible) {
+        System.out.println("toggleFlipControls: " + visible);
         textInputField.setVisible(visible);
         textInputField.clear();
         plusTextSizeButton.setVisible(visible);
@@ -446,19 +434,16 @@ public class DrawingController implements Initializable {
         //TODO
     }
     private void toggleFlipControls(boolean visible) {
+        System.out.println("toggleFlipControls: " + visible);
+
         verticalFlipButton.setVisible(visible);
-        verticalFlipButton.setManaged(visible);
         verticalFlipLabel.setVisible(visible);
-        verticalFlipLabel.setManaged(visible);
 
         horizontalFlipButton.setVisible(visible);
-        horizontalFlipButton.setManaged(visible);
         horizontalFlipLabel.setVisible(visible);
-        horizontalFlipLabel.setManaged(visible);
 
         rotateButton.setVisible(visible);
-        rotateButton.setManaged(visible);
         rotateLabel.setVisible(visible);
-        rotateLabel.setManaged(visible);
     }
+
 }

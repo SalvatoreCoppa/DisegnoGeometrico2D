@@ -56,4 +56,5 @@ public class FileOperationManager {
         openCommand.execute();
         return true;
     }
+
 }

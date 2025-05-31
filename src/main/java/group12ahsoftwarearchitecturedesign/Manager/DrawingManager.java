@@ -73,7 +73,7 @@ public class DrawingManager {
         });
     }
 
-        public void handleMouseReleased(double x, double y, Color colorOutline, Color colorFill) {
+    public void handleMouseReleased(double x, double y, Color colorOutline, Color colorFill) {
             if (strategy == null) return;
 
             if (!(strategy instanceof TextStrategy) && preview != null) {

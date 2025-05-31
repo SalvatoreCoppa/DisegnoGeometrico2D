@@ -144,8 +144,12 @@ public class SelectionManager {
                 });
                 fillItem.setDisable(shapeObj instanceof LineShape);
 
-                Runnable copyAction = () -> clipboard = shapeObj.duplicate();
-                MenuItem copyItem = makeMenuItem("Copia forma", "/img/copy.png", copyAction);
+
+                MenuItem copyItem = makeMenuItem("Copia forma", "/img/copy.png", () -> {
+                    clipboard = shapeObj.duplicate();
+                    DrawingCommand cmd = new CopyShapeCommand(shapeObj);
+                    cmd.execute();
+                });
 
                 MenuItem cutItem = makeMenuItem("Taglia forma", "/img/cut.png", () -> {
                     clipboard = shapeObj.duplicate();
@@ -198,7 +202,11 @@ public class SelectionManager {
             }
         });
 
-        anchorPane.setOnMouseClicked(e -> {
+        anchorPane.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
+            if (e.getButton() == MouseButton.PRIMARY && e.getTarget() == anchorPane) {
+                setSelectedShape(null); // oppure selectionManager.setSelectedShape(null);
+            }
+
             if (e.getButton() == MouseButton.SECONDARY) {
                 lastRightClickPosition = anchorPane.screenToLocal(e.getScreenX(), e.getScreenY());
 
@@ -214,14 +222,11 @@ public class SelectionManager {
                 if (drawingManager.getStrategy() != null) {
                     showContextMenu(null, e.getScreenX(), e.getScreenY());
                 } else {
-                    if (clickedOnShape) {
-                        showContextMenu(shapeObj.getNode(), e.getScreenX(), e.getScreenY());
-                    } else {
-                        showContextMenu(null, e.getScreenX(), e.getScreenY());
-                    }
+                    showContextMenu(clickedOnShape ? shapeObj.getNode() : null, e.getScreenX(), e.getScreenY());
                 }
             }
         });
+
     }
 
     public void removeSelectionRectangle() {
@@ -388,14 +393,16 @@ public class SelectionManager {
 
     // Modificato: Ora imposta la proprietà osservabile
     public void setSelectedShape(ShapeInterface shape) {
-        this.selectedShapeProperty.set(shape);
-        // Quando la selezione cambia, aggiorniamo il rettangolo di selezione
+        selectedShapeProperty.set(null); // sempre resetta prima
+        selectedShapeProperty.set(shape);
+
         if (shape != null) {
             updateSelectionRectangle();
         } else {
             removeSelectionRectangle();
         }
     }
+
 
     public void updateSelectionRectangle() {
         if (selectedShapeProperty.get() != null) {
