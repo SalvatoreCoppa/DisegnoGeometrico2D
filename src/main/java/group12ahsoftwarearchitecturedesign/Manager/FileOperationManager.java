@@ -56,4 +56,18 @@ public class FileOperationManager {
         openCommand.execute();
         return true;
     }
+
+    /**
+     * Metodo alternativo per test: salva direttamente su un file specificato.
+     * @param file File su cui salvare.
+     * @return true se il salvataggio è avvenuto con successo, false altrimenti.
+     */
+    public boolean saveDrawingToFile(File file) {
+        if (file != null && !model.getShapes().isEmpty()) {
+            DrawingCommand saveCommand = new SaveCommand(model.getShapes(), file);
+            saveCommand.execute();
+            return true;
+        }
+        return false; // file nullo o nessuna forma da salvare
+    }
 }

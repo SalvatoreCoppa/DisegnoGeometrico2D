@@ -10,7 +10,6 @@ import group12ahsoftwarearchitecturedesign.Manager.FileOperationManager;
 import group12ahsoftwarearchitecturedesign.Manager.ResizeManager;
 import group12ahsoftwarearchitecturedesign.Manager.SelectionManager;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
-import group12ahsoftwarearchitecturedesign.Shape.TextShape;
 import group12ahsoftwarearchitecturedesign.Strategy.EllipseStrategy;
 import group12ahsoftwarearchitecturedesign.Strategy.LineStrategy;
 import group12ahsoftwarearchitecturedesign.Strategy.RectStrategy;
@@ -28,6 +27,9 @@ import javafx.scene.layout.AnchorPane;
 import javafx.collections.ListChangeListener;
 
 import javafx.scene.image.ImageView;
+import javafx.stage.FileChooser;
+
+import java.io.File;
 import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -166,11 +168,7 @@ public class DrawingController implements Initializable {
     public void createNewLine() {
         shapesLabel.setText("Line");
         drawingManager.setDrawingStrategy(new LineStrategy(new LineCreator()), new LineCreator());
-        textInputField.setDisable(true);
-        plusTextSizeButton.setDisable(true);
-        minusTextSizeButton.setDisable(true);
-        textSizeLabel.setDisable(true);
-        textInputField.clear();
+
     }
 
     @FXML
@@ -244,12 +242,27 @@ public class DrawingController implements Initializable {
 
     @FXML
     public void saveDrawingToFile() {
-        boolean success = fileOperationManager.saveDrawingToFile(anchorPane.getScene().getWindow());
-        if (!success) {
-            showAlert(Alert.AlertType.ERROR, "Errore", "Nessuna forma da salvare o salvataggio annullato.");
+        // Metodo usato normalmente nella GUI: crea un FileChooser reale
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Salva disegno");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("File JSON", "*.json"));
+
+        File file = fileChooser.showSaveDialog(anchorPane.getScene().getWindow());
+        if (file != null) {
+            boolean success = fileOperationManager.saveDrawingToFile(file);
+            if (!success) {
+                showAlert(Alert.AlertType.ERROR, "Errore", "Nessuna forma da salvare.");
+            }
         }
     }
 
+    // Metodo alternativo solo per i test
+    public void saveDrawingToFile(FileChooser fileChooser) {
+        File file = fileChooser.showSaveDialog(anchorPane.getScene().getWindow());
+        if (file != null) {
+            fileOperationManager.saveDrawingToFile(file);  // versione con parametro File
+        }
+    }
 
     @FXML
     public void newFile() {
@@ -340,5 +353,6 @@ public class DrawingController implements Initializable {
     private void onTextChanged() {
         textCreator.setContent(textInputField.getText());
     }
+
 
 }

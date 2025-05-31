@@ -20,6 +20,7 @@ out/
 .idea/gradle.xml
 .idea/libraries/
 
+
 # === OS specific ===
 .DS_Store         # macOS
 Thumbs.db         # Windows
