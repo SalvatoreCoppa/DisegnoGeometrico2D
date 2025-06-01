@@ -210,7 +210,6 @@ public class DrawingController implements Initializable {
         selectionManager.setupContextMenuHandler();
         selectionManager.setResizeManager(resizeManager);
         setupModelListener();
-        setupPolygonRightClickHandler();
     }
 
     // === Getter ===
@@ -540,55 +539,4 @@ public class DrawingController implements Initializable {
             rotateInputField.setVisible(false);
         }
     }
-
-
-    /**
-     * Imposta il gestore degli eventi per il click del mouse sull'area di disegno (anchorPane)
-     * quando è attiva la {@code PolygonStrategy}.
-     * <p>
-     * Questo metodo intercetta i click del mouse sull'anchorPane e:
-     * <ul>
-     *   <li>Inoltra le coordinate e il tipo di pulsante premuto alla {@code PolygonStrategy} per la gestione logica del disegno del poligono.</li>
-     *   <li>Visualizza in tempo reale la forma in costruzione come anteprima (preview).</li>
-     *   <li>Quando l'utente termina il disegno (clic destro), ottiene la forma definitiva, rimuove l'anteprima e aggiunge la forma al modello tramite il pattern Command.</li>
-     * </ul>
-     * Il comando {@code AddShapeCommand} viene eseguito e memorizzato nello stack della cronologia per supportare operazioni come annullamento/redo.
-     * </p>
-     *
-     * @see group12ahsoftwarearchitecturedesign.Strategy.PolygonStrategy
-     * @see group12ahsoftwarearchitecturedesign.Command.AddShapeCommand
-     */
-    private void setupPolygonRightClickHandler() {
-        anchorPane.setOnMouseClicked(event -> {
-            if (drawingManager.getStrategy() instanceof PolygonStrategy) {
-                PolygonStrategy polygonStrategy = (PolygonStrategy) drawingManager.getStrategy();
-
-                Optional<ShapeInterface> result = polygonStrategy.handleMouseClick(
-                        event.getX(),
-                        event.getY(),
-                        event.getButton(),
-                        colorPickerOutline.getValue(),
-                        colorPickerFill.getValue()
-                );
-
-                Node currentPreview = polygonStrategy.getPreviewShape();
-                if (currentPreview != null && !anchorPane.getChildren().contains(currentPreview)) {
-                    anchorPane.getChildren().add(currentPreview);
-                }
-
-                if (result.isPresent()) {
-                    if (currentPreview != null) {
-                        anchorPane.getChildren().remove(currentPreview);
-                    }
-
-                    AddShapeCommand command = new AddShapeCommand(model, result.get());
-                    command.execute();
-                    commandHistory.push(command);
-                }
-
-                event.consume();
-            }
-        });
-    }
-
 }
