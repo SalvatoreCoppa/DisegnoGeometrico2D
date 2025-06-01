@@ -9,6 +9,7 @@ import group12ahsoftwarearchitecturedesign.Strategy.PolygonStrategy;
 import group12ahsoftwarearchitecturedesign.Strategy.TextStrategy;
 import javafx.scene.Node;
 import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 
@@ -62,7 +63,7 @@ public class DrawingManager {
             if (strategy != null) {
                 if (strategy instanceof PolygonStrategy) {
                     // Gestione speciale per i poligoni
-                    handlePolygonClick(event.getX(), event.getY(), event.getButton());
+                    handlePolygonClick(event);
                 } else {
                     // Gestione normale per altre forme
                     if (event.getButton() == MouseButton.PRIMARY) {
@@ -83,21 +84,25 @@ public class DrawingManager {
         });
     }
 
-    private void handlePolygonClick(double x, double y, MouseButton button) {
+    private void handlePolygonClick(MouseEvent event) {
+        event.consume(); // 👈 blocca il menu di sistema
+
         PolygonStrategy polygonStrategy = (PolygonStrategy) strategy;
 
-        // Gestisce il click del poligono (sia sinistro che destro)
-        Optional<ShapeInterface> result = polygonStrategy.handleMouseClick(x, y, button, Color.BLACK, Color.TRANSPARENT);
+        Optional<ShapeInterface> result = polygonStrategy.handleMouseClick(
+                event.getX(),
+                event.getY(),
+                event.getButton(),
+                Color.BLACK,
+                Color.TRANSPARENT
+        );
 
-        // Gestisce l'anteprima
         Node currentPreview = polygonStrategy.getPreviewShape();
         if (currentPreview != null && !anchorPane.getChildren().contains(currentPreview)) {
             anchorPane.getChildren().add(currentPreview);
         }
 
-        // Se il poligono è completato, aggiungilo al modello
         if (result.isPresent()) {
-            // Rimuovi l'anteprima se presente
             if (currentPreview != null) {
                 anchorPane.getChildren().remove(currentPreview);
             }
@@ -108,25 +113,24 @@ public class DrawingManager {
         }
     }
 
+
     public void handleMouseReleased(double x, double y, Color colorOutline, Color colorFill) {
         if (strategy == null) return;
 
-        if (strategy instanceof PolygonStrategy) {
-            // Per i poligoni, usa il metodo speciale
-            handlePolygonClick(x, y, MouseButton.PRIMARY);
-        } else {
-            // Per altre forme
-            if (!(strategy instanceof TextStrategy) && preview != null) {
-                anchorPane.getChildren().remove(preview);
-                preview = null;
-            }
+        // 👉 Ignora i poligoni, perché li gestiamo col MouseEvent direttamente
+        if (strategy instanceof PolygonStrategy) return;
 
-            Optional<ShapeInterface> result = strategy.onMouseReleased(x, y, colorOutline, colorFill);
-            result.ifPresent(shape -> {
-                AddShapeCommand command = new AddShapeCommand(model, shape);
-                command.execute();
-                commandHistory.push(command);
-            });
+        if (!(strategy instanceof TextStrategy) && preview != null) {
+            anchorPane.getChildren().remove(preview);
+            preview = null;
         }
+
+        Optional<ShapeInterface> result = strategy.onMouseReleased(x, y, colorOutline, colorFill);
+        result.ifPresent(shape -> {
+            AddShapeCommand command = new AddShapeCommand(model, shape);
+            command.execute();
+            commandHistory.push(command);
+        });
     }
+
 }
