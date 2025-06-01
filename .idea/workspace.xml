@@ -8,9 +8,23 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Risoluzione bug">
+      <change afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/ResizePolygonCommand.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/UML CLASS DIAGRAMM.puml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/HorizontalFlipCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/HorizontalFlipCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/ResizeTextCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/ResizeTextCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/VerticalFlipCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/VerticalFlipCommand.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/DrawingManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/DrawingManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingModel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingModel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/ResizeManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/ResizeManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/AbstractShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/AbstractShape.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/EllipseShape.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/LineShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/LineShape.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/PolygonShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/PolygonShape.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/RectShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/RectShape.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/ShapeInterface.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/ShapeInterface.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/TextShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/TextShape.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -119,7 +133,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "Merging main",
     "last_opened_file_path": "C:/Users/utente/IdeaProjects/Group-12-AH-Software-Architecture-Design/src/main/java/group12ahsoftwarearchitecturedesign/Command",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -582,7 +596,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748792133527</updated>
     </task>
-    <option name="localTasksCounter" value="34" />
+    <task id="LOCAL-00034" summary="Risoluzione bug">
+      <option name="closed" value="true" />
+      <created>1748793445238</created>
+      <option name="number" value="00034" />
+      <option name="presentableId" value="LOCAL-00034" />
+      <option name="project" value="LOCAL" />
+      <updated>1748793445238</updated>
+    </task>
+    <option name="localTasksCounter" value="35" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -623,15 +645,6 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="java-method">
-          <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/ResizeManager.java</url>
-          <line>91</line>
-          <properties class="group12ahsoftwarearchitecturedesign.Manager.ResizeManager" method="onMousePressed">
-            <option name="EMULATED" value="true" />
-            <option name="WATCH_EXIT" value="false" />
-          </properties>
-          <option name="timeStamp" value="12" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java</url>
           <line>30</line>
           <properties class="group12ahsoftwarearchitecturedesign.DrawingController">
@@ -665,7 +678,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java</url>
-          <line>204</line>
+          <line>205</line>
           <option name="timeStamp" value="42" />
         </line-breakpoint>
       </breakpoints>

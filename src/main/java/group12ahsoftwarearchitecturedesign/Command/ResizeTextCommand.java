@@ -2,6 +2,7 @@ package group12ahsoftwarearchitecturedesign.Command;
 
 import group12ahsoftwarearchitecturedesign.DrawingModel;
 import group12ahsoftwarearchitecturedesign.Shape.TextShape;
+import javafx.scene.text.Text;
 
 /**
  * {@code ResizeTextCommand} è un comando concreto che implementa il pattern Command.
@@ -14,56 +15,54 @@ import group12ahsoftwarearchitecturedesign.Shape.TextShape;
  * Questo comando consente di supportare funzionalità di annullamento (undo)
  * nell'applicazione di disegno per le modifiche alla dimensione del font.
  */
+
 public class ResizeTextCommand implements DrawingCommand {
-
-    /**
-     * Il modello su cui viene applicato il comando.
-     */
-    private final DrawingModel model;
-
-    /**
-     * La forma testuale la cui dimensione del font deve essere modificata.
-     */
     private final TextShape textShape;
 
-    /**
-     * La nuova dimensione del font da applicare.
-     */
-    private final int newFontSize;
+    private final Integer newFontSize; // null se è stretch
+    private final Double newScaleX, newScaleY; // null se è cambio font
 
-    /**
-     * La dimensione del font precedente, per l'operazione di undo.
-     */
-    private int previousFontSize;
+    private int oldFontSize;
+    private double oldScaleX, oldScaleY;
 
-    /**
-     * Costruisce un nuovo comando per ridimensionare la dimensione del font di una forma testuale.
-     *
-     * @param model       il modello di disegno che contiene la forma.
-     * @param textShape   la {@link TextShape} da ridimensionare.
-     * @param newFontSize la nuova dimensione del font.
-     */
-    public ResizeTextCommand(DrawingModel model, TextShape textShape, int newFontSize) {
-        this.model = model;
-        this.textShape = textShape;
+    // Costruttore per modifica fontSize (da dialogo)
+    public ResizeTextCommand(TextShape shape, int newFontSize) {
+        this.textShape = shape;
         this.newFontSize = newFontSize;
+        this.newScaleX = null;
+        this.newScaleY = null;
     }
 
-    /**
-     * Esegue il comando, modificando la dimensione del font della forma.
-     * Salva la dimensione del font precedente per l'operazione di undo.
-     */
+    // Costruttore per stretching (da maniglie)
+    public ResizeTextCommand(TextShape shape, double newScaleX, double newScaleY) {
+        this.textShape = shape;
+        this.newFontSize = null;
+        this.newScaleX = newScaleX;
+        this.newScaleY = newScaleY;
+    }
+
     @Override
     public void execute() {
-        this.previousFontSize = textShape.getFontSize();
-        model.changeTextFontSize(textShape, newFontSize);
+        Text node = (Text) textShape.getNode();
+        oldFontSize = textShape.getFontSize();
+        oldScaleX = node.getScaleX();
+        oldScaleY = node.getScaleY();
+
+        if (newFontSize != null) {
+            textShape.setFontSize(newFontSize);
+            node.setScaleX(1.0);  // resetta stretch
+            node.setScaleY(1.0);
+        } else {
+            node.setScaleX(newScaleX);
+            node.setScaleY(newScaleY);
+        }
     }
 
-    /**
-     * Annulla il comando, ripristinando la dimensione del font precedente della forma.
-     */
     @Override
     public void undo() {
-        model.changeTextFontSize(textShape, previousFontSize);
+        Text node = (Text) textShape.getNode();
+        textShape.setFontSize(oldFontSize);
+        node.setScaleX(oldScaleX);
+        node.setScaleY(oldScaleY);
     }
 }

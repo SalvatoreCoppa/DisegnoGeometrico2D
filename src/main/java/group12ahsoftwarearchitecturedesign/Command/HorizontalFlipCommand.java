@@ -1,14 +1,14 @@
 package group12ahsoftwarearchitecturedesign.Command;
 
-import group12ahsoftwarearchitecturedesign.Shape.AbstractShape;
+import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 
 public class HorizontalFlipCommand implements DrawingCommand {
-    private final AbstractShape shape;
+    private final ShapeInterface shape;
     private final double previousScaleY;
 
-    public HorizontalFlipCommand(AbstractShape shape) {
+    public HorizontalFlipCommand(ShapeInterface shape) {
         this.shape = shape;
-        this.previousScaleY = shape.getNode().getScaleY(); // salva scala precedente
+        this.previousScaleY = shape.getScaleY(); // usa interfaccia
     }
 
     @Override
@@ -18,6 +18,6 @@ public class HorizontalFlipCommand implements DrawingCommand {
 
     @Override
     public void undo() {
-        shape.getNode().setScaleY(previousScaleY);
+        shape.setScaleY(previousScaleY);
     }
 }

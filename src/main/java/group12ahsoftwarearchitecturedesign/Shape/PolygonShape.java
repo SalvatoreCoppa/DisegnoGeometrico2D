@@ -122,8 +122,13 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
      */
     @Override
     public ShapeInterface duplicate() {
-        return new PolygonShape(points, getStrokeColor(), getFillColor());
+        PolygonShape copy = new PolygonShape(points, getStrokeColor(), getFillColor());
+        copy.setRotation(this.getRotation());
+        copy.setScaleX(this.getScaleX());
+        copy.setScaleY(this.getScaleY());
+        return copy;
     }
+
 
     /**
      * Converte la forma in una rappresentazione serializzabile sotto forma di mappa.
@@ -154,7 +159,54 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
         }
 
         polygon.getPoints().setAll(points);
-        updateCenter(); // <-- utile per tenere aggiornato il centroide
+        updateCenter();
     }
+
+    /**
+     * Restituisce una copia dei punti attuali del poligono.
+     *
+     * @return lista dei punti (coordinate x,y)
+     */
+    public List<Double> getPoints() {
+        return new ArrayList<>(points);
+    }
+
+    /**
+     * Imposta nuovi punti per il poligono e aggiorna la visualizzazione.
+     *
+     * @param newPoints lista di nuovi punti (coordinate x,y)
+     */
+    public void setPoints(List<Double> newPoints) {
+        this.points = new ArrayList<>(newPoints);
+        polygon.getPoints().setAll(this.points);
+        updateCenter();
+    }
+
+    /**
+     * Ridimensiona il poligono applicando un fattore di scala.
+     *
+     * @param scaleX fattore di scala orizzontale
+     * @param scaleY fattore di scala verticale
+     */
+    public void scale(double scaleX, double scaleY) {
+        double centerX = this.x;
+        double centerY = this.y;
+
+        for (int i = 0; i < points.size(); i += 2) {
+            double x = points.get(i);
+            double y = points.get(i + 1);
+
+            // Scala rispetto al centro
+            double newX = centerX + (x - centerX) * scaleX;
+            double newY = centerY + (y - centerY) * scaleY;
+
+            points.set(i, newX);
+            points.set(i + 1, newY);
+        }
+
+        polygon.getPoints().setAll(points);
+        updateCenter();
+    }
+
 
 }

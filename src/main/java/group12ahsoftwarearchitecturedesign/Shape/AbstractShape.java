@@ -130,11 +130,16 @@ public abstract class AbstractShape implements ShapeInterface {
         this.fillColor = fillColor;
     }
 
+    @Override
     public void flipVertical() {
-        getNode().setScaleX(-getNode().getScaleX());
+        setScaleX(-getScaleX());
     }
 
-    public void flipHorizontal() {getNode().setScaleY(-getNode().getScaleY());}
+    @Override
+    public void flipHorizontal() {
+        setScaleY(-getScaleY());
+    }
+
     /**
      * Restituisce il nodo JavaFX che rappresenta graficamente la forma.
      * Questo metodo deve essere implementato dalle sottoclassi.
@@ -162,6 +167,27 @@ public abstract class AbstractShape implements ShapeInterface {
         System.out.println("SetRotation on node: " + node + " in parent: " + node.getParent());
         node.setRotate(angle);
     }
+
+    @Override
+    public double getScaleX() {
+        return getNode().getScaleX();
+    }
+
+    @Override
+    public double getScaleY() {
+        return getNode().getScaleY();
+    }
+
+    @Override
+    public void setScaleX(double scaleX) {
+        getNode().setScaleX(scaleX);
+    }
+
+    @Override
+    public void setScaleY(double scaleY) {
+        getNode().setScaleY(scaleY);
+    }
+
 
 
 }

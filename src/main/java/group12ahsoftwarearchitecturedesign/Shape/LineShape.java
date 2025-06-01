@@ -89,13 +89,18 @@ public class LineShape extends AbstractShape implements SerializableShape {
 
     @Override
     public ShapeInterface duplicate() {
-        return new LineShape(
+        LineShape copy = new LineShape(
                 this.x,
                 this.y,
                 this.x2,
                 this.y2,
                 this.getStrokeColor()
         );
+        copy.setRotation(this.getRotation());
+        copy.setScaleX(this.getScaleX());
+        copy.setScaleY(this.getScaleY());
+
+        return copy;
     }
 
     @Override

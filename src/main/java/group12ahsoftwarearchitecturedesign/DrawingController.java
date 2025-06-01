@@ -263,14 +263,9 @@ public class DrawingController implements Initializable {
     @FXML
     public void createNewPolygon() {
         shapesLabel.setText("Polygon");
-        textInputField.setDisable(true);
-        plusTextSizeButton.setDisable(true);
-        minusTextSizeButton.setDisable(true);
-        textSizeLabel.setDisable(true);
         textInputField.clear();
-
         drawingManager.setDrawingStrategy(new PolygonStrategy( new PolygonCreator()));
-
+        toggleTextControls(false);
     }
 
     @FXML

@@ -129,18 +129,6 @@ public class DrawingModel {
     }
 
     /**
-     * Modifica la dimensione del font di una forma TextShape.
-     *
-     * @param textShape   La {@link TextShape} da modificare.
-     * @param newFontSize La nuova dimensione del font.
-     */
-    public void changeTextFontSize(TextShape textShape, int newFontSize) {
-        if (textShape != null && shapes.contains(textShape)) {
-            textShape.setFontSize(newFontSize);
-            textShape.getNode(); // Assicura che il nodo grafico sia aggiornato
-        }
-    }
-    /**
      * Sposta una forma all'indice specificato nella lista delle forme.
      *
      * @param shape la forma da spostare

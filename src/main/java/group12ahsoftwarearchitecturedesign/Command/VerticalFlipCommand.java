@@ -2,14 +2,15 @@ package group12ahsoftwarearchitecturedesign.Command;
 
 
 import group12ahsoftwarearchitecturedesign.Shape.AbstractShape;
+import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 
 public class VerticalFlipCommand implements DrawingCommand {
-    private final AbstractShape shape;
+    private final ShapeInterface shape;
     private final double previousScaleX;
 
-    public VerticalFlipCommand(AbstractShape shape) {
+    public VerticalFlipCommand(ShapeInterface shape) {
         this.shape = shape;
-        this.previousScaleX = shape.getNode().getScaleX(); // salva scala precedente
+        this.previousScaleX = shape.getScaleX();
     }
 
     @Override
@@ -19,8 +20,9 @@ public class VerticalFlipCommand implements DrawingCommand {
 
     @Override
     public void undo() {
-        shape.getNode().setScaleX(previousScaleX);
+        shape.setScaleX(previousScaleX);
     }
 }
+
 
 

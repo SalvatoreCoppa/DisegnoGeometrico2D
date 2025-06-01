@@ -165,7 +165,7 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
     }
 
     public ShapeInterface duplicate() {
-        return new EllipseShape(
+        EllipseShape copy = new EllipseShape(
                 this.x,
                 this.y,
                 this.getRadiusX(),
@@ -173,6 +173,11 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
                 this.getStrokeColor(),
                 this.getFillColor()
         );
+        copy.setRotation(this.getRotation());
+        copy.setScaleX(this.getScaleX());
+        copy.setScaleY(this.getScaleY());
+
+        return copy;
     }
 
     @Override

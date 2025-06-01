@@ -142,7 +142,7 @@ public class RectShape extends AbstractShape implements SerializableShape {
 
     @Override
     public ShapeInterface duplicate() {
-        return new RectShape(
+        RectShape copy = new RectShape(
                 this.x,
                 this.y,
                 this.getWidth(),
@@ -150,7 +150,13 @@ public class RectShape extends AbstractShape implements SerializableShape {
                 this.getStrokeColor(),
                 this.getFillColor()
         );
+        copy.setRotation(this.getRotation());
+        copy.setScaleX(this.getScaleX());
+        copy.setScaleY(this.getScaleY());
+
+        return copy;
     }
+
 
     @Override
     public void centerAt(double centerX, double centerY) {

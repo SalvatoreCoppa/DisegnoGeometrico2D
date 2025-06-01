@@ -91,93 +91,94 @@ public class SelectionManager {
         contextMenu.hide();
         contextMenu.getItems().clear();
 
-        MenuItem pasteItem = makeMenuItem("Incolla forma", "/img/paste.png", () -> {
-            if (clipboard != null) {
-                ShapeInterface newShape = clipboard.duplicate();
-                newShape.centerAt(lastRightClickPosition.getX(), lastRightClickPosition.getY());
-                configureShapeSelection(newShape.getNode());
-                DrawingCommand pasteCommand = new PasteShapeCommand(model, newShape);
-                pasteCommand.execute();
-                commandHistory.push(pasteCommand);
-            }
-        });
-        pasteItem.setDisable(clipboard == null);
-        contextMenu.getItems().add(pasteItem);
-
-
-        if (drawingManager.getStrategy() == null && shape != null) {
-            ShapeInterface shapeObj = model.getShapes().stream()
-                    .filter(s -> s.getNode() == shape)
-                    .findFirst()
-                    .orElse(null);
-
-            if (shapeObj != null) {
-                MenuItem deleteItem = makeMenuItem("Cancella forma", "/img/delete.png", () -> {
-                    DrawingCommand cmd = new DeleteShapeCommand(model, shapeObj);
-                    cmd.execute();
-                    commandHistory.push(cmd);
-                });
-
-                MenuItem strokeItem = makeMenuItem("Cambia colore contorno", "/img/bordercolor.png", () -> {
-                    Color initial = shapeObj.getStrokeColor();
-                    showColorPickerPopup(initial, newColor -> {
-                        DrawingCommand cmd = new ChangeStrokeColorCommand(shapeObj, newColor);
-                        cmd.execute();
-                        commandHistory.push(cmd);
-                        if (shape instanceof javafx.scene.shape.Shape s) {
-                            s.setStroke(newColor);
-                        }
-                        configureShapeSelection(shape);
-                    }, screenX, screenY);
-                });
-
-                MenuItem fillItem = makeMenuItem("Cambia colore riempimento", "/img/bucket.png", () -> {
-                    Color initial = shapeObj.getFillColor();
-                    showColorPickerPopup(initial, newColor -> {
-                        DrawingCommand cmd = new ChangeFillColorCommand(shapeObj, newColor);
-                        cmd.execute();
-                        commandHistory.push(cmd);
-                        if (shape instanceof javafx.scene.shape.Shape s) {
-                            s.setFill(newColor);
-                        }
-                        configureShapeSelection(shape);
-                    }, screenX, screenY);
-                });
-                fillItem.setDisable(shapeObj instanceof LineShape);
-
-
-                MenuItem copyItem = makeMenuItem("Copia forma", "/img/copy.png", () -> {
-                    clipboard = shapeObj.duplicate();
-                    DrawingCommand cmd = new CopyShapeCommand(shapeObj);
-                    cmd.execute();
-                });
-
-                MenuItem cutItem = makeMenuItem("Taglia forma", "/img/cut.png", () -> {
-                    clipboard = shapeObj.duplicate();
-                    DrawingCommand cmd = new CutShapeCommand(model, shapeObj);
-                    cmd.execute();
-                    commandHistory.push(cmd);
-                });
-                MenuItem bringToFrontItem = makeMenuItem("Porta in primo piano", "/img/toFront.png", () -> {
-                    DrawingCommand cmd = new BringToFrontCommand(model, shapeObj);
-                    cmd.execute();
-                    commandHistory.push(cmd);
-                });
-
-                MenuItem bringToBackItem = makeMenuItem("Manda sullo sfondo", "/img/toBack.png", () -> {
-                    DrawingCommand cmd = new BringToBackCommand(model, shapeObj);
-                    cmd.execute();
-                    commandHistory.push(cmd);
-                });
-
-                if (shapeObj instanceof TextShape textShape) {
-                    MenuItem resizeFontItem = makeMenuItem("Modifica dimensione caratteri", "/img/changetext.png", () -> {
-                        openResizeFontDialog(textShape);
-                    });
-                    contextMenu.getItems().add(resizeFontItem);
+        if (drawingManager.getStrategy() == null) {
+            MenuItem pasteItem = makeMenuItem("Incolla forma", "/img/paste.png", () -> {
+                if (clipboard != null) {
+                    ShapeInterface newShape = clipboard.duplicate();
+                    newShape.centerAt(lastRightClickPosition.getX(), lastRightClickPosition.getY());
+                    configureShapeSelection(newShape.getNode());
+                    DrawingCommand pasteCommand = new PasteShapeCommand(model, newShape);
+                    pasteCommand.execute();
+                    commandHistory.push(pasteCommand);
                 }
+            });
+            pasteItem.setDisable(clipboard == null);
+            contextMenu.getItems().add(pasteItem);
 
-                contextMenu.getItems().addAll(deleteItem, strokeItem, fillItem, copyItem, cutItem,bringToFrontItem, bringToBackItem);
+            if (shape != null) {
+                ShapeInterface shapeObj = model.getShapes().stream()
+                        .filter(s -> s.getNode() == shape)
+                        .findFirst()
+                        .orElse(null);
+
+                if (shapeObj != null) {
+                    MenuItem deleteItem = makeMenuItem("Cancella forma", "/img/delete.png", () -> {
+                        DrawingCommand cmd = new DeleteShapeCommand(model, shapeObj);
+                        cmd.execute();
+                        commandHistory.push(cmd);
+                    });
+
+                    MenuItem strokeItem = makeMenuItem("Cambia colore contorno", "/img/bordercolor.png", () -> {
+                        Color initial = shapeObj.getStrokeColor();
+                        showColorPickerPopup(initial, newColor -> {
+                            DrawingCommand cmd = new ChangeStrokeColorCommand(shapeObj, newColor);
+                            cmd.execute();
+                            commandHistory.push(cmd);
+                            if (shape instanceof javafx.scene.shape.Shape s) {
+                                s.setStroke(newColor);
+                            }
+                            configureShapeSelection(shape);
+                        }, screenX, screenY);
+                    });
+
+                    MenuItem fillItem = makeMenuItem("Cambia colore riempimento", "/img/bucket.png", () -> {
+                        Color initial = shapeObj.getFillColor();
+                        showColorPickerPopup(initial, newColor -> {
+                            DrawingCommand cmd = new ChangeFillColorCommand(shapeObj, newColor);
+                            cmd.execute();
+                            commandHistory.push(cmd);
+                            if (shape instanceof javafx.scene.shape.Shape s) {
+                                s.setFill(newColor);
+                            }
+                            configureShapeSelection(shape);
+                        }, screenX, screenY);
+                    });
+                    fillItem.setDisable(shapeObj instanceof LineShape);
+
+                    MenuItem copyItem = makeMenuItem("Copia forma", "/img/copy.png", () -> {
+                        clipboard = shapeObj.duplicate();
+                        DrawingCommand cmd = new CopyShapeCommand(shapeObj);
+                        cmd.execute();
+                    });
+
+                    MenuItem cutItem = makeMenuItem("Taglia forma", "/img/cut.png", () -> {
+                        clipboard = shapeObj.duplicate();
+                        DrawingCommand cmd = new CutShapeCommand(model, shapeObj);
+                        cmd.execute();
+                        commandHistory.push(cmd);
+                    });
+
+                    MenuItem bringToFrontItem = makeMenuItem("Porta in primo piano", "/img/toFront.png", () -> {
+                        DrawingCommand cmd = new BringToFrontCommand(model, shapeObj);
+                        cmd.execute();
+                        commandHistory.push(cmd);
+                    });
+
+                    MenuItem bringToBackItem = makeMenuItem("Manda sullo sfondo", "/img/toBack.png", () -> {
+                        DrawingCommand cmd = new BringToBackCommand(model, shapeObj);
+                        cmd.execute();
+                        commandHistory.push(cmd);
+                    });
+
+                    if (shapeObj instanceof TextShape textShape) {
+                        MenuItem resizeFontItem = makeMenuItem("Modifica dimensione caratteri", "/img/changetext.png", () -> {
+                            openResizeFontDialog(textShape);
+                        });
+                        contextMenu.getItems().add(resizeFontItem);
+                    }
+
+                    contextMenu.getItems().addAll(deleteItem, strokeItem, fillItem, copyItem, cutItem, bringToFrontItem, bringToBackItem);
+                }
             }
         }
 
@@ -262,7 +263,6 @@ public class SelectionManager {
                                 node.getId().startsWith("resize-")
                 )
         );
-        // ❌ Non chiamare setSelectedShape(null) qui!
     }
 
     private void addResizeHandlesFromShape(Node shape) {
@@ -464,8 +464,9 @@ public class SelectionManager {
                 try {
                     int newSize = Integer.parseInt(fontSizeField.getText());
                     if (newSize >= 8 && newSize <= 72 && newSize != textShape.getFontSize()) {
-                        DrawingCommand cmd = new ResizeTextCommand(model, textShape, newSize);
+                        DrawingCommand cmd = new ResizeTextCommand(textShape, newSize);
                         cmd.execute();
+                        updateSelectionRectangle();
                         commandHistory.push(cmd);
                     } else {
                         showAlert(Alert.AlertType.ERROR, "Errore", "Inserisci una dimensione valida tra 8 e 72.");

@@ -8,23 +8,16 @@ import javafx.scene.text.Text;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Rappresenta una forma testuale, disegnata come una stringa di testo con posizione e dimensione.
- */
 public class TextShape extends AbstractShape implements SerializableShape {
+
     private final Text textNode;
     private int fontSize;
     private String content;
 
-    /**
-     * Costruttore della TextShape.
-     *
-     * @param content     testo da visualizzare
-     * @param x           coordinata X
-     * @param y           coordinata Y (baseline del testo)
-     * @param fontSize    dimensione del carattere
-     * @param strokeColor colore del testo
-     */
+    private double scaleX = 1.0;
+    private double scaleY = 1.0;
+    private double rotation = 0.0;
+
     public TextShape(String content, double x, double y, int fontSize, Color strokeColor) {
         super(x, y, strokeColor, null);
         this.fontSize = fontSize;
@@ -32,11 +25,12 @@ public class TextShape extends AbstractShape implements SerializableShape {
         this.textNode = new Text(x, y, content);
         this.textNode.setFill(strokeColor);
         this.textNode.setFont(new Font("SansSerif", fontSize));
+        applyTransforms();
     }
 
     @Override
     public Node getNode() {
-        updateNodePosition(); // assicura che il nodo sia aggiornato prima di usarlo
+        updateNodePosition();
         return textNode;
     }
 
@@ -46,9 +40,65 @@ public class TextShape extends AbstractShape implements SerializableShape {
         textNode.setY(getY());
     }
 
+    private void applyTransforms() {
+        textNode.setScaleX(scaleX);
+        textNode.setScaleY(scaleY);
+        textNode.setRotate(rotation);
+    }
+
+    // Override rotazione
+    @Override
+    public void setRotation(double angle) {
+        this.rotation = angle;
+        applyTransforms();
+    }
+
+    @Override
+    public double getRotation() {
+        return rotation;
+    }
+
+    // Override scala
+    @Override
+    public void setScaleX(double scaleX) {
+        this.scaleX = scaleX;
+        applyTransforms();
+    }
+
+    @Override
+    public double getScaleX() {
+        return scaleX;
+    }
+
+    @Override
+    public void setScaleY(double scaleY) {
+        this.scaleY = scaleY;
+        applyTransforms();
+    }
+
+    @Override
+    public double getScaleY() {
+        return scaleY;
+    }
+
+    // Flip coerenti
+    @Override
+    public void flipHorizontal() {
+        setScaleY(getScaleY() * -1);
+    }
+
+    @Override
+    public void flipVertical() {
+        setScaleX(getScaleX() * -1);
+    }
+
     @Override
     public AbstractShape duplicate() {
-        return new TextShape(content, getX(), getY(), fontSize, getStrokeColor());
+        TextShape copy = new TextShape(content, getX(), getY(), fontSize, getStrokeColor());
+        copy.setRotation(this.getRotation());
+        copy.setScaleX(this.getScaleX());
+        copy.setScaleY(this.getScaleY());
+        return copy;
     }
 
     @Override
@@ -60,19 +110,17 @@ public class TextShape extends AbstractShape implements SerializableShape {
         map.put("content", content);
         map.put("fontSize", fontSize);
         map.put("strokeColor", getStrokeColor() != null ? getStrokeColor().toString() : "none");
-        map.put("rotation", getNode().getRotate());
-        map.put("scaleX", getNode().getScaleX());
-        map.put("scaleY", getNode().getScaleY());
-
+        map.put("rotation", getRotation());
+        map.put("scaleX", getScaleX());
+        map.put("scaleY", getScaleY());
         return map;
     }
 
     @Override
     public void centerAt(double centerX, double centerY) {
-        setPosition(centerX, centerY); // Il testo sarà centrato sulla baseline, adattabile se servono miglioramenti visivi
+        setPosition(centerX, centerY);
     }
 
-    // Getter e Setter
     public String getContent() {
         return content;
     }

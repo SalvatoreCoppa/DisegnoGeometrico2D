@@ -25,6 +25,8 @@ public interface ShapeInterface {
      */
     ShapeInterface duplicate();
 
+
+
     /**
      * Restituisce la coordinata X della posizione della forma.
      *
@@ -98,6 +100,15 @@ public interface ShapeInterface {
      * @param angle nuovo angolo di rotazione
      */
     void setRotation(double angle);
+
+    void flipVertical();
+    void flipHorizontal();
+
+    double getScaleX();
+    double getScaleY();
+    void setScaleX(double scaleX);
+    void setScaleY(double scaleY);
+
 
 }
 
