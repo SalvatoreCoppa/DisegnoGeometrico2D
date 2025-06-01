@@ -84,5 +84,20 @@ public interface ShapeInterface {
     void setFillColor(Color color);
 
     void centerAt(double centerX, double centerY);
+
+    /**
+     * Restituisce l'angolo di rotazione della forma (in gradi).
+     *
+     * @return angolo di rotazione
+     */
+    double getRotation();
+
+    /**
+     * Imposta l'angolo di rotazione della forma (in gradi).
+     *
+     * @param angle nuovo angolo di rotazione
+     */
+    void setRotation(double angle);
+
 }
 

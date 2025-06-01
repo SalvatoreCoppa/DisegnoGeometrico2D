@@ -16,7 +16,6 @@ import group12ahsoftwarearchitecturedesign.Strategy.EllipseStrategy;
 import group12ahsoftwarearchitecturedesign.Strategy.LineStrategy;
 import group12ahsoftwarearchitecturedesign.Strategy.RectStrategy;
 import group12ahsoftwarearchitecturedesign.Strategy.TextStrategy;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
@@ -24,6 +23,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
 import javafx.collections.ListChangeListener;
@@ -32,6 +32,7 @@ import javafx.scene.image.ImageView;
 import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.function.UnaryOperator;
 
 public class DrawingController implements Initializable {
 
@@ -50,6 +51,10 @@ public class DrawingController implements Initializable {
 
 
     @FXML
+    private Button rotateArrowButton;
+
+
+    @FXML
     private ColorPicker colorPickerFill;
 
     @FXML
@@ -63,6 +68,10 @@ public class DrawingController implements Initializable {
 
     @FXML
     private TextField textInputField;
+
+    @FXML private Label rotateLabel;
+
+    @FXML private TextField rotateInputField;
 
     @FXML
     private Button plusTextSizeButton;
@@ -80,6 +89,9 @@ public class DrawingController implements Initializable {
     private ImageView gridImageView;
 
     @FXML
+    private MenuButton menuShapes;
+
+    @FXML
     private Slider gridSlider;
 
     @FXML
@@ -93,14 +105,14 @@ public class DrawingController implements Initializable {
 
     @FXML
     private Button rotateButton;
-    @FXML
-    private Label rotateLabel;
 
     private DrawingManager drawingManager;
 
     private SelectionManager selectionManager;
 
     private ResizeManager resizeManager;
+
+    private boolean suppressRotateListener = false;
 
 
     // === Inizializzazione ===
@@ -111,7 +123,7 @@ public class DrawingController implements Initializable {
         drawingManager = new DrawingManager(anchorPane, model, commandHistory);
         selectionManager = new SelectionManager(anchorPane, model, drawingManager, commandHistory);
         fileOperationManager = new FileOperationManager(model);
-        resizeManager = new ResizeManager(anchorPane, model, commandHistory, selectionManager);
+        resizeManager = new ResizeManager(anchorPane, commandHistory, selectionManager);
         textCreator = new TextCreator();
 
         drawingManager.setupDrawingListener();
@@ -128,6 +140,16 @@ public class DrawingController implements Initializable {
         // Listener per il bottone
         gridButton.setOnAction(event -> toggleGrid());
 
+        menuShapes.showingProperty().addListener((obs, wasShowing, isNowShowing) -> {
+            if (isNowShowing) {
+                selectionManager.setSelectedShape(null);
+            }
+        });
+
+        rotateArrowButton.setVisible(false);
+        rotateArrowButton.setManaged(false);
+
+
         textInputField.textProperty().addListener((obs, oldText, newText) -> {
             textCreator.setContent(newText);
         });
@@ -141,6 +163,7 @@ public class DrawingController implements Initializable {
             System.out.println("→ Listener attivato. newVal: " + newVal);
             toggleFlipControls(newVal != null);
             toggleTextControls(newVal instanceof TextShape);
+            rotateInputField.setText("");
         });
 
         anchorPane.setOnMouseReleased(event -> {
@@ -173,6 +196,25 @@ public class DrawingController implements Initializable {
             }
         });
 
+        UnaryOperator<TextFormatter.Change> filter = change -> {
+            String newText = change.getControlNewText();
+            if (newText.isEmpty() || newText.equals("-")) return change;
+            try {
+                double value = Double.parseDouble(newText);
+                if (value >= -360 && value <= 360) return change;
+            } catch (NumberFormatException e) {
+                return null;
+            }
+            return null;
+        };
+
+        TextFormatter<String> formatter = new TextFormatter<>(filter);
+        rotateInputField.setTextFormatter(formatter);
+
+// Chiama onRotateAngleChanged ad ogni tasto premuto
+        rotateInputField.setOnKeyReleased(this::onRotateAngleChanged);
+
+
         selectionManager.setupContextMenuHandler();
         selectionManager.setResizeManager(resizeManager);
         setupModelListener();
@@ -193,21 +235,21 @@ public class DrawingController implements Initializable {
     @FXML
     public void createNewLine() {
         shapesLabel.setText("Line");
-        drawingManager.setDrawingStrategy(new LineStrategy(new LineCreator()), new LineCreator());
+        drawingManager.setDrawingStrategy(new LineStrategy(new LineCreator()));
         toggleTextControls(false);
     }
 
     @FXML
     public void createNewRectangle() {
         shapesLabel.setText("Rectangle");
-        drawingManager.setDrawingStrategy(new RectStrategy(new RectCreator()), new RectCreator());
+        drawingManager.setDrawingStrategy(new RectStrategy(new RectCreator()));
         toggleTextControls(false);
     }
 
     @FXML
     public void createNewEllipse() {
         shapesLabel.setText("Ellipse");
-        drawingManager.setDrawingStrategy(new EllipseStrategy(new EllipseCreator()), new EllipseCreator());
+        drawingManager.setDrawingStrategy(new EllipseStrategy(new EllipseCreator()));
         toggleTextControls(false);
     }
 
@@ -221,14 +263,14 @@ public class DrawingController implements Initializable {
         textCreator.setContent(textInputField.getText());
         textCreator.setFontSize(currentTextSize);
 
-        drawingManager.setDrawingStrategy(new TextStrategy(textCreator), textCreator);
+        drawingManager.setDrawingStrategy(new TextStrategy(textCreator));
         toggleTextControls(true);
     }
 
     @FXML
     public void activateSelectionMode() {
         shapesLabel.setText("Shapes");
-        drawingManager.setDrawingStrategy(null, null); // disattiva disegno
+        drawingManager.setDrawingStrategy(null); // disattiva disegno
         selectionManager.removeSelectionRectangle();  // pulizia eventuali selezioni
         toggleTextControls(false);
     }
@@ -277,14 +319,17 @@ public class DrawingController implements Initializable {
                 if (result.get() == buttonTypeSave) {
                     boolean saved = fileOperationManager.saveDrawingToFile(anchorPane.getScene().getWindow());
                     if (saved) {
-                        clearModelAndView();
+                        fileOperationManager.createNewFile();
+                        anchorPane.getChildren().clear();
                     }
                 } else if (result.get() == buttonTypeDontSave) {
-                    clearModelAndView();
+                    fileOperationManager.createNewFile();
+                    anchorPane.getChildren().clear();
                 }
             }
         } else {
-            clearModelAndView();
+            fileOperationManager.createNewFile();
+            anchorPane.getChildren().clear();
         }
     }
 
@@ -306,16 +351,22 @@ public class DrawingController implements Initializable {
     public void undoAction() {
         DrawingCommand undoCmd = new UndoCommand(commandHistory);
         undoCmd.execute();
+        System.out.println("Undoing command: " + undoCmd.getClass().getSimpleName());
+
 
         var selected = selectionManager.getSelectedShape();
 
-        // Se la figura selezionata è stata eliminata, rimuovi la selezione
         if (selected == null || !model.getShapes().contains(selected)) {
             selectionManager.removeSelectionRectangle();
+            selectionManager.setSelectedShape(null); // aggiorna la proprietà osservabile
+            rotateInputField.setText(""); // 🟡 Svuota il campo se la figura è scomparsa
         } else {
             selectionManager.updateSelectionRectangle();
+            // 🟢 Aggiorna il campo con il nuovo angolo della figura dopo l'undo
+            rotateInputField.setText(String.valueOf((int) selected.getRotation()));
         }
     }
+
 
     // === Utility ===
     private void showAlert(Alert.AlertType type, String title, String content) {
@@ -430,9 +481,41 @@ public class DrawingController implements Initializable {
     }
 
     @FXML
-    private void handleRotate() {
-        //TODO
+    private void toggleRotateInput() {
+        boolean visible = rotateInputField.isVisible();
+        rotateInputField.setVisible(!visible);
+        rotateInputField.setManaged(!visible); // per layout automatici
     }
+
+
+    @FXML
+    private void onRotateAngleChanged(KeyEvent event) {
+        ShapeInterface selected = selectionManager.getSelectedShape();
+        if (selected == null) return;
+
+        String text = rotateInputField.getText();
+        if (text == null || text.isEmpty() || text.equals("-")) return;
+
+        try {
+            double newAngle = Double.parseDouble(text);
+            double oldAngle = selected.getRotation();
+
+            if (oldAngle != newAngle) {
+                RotateCommand command = new RotateCommand(selected, oldAngle, newAngle);
+                command.execute();
+                commandHistory.push(command);
+
+                // 🔄 Aggiorna il rettangolo di selezione visivamente
+                selectionManager.updateSelectionRectangle();
+
+                System.out.println("🔁 Rotate: " + oldAngle + "° → " + newAngle + "°");
+            }
+        } catch (NumberFormatException ignored) {
+        }
+    }
+
+
+
     private void toggleFlipControls(boolean visible) {
         System.out.println("toggleFlipControls: " + visible);
 
@@ -444,6 +527,14 @@ public class DrawingController implements Initializable {
 
         rotateButton.setVisible(visible);
         rotateLabel.setVisible(visible);
+
+        rotateArrowButton.setVisible(visible);
+        rotateArrowButton.setManaged(visible);
+        // Se la selezione scompare, nascondi anche il campo input dell'angolo
+        if (!visible) {
+            rotateInputField.setVisible(false);
+        }
     }
+
 
 }

@@ -60,6 +60,10 @@ public class TextShape extends AbstractShape implements SerializableShape {
         map.put("content", content);
         map.put("fontSize", fontSize);
         map.put("strokeColor", getStrokeColor() != null ? getStrokeColor().toString() : "none");
+        map.put("rotation", getNode().getRotate());
+        map.put("scaleX", getNode().getScaleX());
+        map.put("scaleY", getNode().getScaleY());
+
         return map;
     }
 

@@ -54,9 +54,7 @@ public class FileManager {
      * @return Lista di oggetti ShapeInterface deserializzati.
      */
     public List<ShapeInterface> loadFromFile(File file) {
-        List<ShapeInterface> shapes = new ArrayList<>();
-        shapes = new AdapterJson().Deserialize(file);
-        return shapes;
+        return new AdapterJson().Deserialize(file);
     }
 }
 

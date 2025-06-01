@@ -4,7 +4,6 @@ import group12ahsoftwarearchitecturedesign.Command.ResizeEllipseCommand;
 import group12ahsoftwarearchitecturedesign.Command.ResizeLineCommand;
 import group12ahsoftwarearchitecturedesign.Command.ResizeRectangleCommand;
 import group12ahsoftwarearchitecturedesign.CommandHistory;
-import group12ahsoftwarearchitecturedesign.DrawingModel;
 import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
 import group12ahsoftwarearchitecturedesign.Shape.LineShape;
 import group12ahsoftwarearchitecturedesign.Shape.RectShape;
@@ -17,7 +16,6 @@ import javafx.scene.shape.Rectangle;
 public class ResizeManager {
 
     private final AnchorPane anchorPane;
-    private final DrawingModel model;
     private final CommandHistory commandHistory;
     private final SelectionManager selectionManager;
 
@@ -27,9 +25,8 @@ public class ResizeManager {
     private double startX, startY;
     private double originalX, originalY, originalWidth, originalHeight;
 
-    public ResizeManager(AnchorPane anchorPane, DrawingModel model, CommandHistory commandHistory, SelectionManager selectionManager) {
+    public ResizeManager(AnchorPane anchorPane, CommandHistory commandHistory, SelectionManager selectionManager) {
         this.anchorPane = anchorPane;
-        this.model = model;
         this.commandHistory = commandHistory;
         this.selectionManager = selectionManager;
     }
@@ -167,8 +164,8 @@ public class ResizeManager {
             double h = selectionRect.getHeight();
 
             if (shape instanceof RectShape rect) {
-                ResizeRectangleCommand cmd = new ResizeRectangleCommand(model, rect, x, y, w, h);
-                cmd.execute();  // esegue e aggiorna la figura
+                ResizeRectangleCommand cmd = new ResizeRectangleCommand(rect, x, y, w, h);
+                cmd.execute();
                 commandHistory.push(cmd);
 
             } else if (shape instanceof EllipseShape ellipse) {
@@ -177,18 +174,15 @@ public class ResizeManager {
                 double rx = w / 2;
                 double ry = h / 2;
 
-                ResizeEllipseCommand cmd = new ResizeEllipseCommand(model, ellipse, centerX, centerY, rx, ry);
+                ResizeEllipseCommand cmd = new ResizeEllipseCommand(ellipse, centerX, centerY, rx, ry);
                 cmd.execute();
                 commandHistory.push(cmd);
 
             } else if (shape instanceof LineShape line) {
-                double newX1 = x;
-                double newY1 = y;
                 double newX2 = x + w;
                 double newY2 = y + h;
 
-                ResizeLineCommand cmd = new ResizeLineCommand(model, line,
-                        newX1, newY1, newX2, newY2);
+                ResizeLineCommand cmd = new ResizeLineCommand(line, x, y, newX2, newY2);
                 cmd.execute();
                 commandHistory.push(cmd);
             }
@@ -197,6 +191,7 @@ public class ResizeManager {
             event.consume();
         }
     }
+
 }
 
 

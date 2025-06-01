@@ -1,16 +1,13 @@
 package group12ahsoftwarearchitecturedesign.Command;
 
-import group12ahsoftwarearchitecturedesign.DrawingModel;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.scene.paint.Color;
 
 /**
  * Comando per cambiare il colore di riempimento di una forma.
- * Il {@link DrawingModel} è il receiver della modifica.
+ * Il {@link } è il receiver della modifica.
  */
 public class ChangeFillColorCommand implements DrawingCommand {
-
-    private final DrawingModel model;
     private final ShapeInterface shapeToModify;
     private final Color newColor;
     private Color oldColor;
@@ -18,12 +15,10 @@ public class ChangeFillColorCommand implements DrawingCommand {
     /**
      * Costruisce un comando per cambiare il colore di riempimento di una forma specifica.
      *
-     * @param model    il modello su cui operare
      * @param shape    la forma il cui colore di riempimento sarà modificato
      * @param newColor il nuovo colore da impostare
      */
-    public ChangeFillColorCommand(DrawingModel model, ShapeInterface shape, Color newColor) {
-        this.model = model;
+    public ChangeFillColorCommand(ShapeInterface shape, Color newColor) {
         this.shapeToModify = shape;
         this.newColor = newColor;
     }
@@ -35,10 +30,10 @@ public class ChangeFillColorCommand implements DrawingCommand {
     @Override
     public void execute() {
         if (shapeToModify != null) {
-            oldColor = shapeToModify.getFillColor();
-            model.changeFillColor(shapeToModify, newColor);
+            oldColor = shapeToModify.getFillColor(); // salva lo stato precedente
+            shapeToModify.setFillColor(newColor);    // aggiorna stato nel modello (se serve)
 
-            // Aggiornamento della vista (JavaFX)
+            // Aggiorna graficamente
             if (shapeToModify.getNode() instanceof javafx.scene.shape.Shape fxShape) {
                 fxShape.setFill(newColor);
             }
@@ -51,9 +46,8 @@ public class ChangeFillColorCommand implements DrawingCommand {
     @Override
     public void undo() {
         if (shapeToModify != null && oldColor != null) {
-            model.changeFillColor(shapeToModify, oldColor);
+            shapeToModify.setFillColor(oldColor);
 
-            // Ripristina la vista (JavaFX)
             if (shapeToModify.getNode() instanceof javafx.scene.shape.Shape fxShape) {
                 fxShape.setFill(oldColor);
             }

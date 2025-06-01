@@ -120,6 +120,9 @@ public class RectShape extends AbstractShape implements SerializableShape {
         map.put("height", getHeight());
         map.put("strokeColor", getStrokeColor().toString());
         map.put("fillColor", getFillColor().toString());
+        map.put("rotation", getNode().getRotate());
+        map.put("scaleX", getNode().getScaleX());
+        map.put("scaleY", getNode().getScaleY());
 
         return map;
     }

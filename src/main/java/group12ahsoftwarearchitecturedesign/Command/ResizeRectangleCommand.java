@@ -1,18 +1,15 @@
 package group12ahsoftwarearchitecturedesign.Command;
 
-import group12ahsoftwarearchitecturedesign.DrawingModel;
 import group12ahsoftwarearchitecturedesign.Shape.RectShape;
 
 public class ResizeRectangleCommand implements DrawingCommand {
 
-    private final DrawingModel model;
     private final RectShape rectangle;
 
     private final double newX, newY, newWidth, newHeight;
     private double oldX, oldY, oldWidth, oldHeight;
 
-    public ResizeRectangleCommand(DrawingModel model, RectShape rectangle, double newX, double newY, double newWidth, double newHeight) {
-        this.model = model;
+    public ResizeRectangleCommand(RectShape rectangle, double newX, double newY, double newWidth, double newHeight) {
         this.rectangle = rectangle;
         this.newX = newX;
         this.newY = newY;
@@ -26,6 +23,7 @@ public class ResizeRectangleCommand implements DrawingCommand {
         oldY = rectangle.getY();
         oldWidth = rectangle.getWidth();
         oldHeight = rectangle.getHeight();
+
         rectangle.setX(newX);
         rectangle.setY(newY);
         rectangle.setWidth(newWidth);

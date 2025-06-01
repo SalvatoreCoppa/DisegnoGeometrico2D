@@ -2,7 +2,6 @@ package group12ahsoftwarearchitecturedesign.Manager;
 
 import group12ahsoftwarearchitecturedesign.Command.AddShapeCommand;
 import group12ahsoftwarearchitecturedesign.CommandHistory;
-import group12ahsoftwarearchitecturedesign.Creator.ShapeCreator;
 import group12ahsoftwarearchitecturedesign.DrawingModel;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Strategy.DrawingStrategy;
@@ -17,7 +16,6 @@ import java.util.Optional;
 public class DrawingManager {
 
     private DrawingStrategy strategy;
-    private ShapeCreator shapeCreator;
     private Node preview;
 
     private final AnchorPane anchorPane;
@@ -30,9 +28,8 @@ public class DrawingManager {
         this.commandHistory = commandHistory;
     }
 
-    public void setDrawingStrategy(DrawingStrategy strategy, ShapeCreator creator) {
+    public void setDrawingStrategy(DrawingStrategy strategy) {
         this.strategy = strategy;
-        this.shapeCreator = creator;
     }
 
     public DrawingStrategy getStrategy() {

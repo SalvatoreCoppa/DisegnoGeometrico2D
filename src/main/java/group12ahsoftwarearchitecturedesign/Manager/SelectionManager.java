@@ -120,7 +120,7 @@ public class SelectionManager {
                 MenuItem strokeItem = makeMenuItem("Cambia colore contorno", "/img/bordercolor.png", () -> {
                     Color initial = shapeObj.getStrokeColor();
                     showColorPickerPopup(initial, newColor -> {
-                        DrawingCommand cmd = new ChangeStrokeColorCommand(model, shapeObj, newColor);
+                        DrawingCommand cmd = new ChangeStrokeColorCommand(shapeObj, newColor);
                         cmd.execute();
                         commandHistory.push(cmd);
                         if (shape instanceof javafx.scene.shape.Shape s) {
@@ -133,7 +133,7 @@ public class SelectionManager {
                 MenuItem fillItem = makeMenuItem("Cambia colore riempimento", "/img/bucket.png", () -> {
                     Color initial = shapeObj.getFillColor();
                     showColorPickerPopup(initial, newColor -> {
-                        DrawingCommand cmd = new ChangeFillColorCommand(model, shapeObj, newColor);
+                        DrawingCommand cmd = new ChangeFillColorCommand(shapeObj, newColor);
                         cmd.execute();
                         commandHistory.push(cmd);
                         if (shape instanceof javafx.scene.shape.Shape s) {
@@ -195,7 +195,6 @@ public class SelectionManager {
     }
 
     public void setupContextMenuHandler() {
-
         anchorPane.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
             if (e.getButton() == MouseButton.PRIMARY || e.getButton() == MouseButton.MIDDLE) {
                 contextMenu.hide();
@@ -203,17 +202,38 @@ public class SelectionManager {
         });
 
         anchorPane.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
-            if (e.getButton() == MouseButton.PRIMARY && e.getTarget() == anchorPane) {
-                setSelectedShape(null); // oppure selectionManager.setSelectedShape(null);
-            }
+            if (e.getButton() == MouseButton.PRIMARY) {
+                Node clickedNode = e.getPickResult().getIntersectedNode();
 
-            if (e.getButton() == MouseButton.SECONDARY) {
+                System.out.println("Clicked node: " + clickedNode.getClass());
+                boolean clickedOnShape = model.getShapes().stream().anyMatch(shape -> {
+                    Node current = clickedNode;
+                    while (current != null) {
+                        if (current == shape.getNode()) return true;
+                        current = current.getParent();
+                    }
+                    return false;
+                });
+
+                if (!clickedOnShape) {
+                    System.out.println("→ Click su vuoto: deselezione");
+                    setSelectedShape(null);
+                }
+
+            } else if (e.getButton() == MouseButton.SECONDARY) {
                 lastRightClickPosition = anchorPane.screenToLocal(e.getScreenX(), e.getScreenY());
 
                 Node target = e.getPickResult().getIntersectedNode();
 
                 ShapeInterface shapeObj = model.getShapes().stream()
-                        .filter(s -> s.getNode() == target)
+                        .filter(s -> {
+                            Node current = target;
+                            while (current != null) {
+                                if (current == s.getNode()) return true;
+                                current = current.getParent();
+                            }
+                            return false;
+                        })
                         .findFirst()
                         .orElse(null);
 
@@ -226,7 +246,6 @@ public class SelectionManager {
                 }
             }
         });
-
     }
 
     public void removeSelectionRectangle() {
@@ -236,7 +255,7 @@ public class SelectionManager {
                                 node.getId().startsWith("resize-")
                 )
         );
-        setSelectedShape(null); // Imposta la selezione a null
+        // ❌ Non chiamare setSelectedShape(null) qui!
     }
 
     private void addResizeHandlesFromShape(Node shape) {
@@ -356,7 +375,7 @@ public class SelectionManager {
                             .orElse(null);
 
                     if (shapeObj != null) {
-                        DrawingCommand moveCommand = new MoveShapeCommand(model, shapeObj, totalDeltaX, totalDeltaY);
+                        DrawingCommand moveCommand = new MoveShapeCommand(shapeObj, totalDeltaX, totalDeltaY);
                         moveCommand.execute();
                         commandHistory.push(moveCommand);
                     }
@@ -386,23 +405,22 @@ public class SelectionManager {
         this.resizeManager = resizeManager;
     }
 
-    // Modificato: Ora restituisce la proprietà osservabile
     public ShapeInterface getSelectedShape() {
         return selectedShapeProperty.get();
     }
 
-    // Modificato: Ora imposta la proprietà osservabile
     public void setSelectedShape(ShapeInterface shape) {
-        selectedShapeProperty.set(null); // sempre resetta prima
+        if (selectedShapeProperty.get() == shape) return; // Evita ricorsione infinita
+
+        selectedShapeProperty.set(null); // reset sicuro
         selectedShapeProperty.set(shape);
 
         if (shape != null) {
             updateSelectionRectangle();
         } else {
-            removeSelectionRectangle();
+            removeSelectionRectangle(); // sicura ora
         }
     }
-
 
     public void updateSelectionRectangle() {
         if (selectedShapeProperty.get() != null) {

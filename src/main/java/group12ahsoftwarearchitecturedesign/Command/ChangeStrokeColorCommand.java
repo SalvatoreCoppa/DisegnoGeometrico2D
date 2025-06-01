@@ -10,7 +10,6 @@ import javafx.scene.paint.Color;
  */
 public class ChangeStrokeColorCommand implements DrawingCommand {
 
-    private final DrawingModel model;
     private final ShapeInterface shapeToModify;
     private final Color newColor;
     private Color oldColor;
@@ -18,12 +17,10 @@ public class ChangeStrokeColorCommand implements DrawingCommand {
     /**
      * Crea un nuovo comando per modificare il colore del bordo (stroke) di una forma.
      *
-     * @param model         il modello su cui applicare il comando
      * @param shapeToModify la forma di cui modificare il colore del contorno
      * @param newColor      il nuovo colore da applicare
      */
-    public ChangeStrokeColorCommand(DrawingModel model, ShapeInterface shapeToModify, Color newColor) {
-        this.model = model;
+    public ChangeStrokeColorCommand(ShapeInterface shapeToModify, Color newColor) {
         this.shapeToModify = shapeToModify;
         this.newColor = newColor;
     }
@@ -35,11 +32,12 @@ public class ChangeStrokeColorCommand implements DrawingCommand {
     @Override
     public void execute() {
         if (shapeToModify != null) {
-            oldColor = shapeToModify.getStrokeColor();
-            model.changeStrokeColor(shapeToModify, newColor);
+            oldColor = shapeToModify.getStrokeColor(); // salva lo stato precedente
+            shapeToModify.setStrokeColor(newColor);    // aggiorna stato nel modello (se serve)
 
+            // Aggiorna graficamente
             if (shapeToModify.getNode() instanceof javafx.scene.shape.Shape fxShape) {
-                fxShape.setStroke(newColor); // aggiornamento vista
+                fxShape.setStroke(newColor);
             }
         }
     }
@@ -50,10 +48,10 @@ public class ChangeStrokeColorCommand implements DrawingCommand {
     @Override
     public void undo() {
         if (shapeToModify != null && oldColor != null) {
-            model.changeStrokeColor(shapeToModify, oldColor);
+            shapeToModify.setStrokeColor(oldColor);
 
             if (shapeToModify.getNode() instanceof javafx.scene.shape.Shape fxShape) {
-                fxShape.setStroke(oldColor); // aggiornamento vista
+                fxShape.setStroke(oldColor);
             }
         }
     }

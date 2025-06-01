@@ -6,6 +6,7 @@ import group12ahsoftwarearchitecturedesign.Creator.EllipseCreator;
 import group12ahsoftwarearchitecturedesign.Creator.LineCreator;
 import group12ahsoftwarearchitecturedesign.Creator.RectCreator;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import group12ahsoftwarearchitecturedesign.Shape.TextShape;
 import javafx.scene.paint.Color;
 
 import java.io.File;
@@ -45,6 +46,16 @@ public class AdapterJson implements TargetInterface {
         return gson.toJson(data);
     }
 
+    private double getDouble(Map<String, Object> map, String key, double defaultValue) {
+        Object value = map.get(key);
+        if (value instanceof Number num) return num.doubleValue();
+        try {
+            return Double.parseDouble(value.toString());
+        } catch (Exception e) {
+            return defaultValue;
+        }
+    }
+
     /**
      * Deserializza i dati da un file JSON e li converte in una lista di oggetti {@code ShapeInterface}.
      * Il metodo legge il file JSON, lo trasforma in una lista di mappe e poi, per ogni mappa,
@@ -73,8 +84,14 @@ public class AdapterJson implements TargetInterface {
                         double height = ((Number) shapeMap.get("height")).doubleValue();
                         Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
                         Color fill = Color.valueOf((String) shapeMap.get("fillColor"));
-                        shapes.add(rectCreator.createShape(x, y, width, height, stroke, fill));
+                        ShapeInterface shape = rectCreator.createShape(x, y, width, height, stroke, fill);
+                        shape.getNode().setRotate(getDouble(shapeMap, "rotation", 0));
+                        shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
+                        shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
+
+                        shapes.add(shape);
                     }
+
                     case "Ellipse" -> {
                         EllipseCreator ellipseCreator = new EllipseCreator();
                         double centerX = ((Number) shapeMap.get("centerX")).doubleValue();
@@ -83,8 +100,14 @@ public class AdapterJson implements TargetInterface {
                         double radiusY = ((Number) shapeMap.get("radiusY")).doubleValue();
                         Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
                         Color fill = Color.valueOf((String) shapeMap.get("fillColor"));
-                        shapes.add(ellipseCreator.createShape(centerX, centerY, radiusX, radiusY, stroke, fill));
+                        ShapeInterface shape = ellipseCreator.createShape(centerX, centerY, radiusX, radiusY, stroke, fill);
+                        shape.getNode().setRotate(getDouble(shapeMap, "rotation", 0));
+                        shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
+                        shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
+
+                        shapes.add(shape);
                     }
+
                     case "Line" -> {
                         LineCreator lineCreator = new LineCreator();
                         double x1 = ((Number) shapeMap.get("X1")).doubleValue();
@@ -92,8 +115,31 @@ public class AdapterJson implements TargetInterface {
                         double x2 = ((Number) shapeMap.get("X2")).doubleValue();
                         double y2 = ((Number) shapeMap.get("Y2")).doubleValue();
                         Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
-                        shapes.add(lineCreator.createShape(x1, y1, x2, y2, stroke, null));
+                        ShapeInterface shape = lineCreator.createShape(x1, y1, x2, y2, stroke, null);
+                        shape.getNode().setRotate(getDouble(shapeMap, "rotation", 0));
+                        shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
+                        shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
+
+                        shapes.add(shape);
                     }
+
+                    case "Text" -> {
+                        String content = (String) shapeMap.get("content");
+                        double x = ((Number) shapeMap.get("x")).doubleValue();
+                        double y = ((Number) shapeMap.get("y")).doubleValue();
+                        int fontSize = ((Number) shapeMap.get("fontSize")).intValue();
+                        Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
+
+                        TextShape textShape = new TextShape(content, x, y, fontSize, stroke);
+
+                        // ✅ Applica rotazione e flip
+                        textShape.getNode().setRotate(getDouble(shapeMap, "rotation", 0));
+                        textShape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
+                        textShape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
+
+                        shapes.add(textShape);
+                    }
+
                     default -> System.err.println("Tipo non riconosciuto: " + type);
                 }
             }

@@ -3,8 +3,8 @@ package group12ahsoftwarearchitecturedesign.Command;
 import group12ahsoftwarearchitecturedesign.Shape.AbstractShape;
 
 public class HorizontalFlipCommand implements DrawingCommand {
-    private AbstractShape shape;
-    private double previousScaleY;
+    private final AbstractShape shape;
+    private final double previousScaleY;
 
     public HorizontalFlipCommand(AbstractShape shape) {
         this.shape = shape;
@@ -13,7 +13,7 @@ public class HorizontalFlipCommand implements DrawingCommand {
 
     @Override
     public void execute() {
-        ((AbstractShape) shape).flipHorizontal();
+        shape.flipHorizontal();
     }
 
     @Override

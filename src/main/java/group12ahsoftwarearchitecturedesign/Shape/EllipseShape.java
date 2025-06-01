@@ -117,6 +117,9 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
         map.put("centerY", getY());
         map.put("radiusX", getRadiusX());
         map.put("radiusY", getRadiusY());
+        map.put("rotation", getNode().getRotate());
+        map.put("scaleX", getNode().getScaleX());
+        map.put("scaleY", getNode().getScaleY());
 
         if (getStrokeColor() != null) {
             map.put("strokeColor", getStrokeColor().toString());

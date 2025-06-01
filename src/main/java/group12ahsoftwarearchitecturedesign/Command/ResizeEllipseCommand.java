@@ -1,6 +1,5 @@
 package group12ahsoftwarearchitecturedesign.Command;
 
-import group12ahsoftwarearchitecturedesign.DrawingModel;
 import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
 
 /**
@@ -8,14 +7,12 @@ import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
  */
 public class ResizeEllipseCommand implements DrawingCommand {
 
-    private final DrawingModel model;
     private final EllipseShape ellipse;
 
     private final double newCenterX, newCenterY, newRadiusX, newRadiusY;
     private double oldCenterX, oldCenterY, oldRadiusX, oldRadiusY;
 
-    public ResizeEllipseCommand(DrawingModel model, EllipseShape ellipse, double newCenterX, double newCenterY, double newRadiusX, double newRadiusY) {
-        this.model = model;
+    public ResizeEllipseCommand(EllipseShape ellipse, double newCenterX, double newCenterY, double newRadiusX, double newRadiusY) {
         this.ellipse = ellipse;
         this.newCenterX = newCenterX;
         this.newCenterY = newCenterY;
@@ -29,6 +26,7 @@ public class ResizeEllipseCommand implements DrawingCommand {
         oldCenterY = ellipse.getY();
         oldRadiusX = ellipse.getRadiusX();
         oldRadiusY = ellipse.getRadiusY();
+
         ellipse.setX(newCenterX);
         ellipse.setY(newCenterY);
         ellipse.setRadiusX(newRadiusX);
@@ -45,5 +43,4 @@ public class ResizeEllipseCommand implements DrawingCommand {
         ellipse.setRadiusY(oldRadiusY);
         ellipse.updateNode();
     }
-
 }
