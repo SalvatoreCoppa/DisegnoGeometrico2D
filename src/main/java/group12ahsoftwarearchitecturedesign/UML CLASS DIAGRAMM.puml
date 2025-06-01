@@ -1,0 +1,762 @@
+@startuml
+
+' === CONFIGURAZIONE MIGLIORATA PER VISIBILITÀ ===
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam classAttributeFontSize 9
+skinparam classMethodFontSize 8
+skinparam packageFontSize 12
+skinparam packageTitleAlignment left
+
+skinparam shadowing false
+skinparam roundcorner 10
+
+skinparam minClassWidth 120
+skinparam nodesep 15
+skinparam ranksep 25
+
+skinparam packageBackgroundColor lightblue
+skinparam classBackgroundColor white
+skinparam classBorderColor black
+
+
+left to right direction
+
+' === CORE CLASSES ===
+DrawingController --> DocumentFXML
+
+' === COMMANDS ===
+DrawingCommand <|.. CopyShapeCommand
+CopyShapeCommand --> ShapeInterface
+
+DrawingCommand <|.. ChangeFillColorCommand
+ChangeFillColorCommand --> DrawingModel
+ChangeFillColorCommand --> ShapeInterface
+
+DrawingCommand <|.. ChangeStrokeColorCommand
+ChangeStrokeColorCommand --> DrawingModel
+ChangeStrokeColorCommand --> ShapeInterface
+
+DrawingCommand <|.. MoveShapeCommand
+MoveShapeCommand --> DrawingModel
+MoveShapeCommand --> ShapeInterface
+
+' Eventuale controller-fxml
+class DocumentFXML
+
+' == APP CLASSES ==
+class DrawingController {
+    - fileOperationManager: FileOperationManager
+    - commandHistory: CommandHistory
+    - model: DrawingModel
+    - textCreator: TextCreator
+    - currentTextSize: int
+    - MIN_TEXT_SIZE: int
+    - MAX_TEXT_SIZE: int
+    - isGridOn: boolean
+    - gridOnIcon: Image
+    - gridOffIcon: Image
+    - colorPickerFill: ColorPicker
+    - colorPickerOutline: ColorPicker
+    - anchorPane: AnchorPane
+    - shapesLabel: Label
+    - textInputField: TextField
+    - plusTextSizeButton: Button
+    - minusTextSizeButton: Button
+    - textSizeLabel: Label
+    - gridButton: Button
+    - gridImageView: ImageView
+    - gridSlider: Slider
+    - horizontalFlipButton: Button
+    - horizontalFlipLabel: Label
+    - verticalFlipButton: Button
+    - verticalFlipLabel: Label
+    - rotateButton: Button
+    - rotateLabel: Label
+    - drawingManager: DrawingManager
+    - selectionManager: SelectionManager
+    - resizeManager: ResizeManager
+    --
+    + initialize(url: URL, resourceBundle: ResourceBundle): void
+    + getCommandHistory(): CommandHistory
+    + getAnchorPane(): AnchorPane
+    + createNewLine(): void
+    + createNewRectangle(): void
+    + createNewEllipse(): void
+    + createNewText(): void
+    + createNewPolygon(): void
+    + activateSelectionMode(): void
+    + saveDrawingToFile(): void
+    + newFile(): void
+    + openDrawingFromFile(): void
+    + undoAction(): void
+    - setupModelListener(): void
+    - clearModelAndView(): void
+    - showAlert(type: Alert.AlertType, title: String, content: String): void
+    - setupTextControls(): void
+    - toggleTextControls(visible: boolean): void
+    - toggleGrid(): void
+    - handleVerticalFlip(): void
+    - handleHorizontalFlip(): void
+    - handleRotate(): void
+    - toggleFlipControls(visible: boolean): void
+    - setupPolygonRightClickHandler(): void
+}
+
+class DrawingModel {
+    - shapes: ObservableList<ShapeInterface> {final}
+    --
+    + DrawingModel()
+    + addShape(shape: ShapeInterface): void
+    + removeShape(shape: ShapeInterface): void
+    + getShapes(): ObservableList<ShapeInterface>
+    + moveShape(shape: ShapeInterface, dx: double, dy: double): void
+    + setShapePosition(shape: ShapeInterface, x: double, y: double): void
+    + changeStrokeColor(shape: ShapeInterface, newColor: Color): void
+    + changeFillColor(shape: ShapeInterface, newColor: Color): void
+    + changeLineSize(lineShape: LineShape, newX: double, newY: double, newX2: double, newY2: double): void
+    + changeRectangleSize(rectangleToModify: RectShape, newWidth: double, newHeight: double): void
+    + changeEllipseSize(ellipseToModify: EllipseShape, newRadiusX: double, newRadiusY: double): void
+    + changeTextContent(textShape: TextShape, newContent: String): void
+    + changeTextFontSize(textShape: TextShape, newFontSize: int): void
+    + moveToIndex(shape: ShapeInterface, index: int): void
+    + bringToFront(shape: ShapeInterface): void
+    + bringToBack(shapeBringToBack: ShapeInterface): void
+}
+
+class FileManager {
+    + saveToFile(shapes: List<ShapeInterface>, file: File): void
+    + loadFromFile(file: File): List<ShapeInterface>
+}
+
+class CommandHistory {
+    - history: Stack<DrawingCommand>
+    --
+    + push(command: DrawingCommand): void
+    + pop(): DrawingCommand
+    + isEmpty(): boolean
+    + size(): int
+}
+
+'Strategy Package
+package "Strategy" <<Rectangle>> {
+    interface DrawingStrategy {
+        + onMousePressed(x: double, y: double): void
+        + onMouseDragged(x: double, y: double): void
+        + onMouseReleased(x: double, y: double, strokeColor: Color, fillColor: Color):
+        + getPreviewShape(): Node
+    }
+
+    class EllipseStrategy {
+        - MIN_DIMENSION: double
+        - creator: ShapeCreator
+        - startX: double
+        - startY: double
+        - previewEllipse: Ellipse
+        --
+        + EllipseStrategy(creator: ShapeCreator)
+        + onMousePressed(x: double, y: double): void
+        + onMouseDragged(x: double, y: double): void
+        + onMouseReleased(x: double, y: double, strokeColor: Color, fillColor: Color): Optional<ShapeInterface>
+        + getPreviewShape(): Node
+    }
+
+    class LineStrategy {
+        - MIN_LENGTH: double = 1.0
+        - creator: ShapeCreator
+        - startX: double
+        - startY: double
+        - previewLine: Line
+        - isDrawing: boolean
+        --
+        + LineStrategy(creator: ShapeCreator)
+        + onMousePressed(x: double, y: double): void
+        + onMouseDragged(x: double, y: double): void
+        + onMouseReleased(x: double, y: double, strokeColor: Color, fillColor: Color): Optional<ShapeInterface>
+        + getPreviewShape(): Node
+    }
+
+    class PolygonStrategy {
+        - points: List<Double>
+        - previewPolygon: Polygon
+        - creator: ShapeCreator
+        - isDrawing: boolean
+        --
+        + PolygonStrategy(creator: ShapeCreator)
+        + onMousePressed(x: double, y: double): void
+        + onMouseDragged(x: double, y: double): void
+        + onMouseReleased(x: double, y: double, strokeColor: Color, fillColor: Color): Optional<ShapeInterface>
+        + handleMouseClick(x: double, y: double, button: MouseButton, strokeColor: Color, fillColor: Color): Optional<ShapeInterface>
+        + getPreviewShape(): Node
+        + isDrawing(): boolean
+        + cancelDrawing(): void
+    }
+
+    class RectStrategy {
+        - MIN_DIMENSION: double = 1.0
+        - creator: ShapeCreator
+        - startX: double
+        - startY: double
+        - previewRect: Rectangle
+        --
+        + RectStrategy(creator: ShapeCreator)
+        + onMousePressed(x: double, y: double): void
+        + onMouseDragged(x: double, y: double): void
+        + onMouseReleased(x: double, y: double, strokeColor: Color, fillColor: Color): Optional<ShapeInterface>
+        + getPreviewShape(): Node
+    }
+
+    class TextStrategy {
+        - creator: TextCreator
+        - startX: double
+        - startY: double
+        - isPressed: boolean
+        - previewText: Text
+        --
+        + TextStrategy(creator: TextCreator)
+        + onMousePressed(x: double, y: double): void
+        + onMouseDragged(x: double, y: double): void
+        + onMouseReleased(x: double, y: double, strokeColor: Color, fillColor: Color): Optional<ShapeInterface>
+        + getPreviewShape(): Node
+    }
+
+    DrawingStrategy <|.. TextStrategy
+    DrawingStrategy <|.. RectStrategy
+    DrawingStrategy <|.. PolygonStrategy
+    DrawingStrategy <|.. EllipseStrategy
+    DrawingStrategy <|.. LineStrategy
+}
+
+' Manager Package
+package "Manager" <<Rectangle>> {
+    class DrawingManager {
+        - strategy: DrawingStrategy
+        - shapeCreator: ShapeCreator
+        - preview: Node
+        - anchorPane: AnchorPane
+        - model: DrawingModel
+        - commandHistory: CommandHistory
+        --
+        + DrawingManager(anchorPane: AnchorPane, model: DrawingModel, commandHistory: CommandHistory)
+        + setDrawingStrategy(strategy: DrawingStrategy, creator: ShapeCreator): void
+        + getStrategy(): DrawingStrategy
+        + setupDrawingListener(): void
+        - handlePolygonClick(x: double, y: double, button: MouseButton): void
+        + handleMouseReleased(x: double, y: double, colorOutline: Color, colorFill: Color): void
+    }
+
+    class FileOperationManager {
+        - model: DrawingModel
+        --
+        + FileOperationManager(model: DrawingModel)
+        + saveDrawingToFile(window: Window): boolean
+        + createNewFile(): void
+        + openDrawingFromFile(window: Window): boolean
+    }
+
+    class SelectionManager {
+        - anchorPane: AnchorPane
+        - model: DrawingModel
+        - drawingManager: DrawingManager
+        - commandHistory: CommandHistory
+        - clipboard: ShapeInterface
+        - contextMenu: ContextMenu
+        - lastRightClickPosition: Point2D
+        - resizeManager: ResizeManager
+        - selectedShapeProperty: ObjectProperty<ShapeInterface>
+        --
+        + SelectionManager(AnchorPane, DrawingModel, DrawingManager, CommandHistory)
+        + configureShapeSelection(Node): void
+        - showContextMenu(Node, double, double): void
+        - makeMenuItem(String, String, Runnable): MenuItem
+        + setupContextMenuHandler(): void
+        + removeSelectionRectangle(): void
+        - addResizeHandlesFromShape(Node): void
+        - addResizeHandles(double, double, double, double): void
+        - showSelectionRectangle(Node): void
+        - createHandle(double, double, String): Rectangle
+        + enableDrag(Node): void
+        - showColorPickerPopup(Color, Consumer<Color>, double, double): void
+        + setResizeManager(ResizeManager): void
+        + getSelectedShape(): ShapeInterface
+        + setSelectedShape(ShapeInterface): void
+        + updateSelectionRectangle(): void
+        + selectedShapeProperty(): ObjectProperty<ShapeInterface>
+    }
+
+    class ResizeManager {
+        - anchorPane: AnchorPane
+        - model: DrawingModel
+        - commandHistory: CommandHistory
+        - selectionManager: SelectionManager
+        - selectionRect: Rectangle
+        - handleId: String
+        - startX: double
+        - startY: double
+        - originalX: double
+        - originalY: double
+        - originalWidth: double
+        - originalHeight: double
+        --
+        + ResizeManager(AnchorPane, DrawingModel, CommandHistory, SelectionManager)
+        - updateHandlePositions(): void
+        + enableResizeHandles(Rectangle): void
+        - onMousePressed(MouseEvent): void
+        - onMouseDragged(MouseEvent): void
+        - onMouseReleased(MouseEvent): void
+    }
+}
+
+package "Creator" <<Rectangle>> {
+    interface ShapeCreator {
+        + createShape(x1: double, y1: double, x2: double, y2: double, strokeColor: Color, fillColor: Color): ShapeInterface
+    }
+
+    class RectCreator {
+        + createShape(x: double, y: double, width: double, height: double, strokeColor: Color, fillColor: Color): ShapeInterface
+    }
+
+    class LineCreator {
+        + createShape(x1: double, y1: double, x2: double, y2: double, strokeColor: Color, fillColor: Color): ShapeInterface
+    }
+
+    class EllipseCreator {
+        + createShape(centerX: double, centerY: double, radiusX: double, radiusY: double, strokeColor: Color, fillColor: Color): ShapeInterface
+    }
+
+    class PolygonCreator {
+        + createShape(x1: double, y1: double, x2: double, y2: double, strokeColor: Color, fillColor: Color): ShapeInterface
+        + createPolygonShape(points: List<Double>, strokeColor: Color, fillColor: Color): ShapeInterface
+    }
+
+    class TextCreator {
+        - content: String
+        - fontSize: int
+        --
+        + setContent(content: String): void
+        + getContent(): String
+        + setFontSize(fontSize: int): void
+        + getFontSize(): int
+        + createShape(x1: double, y1: double, x2: double, y2: double, strokeColor: Color, fillColor: Color): ShapeInterface
+    }
+
+    ShapeCreator <|.. EllipseCreator
+    ShapeCreator <|.. RectCreator
+    ShapeCreator <|.. LineCreator
+    ShapeCreator <|.. PolygonCreator
+    ShapeCreator <|.. TextCreator
+}
+
+package "Shape" <<Rectangle>> {
+    interface ShapeInterface {
+        + getNode(): Node
+        + duplicate(): ShapeInterface
+        + getX(): double
+        + getY(): double
+        + move(dx: double, dy: double): void
+        + setPosition(x: double, y: double): void
+        + getStrokeColor(): Color
+        + setStrokeColor(color: Color): void
+        + getFillColor(): Color
+        + setFillColor(color: Color): void
+        + centerAt(centerX: double, centerY: double): void
+    }
+
+    interface SerializableShape {
+        + toSerializableMap(): Map<String, Object>
+    }
+
+    abstract class AbstractShape {
+        # x: double
+        # y: double
+        - strokeColor: Color
+        - fillColor: Color
+        --
+        + AbstractShape(x: double, y: double, strokeColor: Color, fillColor: Color)
+        + getX(): double
+        + setX(x: double): void
+        + getY(): double
+        + setY(y: double): void
+        + move(dx: double, dy: double): void
+        + setPosition(x: double, y: double): void
+        + getStrokeColor(): Color
+        + setStrokeColor(strokeColor: Color): void
+        + getFillColor(): Color
+        + setFillColor(fillColor: Color): void
+        + flipVertical(): void
+        + flipHorizontal(): void
+        + getNode(): Node {abstract}
+        # updateNodePosition(): void {abstract}
+    }
+
+    class RectShape {
+        - width: double
+        - height: double
+        - rect: Rectangle
+        --
+        + RectShape(x: double, y: double, width: double, height: double, strokeColor: Color, fillColor: Color)
+        + getWidth(): double
+        + setWidth(width: double): void
+        + getHeight(): double
+        + setHeight(height: double): void
+        + setX(x: double): void
+        + setY(y: double): void
+        + getNode(): Node
+        + toSerializableMap(): Map<String, Object>
+        + updateNodePosition(): void
+        + duplicate(): ShapeInterface
+        + centerAt(centerX: double, centerY: double): void
+    }
+
+    class PolygonShape {
+        - points: List<Double>
+        - polygon: Polygon
+        --
+        + PolygonShape(points: List<Double>, strokeColor: Color, fillColor: Color)
+        - updateCenter(): void
+        + centerAt(centerX: double, centerY: double): void
+        # updateNodePosition(): void
+        + getNode(): Node
+        + duplicate(): ShapeInterface
+        + toSerializableMap(): Map<String, Object>
+    }
+
+    class LineShape {
+        - x2: double
+        - y2: double
+        - line: Line
+        --
+        + LineShape(x1: double, y1: double, x2: double, y2: double, strokeColor: Color)
+        + getX2(): double
+        + setX2(x2: double): void
+        + getY2(): double
+        + setY2(y2: double): void
+        + getNode(): Node
+        + updateNodePosition(): void
+        + move(dx: double, dy: double): void
+        + setPosition(x: double, y: double): void
+        + duplicate(): ShapeInterface
+        + centerAt(centerX: double, centerY: double): void
+        + toSerializableMap(): Map<String, Object>
+    }
+
+    class EllipseShape {
+        - radiusX: double
+        - radiusY: double
+        - ellipse: Ellipse
+        --
+        + EllipseShape(centerX: double, centerY: double, radiusX: double, radiusY: double, strokeColor: Color, fillColor: Color)
+        + getRadiusX(): double
+        + setRadiusX(radiusX: double): void
+        + getRadiusY(): double
+        + setRadiusY(radiusY: double): void
+        + setX(x: double): void
+        + setY(y: double): void
+        + updateNode(): void
+        + toSerializableMap(): Map<String, Object>
+        + getNode(): Node
+        + updateNodePosition(): void
+        + duplicate(): ShapeInterface
+        + centerAt(centerX: double, centerY: double): void
+    }
+
+    class TextShape {
+        - textNode: Text
+        - fontSize: int
+        - content: String
+        --
+        + TextShape(content: String, x: double, y: double, fontSize: int, strokeColor: Color)
+        + getNode(): Node
+        # updateNodePosition(): void
+        + duplicate(): AbstractShape
+        + toSerializableMap(): Map<String, Object>
+        + centerAt(centerX: double, centerY: double): void
+        + getContent(): String
+        + setContent(content: String): void
+        + getFontSize(): int
+        + setFontSize(fontSize: int): void
+    }
+
+    ShapeInterface <|.. AbstractShape
+    SerializableShape <|.. RectShape
+    AbstractShape <|-- RectShape
+    SerializableShape <|.. PolygonShape
+    AbstractShape <|-- PolygonShape
+    SerializableShape <|.. LineShape
+    AbstractShape <|-- LineShape
+    SerializableShape <|.. EllipseShape
+    AbstractShape <|-- EllipseShape
+    SerializableShape <|.. TextShape
+    AbstractShape <|-- TextShape
+}
+
+package "Command" <<Rectangle>> {
+    interface DrawingCommand {
+        + execute(): void
+        + undo(): void
+    }
+
+    class AddShapeCommand {
+        - model: DrawingModel
+        - shape: ShapeInterface
+        --
+        + AddShapeCommand(model: DrawingModel, shape: ShapeInterface)
+        + execute(): void
+        + undo(): void
+    }
+
+    class BringToBackCommand {
+        - model: DrawingModel
+        - shapeBringToBack: ShapeInterface
+        - oldIndex: int
+        --
+        + BringToBackCommand(model: DrawingModel, shapeBringToBack: ShapeInterface)
+        + execute(): void
+        + undo(): void
+    }
+
+    class BringToFrontCommand {
+        - model: DrawingModel
+        - shapeBringToFront: ShapeInterface
+        - oldIndex: int
+        --
+        + BringToFrontCommand(model: DrawingModel, shapeBringToFront: ShapeInterface)
+        + execute(): void
+        + undo(): void
+    }
+
+    class SaveCommand {
+        - receiver: FileManager
+        - file: File
+        - shapes: List<ShapeInterface>
+        --
+        + SaveCommand(shapes: List<ShapeInterface>, file: File)
+        + execute(): void
+    }
+
+    class LoadDrawingCommand {
+        - file: File
+        - Children: ObservableList<ShapeInterface>
+        --
+        + LoadDrawingCommand(file: File, Children: ObservableList<ShapeInterface>)
+        + execute(): void
+        + undo(): void
+    }
+
+    class DeleteShapeCommand {
+        - model: DrawingModel
+        - shapeToDelete: ShapeInterface
+        --
+        + DeleteShapeCommand(model: DrawingModel, shapeToDelete: ShapeInterface)
+        + execute(): void
+        + undo(): void
+    }
+
+    class ResizeLineCommand {
+        - model: DrawingModel
+        - line: LineShape
+        - newX1: double
+        - newY1: double
+        - newX2: double
+        - newY2: double
+        - oldX1: double
+        - oldY1: double
+        - oldX2: double
+        - oldY2: double
+        --
+        + ResizeLineCommand(model: DrawingModel, line: LineShape, newX1: double, newY1: double, newX2: double, newY2: double)
+        + execute(): void
+        + undo(): void
+    }
+
+    class ResizeEllipseCommand {
+        - model: DrawingModel
+        - EllipseToModify: EllipseShape
+        - newRadiusX: double
+        - newRadiusY: double
+        - oldRadiusX: double
+        - oldRadiusY: double
+        --
+        + ResizeEllipseCommand(model: DrawingModel, shapeToModify: EllipseShape, newRadiusX: double, newRadiusY: double)
+        + execute(): void
+        + undo(): void
+    }
+
+    class ResizeRectangleCommand {
+        - model: DrawingModel
+        - RectangleToModify: RectShape
+        - newWidth: double
+        - newHeight: double
+        - oldWidth: double
+        - oldHeight: double
+        --
+        + ResizeRectangleCommand(model: DrawingModel, shapeToModify: RectShape, newWidth: double, newHeight: double)
+        + execute(): void
+        + undo(): void
+    }
+
+    class CutShapeCommand {
+        - model: DrawingModel
+        - original: ShapeInterface
+        - clipboard: ShapeInterface
+        - wasExecuted: boolean
+        --
+        + CutShapeCommand(model: DrawingModel, original: ShapeInterface)
+        + execute(): void
+        + undo(): void
+        + getClipboard(): ShapeInterface
+    }
+
+    class NewDrawingCommand {
+        - model: DrawingModel
+        --
+        + NewDrawingCommand(model: DrawingModel)
+        + execute(): void
+        + undo(): void
+    }
+
+    class PasteShapeCommand {
+        - model: DrawingModel
+        - shapeToPaste: ShapeInterface
+        --
+        + PasteShapeCommand(model: DrawingModel, shapeToPaste: ShapeInterface)
+        + execute(): void
+        + undo(): void
+    }
+
+    class HorizontalFlipCommand {
+        - shape: AbstractShape
+        - previousScaleY: double
+        --
+        + HorizontalFlipCommand(shape: AbstractShape)
+        + execute(): void
+        + undo(): void
+    }
+
+    class VerticalFlipCommand {
+        - shape: AbstractShape
+        - previousScaleX: double
+        --
+        + VerticalFlipCommand(shape: AbstractShape)
+        + execute(): void
+        + undo(): void
+    }
+
+    class CopyShapeCommand {
+        - original: ShapeInterface
+        - clipboard: ShapeInterface
+        --
+        + CopyShapeCommand(original: ShapeInterface)
+        + execute(): void
+        + getClipboard(): ShapeInterface
+    }
+
+    class ChangeFillColorCommand {
+        - model: DrawingModel
+        - shapeToModify: ShapeInterface
+        - newColor: Color
+        - oldColor: Color
+        --
+        + ChangeFillColorCommand(model: DrawingModel, shape: ShapeInterface, newColor: Color)
+        + execute(): void
+        + undo(): void
+    }
+
+    class ChangeStrokeColorCommand {
+        - model: DrawingModel
+        - shapeToModify: ShapeInterface
+        - newColor: Color
+        - oldColor: Color
+        --
+        + ChangeStrokeColorCommand(model: DrawingModel, shapeToModify: ShapeInterface, newColor: Color)
+        + execute(): void
+        + undo(): void
+    }
+
+    class MoveShapeCommand {
+        - model: DrawingModel
+        - shapeToMove: ShapeInterface
+        - dx: double
+        - dy: double
+        - oldX: double
+        - oldY: double
+        --
+        + MoveShapeCommand(model: DrawingModel, shapeToMove: ShapeInterface, dx: double, dy: double)
+        + execute(): void
+        + undo(): void
+    }
+
+    DrawingCommand <|.. AddShapeCommand
+    DrawingCommand <|.. BringToBackCommand
+    DrawingCommand <|.. BringToFrontCommand
+    DrawingCommand <|.. SaveCommand
+    DrawingCommand <|.. LoadDrawingCommand
+    DrawingCommand <|.. DeleteShapeCommand
+    DrawingCommand <|.. ResizeLineCommand
+    DrawingCommand <|.. ResizeEllipseCommand
+    DrawingCommand <|.. ResizeRectangleCommand
+    DrawingCommand <|.. CutShapeCommand
+    DrawingCommand <|.. NewDrawingCommand
+    DrawingCommand <|.. PasteShapeCommand
+    DrawingCommand <|.. HorizontalFlipCommand
+    DrawingCommand <|.. VerticalFlipCommand
+    DrawingCommand <|.. CopyShapeCommand
+    DrawingCommand <|.. ChangeFillColorCommand
+    DrawingCommand <|.. ChangeStrokeColorCommand
+    DrawingCommand <|.. MoveShapeCommand
+}
+
+package "Adapter" <<Rectangle>> {
+    interface TargetInterface {
+        + Serialize(data: List<Map<String, Object>>): String
+        + Deserialize(file: File): List<ShapeInterface>
+    }
+
+    class AdapterJson {
+        - gson: Gson
+        --
+        + Serialize(data: List<Map<String, Object>>): String
+        + Deserialize(file: File): List<ShapeInterface>
+    }
+
+    class Gson <<library>> {
+    }
+
+    TargetInterface <|.. AdapterJson
+    AdapterJson --> Gson : uses
+}
+
+' RELAZIONI (mantengono la struttura originale)
+Manager.DrawingManager o-- Strategy.DrawingStrategy
+Creator.ShapeCreator ..> Shape.ShapeInterface
+Strategy.LineStrategy --> Creator.LineCreator
+Strategy.RectStrategy --> Creator.RectCreator
+Strategy.EllipseStrategy --> Creator.EllipseCreator
+Strategy.PolygonStrategy --> Creator.PolygonCreator
+Strategy.TextStrategy --> Creator.TextCreator
+Command.AddShapeCommand --> DrawingModel
+Command.BringToBackCommand --> DrawingModel
+Command.BringToFrontCommand --> DrawingModel
+Command.SaveCommand --> FileManager
+CommandHistory o--> Command.DrawingCommand
+DrawingController --> DrawingModel
+DrawingController --> Manager.DrawingManager
+DrawingController --> Manager.FileOperationManager
+DrawingController --> Manager.ResizeManager
+DrawingController --> Manager.SelectionManager
+FileManager --> Adapter.TargetInterface
+Command.ResizeLineCommand --> Shape.LineShape
+Command.ResizeEllipseCommand --> Shape.EllipseShape
+Command.ResizeRectangleCommand --> Shape.RectShape
+Command.CutShapeCommand --> Shape.ShapeInterface
+Command.NewDrawingCommand --> DrawingModel
+Command.PasteShapeCommand --> DrawingModel
+Command.HorizontalFlipCommand --> Shape.ShapeInterface
+Command.VerticalFlipCommand --> Shape.ShapeInterface
+Command.LoadDrawingCommand --> Shape.ShapeInterface
+Command.LoadDrawingCommand --> FileManager
+Command.DeleteShapeCommand --> DrawingModel
+Command.CutShapeCommand --> DrawingModel
+DrawingController o--> Command.DrawingCommand
+
+@enduml

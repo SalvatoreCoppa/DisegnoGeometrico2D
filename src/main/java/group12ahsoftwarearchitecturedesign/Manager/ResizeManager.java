@@ -2,16 +2,17 @@ package group12ahsoftwarearchitecturedesign.Manager;
 
 import group12ahsoftwarearchitecturedesign.Command.ResizeEllipseCommand;
 import group12ahsoftwarearchitecturedesign.Command.ResizeLineCommand;
+import group12ahsoftwarearchitecturedesign.Command.ResizePolygonCommand;
 import group12ahsoftwarearchitecturedesign.Command.ResizeRectangleCommand;
 import group12ahsoftwarearchitecturedesign.CommandHistory;
-import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
-import group12ahsoftwarearchitecturedesign.Shape.LineShape;
-import group12ahsoftwarearchitecturedesign.Shape.RectShape;
-import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import group12ahsoftwarearchitecturedesign.Shape.*;
 import javafx.scene.Node;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.shape.Rectangle;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ResizeManager {
 
@@ -185,7 +186,57 @@ public class ResizeManager {
                 ResizeLineCommand cmd = new ResizeLineCommand(line, x, y, newX2, newY2);
                 cmd.execute();
                 commandHistory.push(cmd);
+            } else if (shape instanceof LineShape line) {
+                double newX2 = x + w;
+                double newY2 = y + h;
+
+                ResizeLineCommand cmd = new ResizeLineCommand(line, x, y, newX2, newY2);
+                cmd.execute();
+                commandHistory.push(cmd);
+            }else if (shape instanceof PolygonShape polygon) {
+
+                List<Double> currentPoints = polygon.getPoints();
+
+
+                double minX = Double.MAX_VALUE;
+                double minY = Double.MAX_VALUE;
+                double maxX = Double.MIN_VALUE;
+                double maxY = Double.MIN_VALUE;
+
+                for (int i = 0; i < currentPoints.size(); i += 2) {
+                    double pointX = currentPoints.get(i);
+                    double pointY = currentPoints.get(i + 1);
+
+                    minX = Math.min(minX, pointX);
+                    maxX = Math.max(maxX, pointX);
+                    minY = Math.min(minY, pointY);
+                    maxY = Math.max(maxY, pointY);
+                }
+
+                double currentWidth = maxX - minX;
+                double currentHeight = maxY - minY;
+
+
+                double scaleX = currentWidth > 0 ? w / currentWidth : 1.0;
+                double scaleY = currentHeight > 0 ? h / currentHeight : 1.0;
+
+                List<Double> newPoints = new ArrayList<>();
+                for (int i = 0; i < currentPoints.size(); i += 2) {
+                    double oldX = currentPoints.get(i);
+                    double oldY = currentPoints.get(i + 1);
+
+                    double newX = x + (oldX - minX) * scaleX;
+                    double newY = y + (oldY - minY) * scaleY;
+
+                    newPoints.add(newX);
+                    newPoints.add(newY);
+                }
+
+                ResizePolygonCommand cmd = new ResizePolygonCommand(polygon, newPoints);
+                cmd.execute();
+                commandHistory.push(cmd);
             }
+
 
             selectionManager.removeSelectionRectangle();
             event.consume();
