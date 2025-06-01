@@ -31,7 +31,6 @@ public class ResizeEllipseCommand implements DrawingCommand {
         ellipse.setY(newCenterY);
         ellipse.setRadiusX(newRadiusX);
         ellipse.setRadiusY(newRadiusY);
-        ellipse.updateNode();
         ellipse.updateNodePosition();
     }
 
@@ -41,6 +40,6 @@ public class ResizeEllipseCommand implements DrawingCommand {
         ellipse.setY(oldCenterY);
         ellipse.setRadiusX(oldRadiusX);
         ellipse.setRadiusY(oldRadiusY);
-        ellipse.updateNode();
+        ellipse.updateNodePosition();
     }
 }

@@ -96,13 +96,6 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
     }
 
     /**
-     * Aggiorna il nodo associato con i valori attuali di posizione e dimensioni.
-     */
-    public void updateNode() {
-        updateNodePosition();
-    }
-
-    /**
      * Restituisce una rappresentazione serializzabile della forma sotto forma di {@code Map}.
      * <p>
      * Include tipo, coordinate, raggi e colori (in formato stringa).

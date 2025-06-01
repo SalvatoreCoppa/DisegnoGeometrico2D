@@ -364,11 +364,10 @@ public class DrawingController implements Initializable {
 
         if (selected == null || !model.getShapes().contains(selected)) {
             selectionManager.removeSelectionRectangle();
-            selectionManager.setSelectedShape(null); // aggiorna la proprietà osservabile
-            rotateInputField.setText(""); // 🟡 Svuota il campo se la figura è scomparsa
+            selectionManager.setSelectedShape(null);
+            rotateInputField.setText("");
         } else {
             selectionManager.updateSelectionRectangle();
-            // 🟢 Aggiorna il campo con il nuovo angolo della figura dopo l'undo
             rotateInputField.setText(String.valueOf((int) selected.getRotation()));
         }
     }

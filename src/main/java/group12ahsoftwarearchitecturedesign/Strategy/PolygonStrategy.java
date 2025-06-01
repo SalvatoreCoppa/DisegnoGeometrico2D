@@ -1,7 +1,7 @@
 package group12ahsoftwarearchitecturedesign.Strategy;
 
+import group12ahsoftwarearchitecturedesign.Creator.PolygonCreator;
 import group12ahsoftwarearchitecturedesign.Creator.ShapeCreator;
-import group12ahsoftwarearchitecturedesign.Shape.PolygonShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.scene.Node;
 import javafx.scene.input.MouseButton;
@@ -119,16 +119,19 @@ public class PolygonStrategy implements DrawingStrategy {
             return Optional.empty();
 
         } else if (button == MouseButton.SECONDARY && isDrawing && points.size() >= 6) {
-            PolygonShape finalShape = new PolygonShape(new ArrayList<>(points), strokeColor, fillColor);
-            points.clear();
-            previewPolygon = null;
-            isDrawing = false;
+            if (creator instanceof PolygonCreator polygonCreator) {
+                ShapeInterface finalShape = polygonCreator.createPolygonShape(new ArrayList<>(points), strokeColor, fillColor);
+                points.clear();
+                previewPolygon = null;
+                isDrawing = false;
 
-            return Optional.of(finalShape);
+                return Optional.of(finalShape);
+            }
         }
 
         return Optional.empty();
     }
+
 
     /**
      * Restituisce il nodo JavaFX che rappresenta l'anteprima del poligono in costruzione.

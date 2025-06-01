@@ -83,9 +83,14 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
             points.set(i + 1, points.get(i + 1) + dy); // aggiorna y
         }
 
-        polygon.getPoints().setAll(points); // aggiorna la rappresentazione grafica
+        polygon.getPoints().setAll(points); // aggiorna nodo grafico
         this.x = centerX;
         this.y = centerY;
+    }
+
+    @Override
+    public void setPosition(double x, double y) {
+        centerAt(x, y);
     }
 
     /**
@@ -97,6 +102,7 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
         polygon.getPoints().setAll(points);
         updateCenter();
     }
+
 
     /**
      * Restituisce il nodo grafico JavaFX che rappresenta questo poligono.
@@ -132,6 +138,23 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
         map.put("points", points);
         map.put("strokeColor", getStrokeColor() != null ? getStrokeColor().toString() : "none");
         map.put("fillColor", getFillColor() != null ? getFillColor().toString() : "none");
+        map.put("rotation", getNode().getRotate());
+        map.put("scaleX", getNode().getScaleX());
+        map.put("scaleY", getNode().getScaleY());
+
+
         return map;
     }
+
+    @Override
+    public void move(double dx, double dy) {
+        for (int i = 0; i < points.size(); i += 2) {
+            points.set(i, points.get(i) + dx);
+            points.set(i + 1, points.get(i + 1) + dy);
+        }
+
+        polygon.getPoints().setAll(points);
+        updateCenter(); // <-- utile per tenere aggiornato il centroide
+    }
+
 }

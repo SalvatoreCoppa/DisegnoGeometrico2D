@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import group12ahsoftwarearchitecturedesign.Creator.EllipseCreator;
 import group12ahsoftwarearchitecturedesign.Creator.LineCreator;
+import group12ahsoftwarearchitecturedesign.Creator.PolygonCreator;
 import group12ahsoftwarearchitecturedesign.Creator.RectCreator;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Shape.TextShape;
@@ -85,7 +86,7 @@ public class AdapterJson implements TargetInterface {
                         Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
                         Color fill = Color.valueOf((String) shapeMap.get("fillColor"));
                         ShapeInterface shape = rectCreator.createShape(x, y, width, height, stroke, fill);
-                        shape.getNode().setRotate(getDouble(shapeMap, "rotation", 0));
+                        shape.setRotation(getDouble(shapeMap, "rotation", 0));
                         shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
                         shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
 
@@ -101,7 +102,7 @@ public class AdapterJson implements TargetInterface {
                         Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
                         Color fill = Color.valueOf((String) shapeMap.get("fillColor"));
                         ShapeInterface shape = ellipseCreator.createShape(centerX, centerY, radiusX, radiusY, stroke, fill);
-                        shape.getNode().setRotate(getDouble(shapeMap, "rotation", 0));
+                        shape.setRotation(getDouble(shapeMap, "rotation", 0));
                         shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
                         shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
 
@@ -116,7 +117,7 @@ public class AdapterJson implements TargetInterface {
                         double y2 = ((Number) shapeMap.get("Y2")).doubleValue();
                         Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
                         ShapeInterface shape = lineCreator.createShape(x1, y1, x2, y2, stroke, null);
-                        shape.getNode().setRotate(getDouble(shapeMap, "rotation", 0));
+                        shape.setRotation(getDouble(shapeMap, "rotation", 0));
                         shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
                         shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
 
@@ -130,14 +131,35 @@ public class AdapterJson implements TargetInterface {
                         int fontSize = ((Number) shapeMap.get("fontSize")).intValue();
                         Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
 
-                        TextShape textShape = new TextShape(content, x, y, fontSize, stroke);
+                        ShapeInterface shape = new TextShape(content, x, y, fontSize, stroke);
 
-                        // ✅ Applica rotazione e flip
-                        textShape.getNode().setRotate(getDouble(shapeMap, "rotation", 0));
-                        textShape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
-                        textShape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
+                        shape.setRotation(getDouble(shapeMap, "rotation", 0));
+                        shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
+                        shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
 
-                        shapes.add(textShape);
+                        shapes.add(shape);
+                    }
+
+                    case "Polygon" -> {
+                        PolygonCreator polygonCreator = new PolygonCreator();
+
+                        List<Double> pointList = (List<Double>) shapeMap.get("points");
+                        List<Double> points = new ArrayList<>();
+                        for (Object o : pointList) {
+                            points.add(((Number) o).doubleValue());
+                        }
+
+                        Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
+                        Color fill = Color.valueOf((String) shapeMap.get("fillColor"));
+
+                        ShapeInterface shape = polygonCreator.createPolygonShape(points, stroke, fill);
+
+                        // Uniformità con le altre forme
+                        shape.setRotation(getDouble(shapeMap, "rotation", 0));
+                        shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
+                        shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
+
+                        shapes.add(shape);
                     }
 
                     default -> System.err.println("Tipo non riconosciuto: " + type);
