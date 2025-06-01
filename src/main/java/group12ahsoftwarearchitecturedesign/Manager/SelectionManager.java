@@ -1,5 +1,3 @@
-// SelectionManager.java (Modificato)
-
 package group12ahsoftwarearchitecturedesign.Manager;
 
 import group12ahsoftwarearchitecturedesign.Command.*;
@@ -13,10 +11,7 @@ import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
-import javafx.scene.control.ColorPicker;
-import javafx.scene.control.ContextMenu;
-import javafx.scene.control.CustomMenuItem;
-import javafx.scene.control.MenuItem;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
@@ -24,6 +19,12 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.util.converter.IntegerStringConverter;
+import java.util.function.UnaryOperator;
+import javafx.scene.layout.VBox;
+import javafx.geometry.Insets;
+import group12ahsoftwarearchitecturedesign.Shape.TextShape;
+import group12ahsoftwarearchitecturedesign.Command.ResizeTextCommand;
 
 import java.io.InputStream;
 import java.util.function.Consumer;
@@ -168,6 +169,13 @@ public class SelectionManager {
                     cmd.execute();
                     commandHistory.push(cmd);
                 });
+
+                if (shapeObj instanceof TextShape textShape) {
+                    MenuItem resizeFontItem = makeMenuItem("Modifica dimensione caratteri", "/img/changetext.png", () -> {
+                        openResizeFontDialog(textShape);
+                    });
+                    contextMenu.getItems().add(resizeFontItem);
+                }
 
                 contextMenu.getItems().addAll(deleteItem, strokeItem, fillItem, copyItem, cutItem,bringToFrontItem, bringToBackItem);
             }
@@ -411,5 +419,55 @@ public class SelectionManager {
 
     public ObjectProperty<ShapeInterface> selectedShapeProperty() {
         return selectedShapeProperty;
+    }
+
+    private void openResizeFontDialog(TextShape textShape) {
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Modifica dimensione caratteri");
+        dialog.setHeaderText("Inserisci una nuova dimensione del font");
+
+        ButtonType okButtonType = new ButtonType("Applica", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(okButtonType, ButtonType.CANCEL);
+
+        TextField fontSizeField = new TextField(String.valueOf(textShape.getFontSize()));
+
+        UnaryOperator<TextFormatter.Change> integerFilter = change -> {
+            String newText = change.getControlNewText();
+            return newText.matches("\\d*") ? change : null;
+        };
+        fontSizeField.setTextFormatter(new TextFormatter<>(new IntegerStringConverter(), textShape.getFontSize(), integerFilter));
+
+        VBox content = new VBox(10, new Label("Nuova dimensione:"), fontSizeField);
+        content.setPadding(new Insets(10));
+        dialog.getDialogPane().setContent(content);
+
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == okButtonType) {
+                try {
+                    int newSize = Integer.parseInt(fontSizeField.getText());
+                    if (newSize >= 8 && newSize <= 72 && newSize != textShape.getFontSize()) {
+                        DrawingCommand cmd = new ResizeTextCommand(model, textShape, newSize);
+                        cmd.execute();
+                        commandHistory.push(cmd);
+                    } else {
+                        showAlert(Alert.AlertType.ERROR, "Errore", "Inserisci una dimensione valida tra 8 e 72.");
+                    }
+                } catch (NumberFormatException ex) {
+                    showAlert(Alert.AlertType.ERROR, "Errore", "Valore non numerico.");
+                }
+            }
+            return null;
+        });
+
+        dialog.showAndWait();
+    }
+
+    // === Utility ===
+    private void showAlert(Alert.AlertType type, String title, String content) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 }
