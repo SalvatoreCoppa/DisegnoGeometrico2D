@@ -1,10 +1,7 @@
 package group12ahsoftwarearchitecturedesign;
 
 import group12ahsoftwarearchitecturedesign.Command.*;
-import group12ahsoftwarearchitecturedesign.Creator.EllipseCreator;
-import group12ahsoftwarearchitecturedesign.Creator.LineCreator;
-import group12ahsoftwarearchitecturedesign.Creator.RectCreator;
-import group12ahsoftwarearchitecturedesign.Creator.TextCreator;
+import group12ahsoftwarearchitecturedesign.Creator.*;
 import group12ahsoftwarearchitecturedesign.Manager.DrawingManager;
 import group12ahsoftwarearchitecturedesign.Manager.FileOperationManager;
 import group12ahsoftwarearchitecturedesign.Manager.ResizeManager;
@@ -12,10 +9,7 @@ import group12ahsoftwarearchitecturedesign.Manager.SelectionManager;
 import group12ahsoftwarearchitecturedesign.Shape.AbstractShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Shape.TextShape;
-import group12ahsoftwarearchitecturedesign.Strategy.EllipseStrategy;
-import group12ahsoftwarearchitecturedesign.Strategy.LineStrategy;
-import group12ahsoftwarearchitecturedesign.Strategy.RectStrategy;
-import group12ahsoftwarearchitecturedesign.Strategy.TextStrategy;
+import group12ahsoftwarearchitecturedesign.Strategy.*;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
@@ -111,8 +105,6 @@ public class DrawingController implements Initializable {
     private SelectionManager selectionManager;
 
     private ResizeManager resizeManager;
-
-    private boolean suppressRotateListener = false;
 
 
     // === Inizializzazione ===
@@ -218,6 +210,7 @@ public class DrawingController implements Initializable {
         selectionManager.setupContextMenuHandler();
         selectionManager.setResizeManager(resizeManager);
         setupModelListener();
+        setupPolygonRightClickHandler();
     }
 
     // === Getter ===
@@ -265,6 +258,19 @@ public class DrawingController implements Initializable {
 
         drawingManager.setDrawingStrategy(new TextStrategy(textCreator));
         toggleTextControls(true);
+    }
+
+    @FXML
+    public void createNewPolygon() {
+        shapesLabel.setText("Polygon");
+        textInputField.setDisable(true);
+        plusTextSizeButton.setDisable(true);
+        minusTextSizeButton.setDisable(true);
+        textSizeLabel.setDisable(true);
+        textInputField.clear();
+
+        drawingManager.setDrawingStrategy(new PolygonStrategy( new PolygonCreator()));
+
     }
 
     @FXML
@@ -536,5 +542,54 @@ public class DrawingController implements Initializable {
         }
     }
 
+
+    /**
+     * Imposta il gestore degli eventi per il click del mouse sull'area di disegno (anchorPane)
+     * quando è attiva la {@code PolygonStrategy}.
+     * <p>
+     * Questo metodo intercetta i click del mouse sull'anchorPane e:
+     * <ul>
+     *   <li>Inoltra le coordinate e il tipo di pulsante premuto alla {@code PolygonStrategy} per la gestione logica del disegno del poligono.</li>
+     *   <li>Visualizza in tempo reale la forma in costruzione come anteprima (preview).</li>
+     *   <li>Quando l'utente termina il disegno (clic destro), ottiene la forma definitiva, rimuove l'anteprima e aggiunge la forma al modello tramite il pattern Command.</li>
+     * </ul>
+     * Il comando {@code AddShapeCommand} viene eseguito e memorizzato nello stack della cronologia per supportare operazioni come annullamento/redo.
+     * </p>
+     *
+     * @see group12ahsoftwarearchitecturedesign.Strategy.PolygonStrategy
+     * @see group12ahsoftwarearchitecturedesign.Command.AddShapeCommand
+     */
+    private void setupPolygonRightClickHandler() {
+        anchorPane.setOnMouseClicked(event -> {
+            if (drawingManager.getStrategy() instanceof PolygonStrategy) {
+                PolygonStrategy polygonStrategy = (PolygonStrategy) drawingManager.getStrategy();
+
+                Optional<ShapeInterface> result = polygonStrategy.handleMouseClick(
+                        event.getX(),
+                        event.getY(),
+                        event.getButton(),
+                        colorPickerOutline.getValue(),
+                        colorPickerFill.getValue()
+                );
+
+                Node currentPreview = polygonStrategy.getPreviewShape();
+                if (currentPreview != null && !anchorPane.getChildren().contains(currentPreview)) {
+                    anchorPane.getChildren().add(currentPreview);
+                }
+
+                if (result.isPresent()) {
+                    if (currentPreview != null) {
+                        anchorPane.getChildren().remove(currentPreview);
+                    }
+
+                    AddShapeCommand command = new AddShapeCommand(model, result.get());
+                    command.execute();
+                    commandHistory.push(command);
+                }
+
+                event.consume();
+            }
+        });
+    }
 
 }

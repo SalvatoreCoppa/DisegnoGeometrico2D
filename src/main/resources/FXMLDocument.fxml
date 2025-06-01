@@ -56,6 +56,7 @@
 <?import javafx.scene.shape.Line?>
 <?import javafx.scene.shape.Rectangle?>
 
+<?import javafx.scene.shape.Polygon?>
 <?import javafx.scene.layout.StackPane?>
 <VBox prefHeight="600.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="group12ahsoftwarearchitecturedesign.DrawingController">
     <children>
@@ -166,36 +167,31 @@
                                                             </Pane>
                                                          </children>
                                                       </HBox>
-                                                       <HBox spacing="5" alignment="CENTER_LEFT">
-                                                           <children>
-                                                               <!-- Pulsante rotazione -->
-                                                               <Button fx:id="rotateButton" mnemonicParsing="false" style="-fx-background-color: transparent;" HBox.hgrow="NEVER">
-                                                                   <graphic>
-                                                                       <ImageView accessibleRole="BUTTON" disable="true" fitHeight="30.0" fitWidth="21.0" pickOnBounds="true" preserveRatio="true" smooth="false">
-                                                                           <image>
-                                                                               <Image url="@img/rotate.png" />
-                                                                           </image>
-                                                                       </ImageView>
-                                                                   </graphic>
-                                                                   <cursor>
-                                                                       <Cursor fx:constant="HAND" />
-                                                                   </cursor>
-                                                               </Button>
-
-                                                               <!-- Etichetta Rotate -->
-                                                               <StackPane>
-                                                                   <children>
-                                                                       <Label fx:id="rotateLabel" alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Rotate" textAlignment="CENTER"
-                                                                              visible="true" managed="true" />
-                                                                       <TextField fx:id="rotateInputField" promptText="°" prefWidth="50"
-                                                                                  visible="false" managed="false" onKeyReleased="#onRotateAngleChanged"/>
-                                                                   </children>
-                                                               </StackPane>
-
-                                                               <!-- Freccetta -->
-                                                               <Button fx:id="rotateArrowButton" text="▼" onAction="#toggleRotateInput" style="-fx-background-color: transparent;" />
-                                                           </children>
-                                                       </HBox>
+                                                      <HBox>
+                                                         <children>
+                                                            <Button fx:id="rotateButton" mnemonicParsing="false" style="-fx-background-color: transparent;" HBox.hgrow="NEVER">
+                                                               <graphic>
+                                                                  <ImageView accessibleRole="BUTTON" disable="true" fitHeight="30.0" fitWidth="21.0" pickOnBounds="true" preserveRatio="true" smooth="false">
+                                                                     <image>
+                                                                        <Image url="@img/rotate.png" />
+                                                                     </image>
+                                                                  </ImageView>
+                                                               </graphic>
+                                                               <cursor>
+                                                                  <Cursor fx:constant="HAND" />
+                                                               </cursor>
+                                                            </Button>
+                                                            <StackPane>
+                                                               <children>
+                                                                  <Label fx:id="rotateLabel" alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Rotate" textAlignment="CENTER"
+                                                                         visible="true" managed="true" />
+                                                                  <TextField fx:id="rotateInputField" promptText="°" prefWidth="50"
+                                                                             visible="false" managed="false" onKeyReleased="#onRotateAngleChanged"/>
+                                                               </children>
+                                                            </StackPane>
+                                                            <Button fx:id="rotateArrowButton" text="▼" onAction="#toggleRotateInput" style="-fx-background-color: transparent;" />
+                                                         </children>
+                                                      </HBox>
                                                    </children>
                                                 </VBox>
                                              </children>
@@ -332,6 +328,15 @@
                                                                         <MenuItem fx:id="ellipseButton" mnemonicParsing="false" onAction="#createNewEllipse" text=" Ellipse">
                                                                            <graphic>
                                                                               <Ellipse fill="#1f93ff00" radiusX="15.0" radiusY="8.0" stroke="BLACK" strokeType="INSIDE" />
+                                                                           </graphic>
+                                                                        </MenuItem>
+                                                                        <MenuItem fx:id="PolygonButton" mnemonicParsing="false" onAction="#createNewPolygon" text="Polygon">
+                                                                           <graphic>
+                                                                              <ImageView>
+                                                                                 <image>
+                                                                                    <Image url="@img/polygon.png" />
+                                                                                 </image>
+                                                                              </ImageView>
                                                                            </graphic>
                                                                         </MenuItem>
                                                                         <MenuItem fx:id="textButton" mnemonicParsing="false" onAction="#createNewText" text="Text">
