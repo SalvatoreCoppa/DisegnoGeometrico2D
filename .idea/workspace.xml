@@ -8,7 +8,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Test command e clean up codice">
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/AbstractShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/AbstractShape.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/GridZoomManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/GridZoomManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -35,7 +37,7 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design.git&quot;,
-    &quot;accountId&quot;: &quot;bdc88f63-7b75-4af3-9750-a501087f4627&quot;
+    &quot;accountId&quot;: &quot;edefb36f-852c-4674-989b-5d7182459800&quot;
   }
 }</component>
   <component name="KubernetesApiPersistence">{}</component>
@@ -93,6 +95,11 @@
     &quot;JUnit.DrawingControllerTest$EllipseTests.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.DrawingControllerTest$EllipseTests.testPreviewIsVisibleDashedAndNotSavedDuringDrag.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.DrawingControllerTest$EllipseTests.testPreviewRemovedAndFinalShapeCreatedAfterRelease.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$GridZoomTests.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$GridZoomTests.testCanvasExpandsDynamicallyForShapes.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$GridZoomTests.testGridRemainsCorrectAfterZoom.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$GridZoomTests.testZoomAffectsShapesVisualSize.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawingControllerTest$GridZoomTests.testZoomSliderAffectsCanvasScale.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.DrawingControllerTest$LineTests.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.DrawingControllerTest$RectangleTests.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.DrawingControllerTest$RectangleTests.testPreviewRemovedAndFinalShapeCreatedAfterRelease.executor&quot;: &quot;Run&quot;,
@@ -118,6 +125,7 @@
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
     &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/Users/utente/IdeaProjects/Group-12-AH-Software-Architecture-Design/src/main/java/group12ahsoftwarearchitecturedesign/Command&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
@@ -152,7 +160,7 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest.testMultipleUndoRemovesAllShapesInOrder" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest$GridZoomTests" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -160,15 +168,30 @@
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testMultipleUndoRemovesAllShapesInOrder" />
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest$GridZoomTests" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="DrawingControllerTest$GridZoomTests.testCanvasExpandsDynamicallyForShapes" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="DisegnoGeometrico" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest$GridZoomTests" />
+      <option name="METHOD_NAME" value="testCanvasExpandsDynamicallyForShapes" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest.testOpenDrawingFromFile" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest$GridZoomTests.testGridRemainsCorrectAfterZoom" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -176,15 +199,15 @@
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testOpenDrawingFromFile" />
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest$GridZoomTests" />
+      <option name="METHOD_NAME" value="testGridRemainsCorrectAfterZoom" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest.testPartialUndoRemovesLastShapeOnly" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest$GridZoomTests.testZoomAffectsShapesVisualSize" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -192,15 +215,15 @@
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testPartialUndoRemovesLastShapeOnly" />
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest$GridZoomTests" />
+      <option name="METHOD_NAME" value="testZoomAffectsShapesVisualSize" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest.testSaveDrawingToFile_MockFileChooser" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest$GridZoomTests.testZoomSliderAffectsCanvasScale" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -208,25 +231,9 @@
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testSaveDrawingToFile_MockFileChooser" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="DrawingControllerTest.testSingleUndoRemovesLastShape" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="DisegnoGeometrico" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testSingleUndoRemovesLastShape" />
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest$GridZoomTests" />
+      <option name="METHOD_NAME" value="testZoomSliderAffectsCanvasScale" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -234,11 +241,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.DrawingControllerTest.testSaveDrawingToFile_MockFileChooser" />
-        <item itemvalue="JUnit.DrawingControllerTest.testOpenDrawingFromFile" />
-        <item itemvalue="JUnit.DrawingControllerTest.testPartialUndoRemovesLastShapeOnly" />
-        <item itemvalue="JUnit.DrawingControllerTest.testMultipleUndoRemovesAllShapesInOrder" />
-        <item itemvalue="JUnit.DrawingControllerTest.testSingleUndoRemovesLastShape" />
+        <item itemvalue="JUnit.DrawingControllerTest$GridZoomTests" />
+        <item itemvalue="JUnit.DrawingControllerTest$GridZoomTests.testZoomAffectsShapesVisualSize" />
+        <item itemvalue="JUnit.DrawingControllerTest$GridZoomTests.testCanvasExpandsDynamicallyForShapes" />
+        <item itemvalue="JUnit.DrawingControllerTest$GridZoomTests.testGridRemainsCorrectAfterZoom" />
+        <item itemvalue="JUnit.DrawingControllerTest$GridZoomTests.testZoomSliderAffectsCanvasScale" />
       </list>
     </recent_temporary>
   </component>
@@ -316,6 +323,8 @@
       <workItem from="1748677573210" duration="10419000" />
       <workItem from="1748765980993" duration="12979000" />
       <workItem from="1748872168823" duration="11442000" />
+      <workItem from="1748885232157" duration="2709000" />
+      <workItem from="1748892468732" duration="482000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />

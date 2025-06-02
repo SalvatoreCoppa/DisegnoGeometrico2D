@@ -10,9 +10,12 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
+import javafx.scene.control.Slider;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Line;
@@ -952,5 +955,172 @@ public class DrawingControllerTest extends ApplicationTest {
         }
     }
 
+    @Nested
+    @DisplayName("Tests per la griglia e lo zoom")
+    class GridZoomTests {
+        private Button gridButton;
+        private Slider gridSlider;
+        private Slider zoomSlider;
+        private AnchorPane drawingAnchorPane;
 
+        /**
+         * Assicura che la griglia e lo zoom siano in uno stato iniziale conosciuto prima di ogni test.
+         * Disattiva la griglia se attiva e resetta lo slider dello zoom al valore predefinito (1.0).
+         */
+        @BeforeEach
+        void setupGridAndZoom() {
+            gridButton = lookup("#gridButton").queryButton();
+            gridSlider = lookup("#gridSlider").query();
+            zoomSlider = lookup("#sliderZoom").query();
+            drawingAnchorPane = controller.getAnchorPane();
+
+            interact(() -> {
+
+                if (gridSlider.isVisible()) {
+                    gridButton.fire();
+                    sleep(100);
+                }
+                zoomSlider.setValue(1.0);
+            });
+            sleep(200);
+        }
+
+        /**
+         * Verifica che cliccando il pulsante della griglia essa si attivi e disattivi correttamente,
+         * mostrandosi o nascondendosi, e che lo slider associato segua lo stesso comportamento.
+         */
+        @Test
+        @DisplayName("La griglia si attiva e disattiva correttamente")
+        void testToggleGridShowsAndHidesGrid() {
+            interact(() -> gridButton.fire());
+            sleep(300);
+            assertTrue(lookup("#gridImageView").queryAs(ImageView.class).getImage().getUrl().contains("gridon.png"), "L'icona della griglia dovrebbe essere 'gridon.png'");
+            assertTrue(gridSlider.isVisible(), "Lo slider della griglia dovrebbe essere visibile quando la griglia è attiva.");
+            assertTrue(drawingAnchorPane.getChildren().get(0) instanceof Pane, "Il primo figlio dovrebbe essere il gridPane.");
+            assertTrue(drawingAnchorPane.getChildren().get(0).isVisible(), "Il pannello della griglia dovrebbe essere visibile.");
+            assertTrue(((Pane) drawingAnchorPane.getChildren().get(0)).getChildren().size() > 0, "Il pannello della griglia dovrebbe contenere linee della griglia.");
+
+            interact(() -> gridButton.fire());
+            sleep(300);
+
+            assertFalse(lookup("#gridImageView").queryAs(ImageView.class).getImage().getUrl().contains("gridon.png"), "L'icona della griglia dovrebbe essere 'gridoff.png'");
+            assertFalse(gridSlider.isVisible(), "Lo slider della griglia dovrebbe essere invisibile quando la griglia è disattivata.");
+            assertFalse(drawingAnchorPane.getChildren().get(0).isVisible(), "Il pannello della griglia dovrebbe essere invisibile.");
+            assertEquals(0, ((Pane) drawingAnchorPane.getChildren().get(0)).getChildren().size(), "Il pannello della griglia non dovrebbe contenere linee della griglia quando disattivato.");
+        }
+
+        /**
+         * Verifica che la spaziatura delle linee della griglia cambi correttamente
+         * in base al valore dello slider della griglia, risultando in un numero diverso di linee.
+         */
+        @Test
+        @DisplayName("La spaziatura della griglia cambia con lo slider")
+        void testGridSpacingChangesWithSlider() {
+            interact(() -> gridButton.fire());
+            sleep(300);
+
+            Pane gridPane = (Pane) drawingAnchorPane.getChildren().get(0);
+            int initialLineCount = gridPane.getChildren().size();
+            assertTrue(initialLineCount > 0, "La griglia iniziale dovrebbe avere linee.");
+
+            interact(() -> gridSlider.setValue(gridSlider.getMax()));
+            sleep(300);
+            int largeSpacingLineCount = gridPane.getChildren().size();
+            assertTrue(largeSpacingLineCount < initialLineCount, "Una spaziatura maggiore dovrebbe risultare in meno linee della griglia.");
+
+            interact(() -> gridSlider.setValue(gridSlider.getMin()));
+            sleep(300);
+            int smallSpacingLineCount = gridPane.getChildren().size();
+            assertTrue(smallSpacingLineCount > largeSpacingLineCount, "Una spaziatura minore dovrebbe risultare in più linee della griglia.");
+        }
+
+        /**
+         * Assicura che l'elemento visivo della griglia mantenga il suo ordine Z corretto,
+         * apparendo sempre dietro a qualsiasi forma disegnata.
+         */
+        @Test
+        @DisplayName("La griglia rimane dietro le forme disegnate")
+        void testGridStaysBehindShapes() {
+            interact(() -> gridButton.fire());
+            sleep(200);
+            interact(() -> controller.createNewRectangle());
+            moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(50, 50).release(MouseButton.PRIMARY);
+            sleep(200);
+
+            javafx.scene.Node gridPaneNode = drawingAnchorPane.getChildren().get(0);
+            assertTrue(gridPaneNode instanceof Pane, "Il primo figlio dovrebbe essere il pannello della griglia.");
+            assertTrue(gridPaneNode.isVisible(), "Il pannello della griglia dovrebbe essere visibile.");
+
+            boolean shapeFoundAfterGrid = false;
+            for (int i = 1; i < drawingAnchorPane.getChildren().size(); i++) {
+                javafx.scene.Node node = drawingAnchorPane.getChildren().get(i);
+                if (node instanceof Rectangle && node.getStyleClass().isEmpty()) {
+                    shapeFoundAfterGrid = true;
+                    break;
+                }
+            }
+            assertTrue(shapeFoundAfterGrid, "La forma disegnata dovrebbe essere sopra la griglia (a un indice di ordine Z superiore).");
+        }
+
+
+        /**
+         * Conferma che il canvas (AnchorPane) inizia con un livello di zoom predefinito di 1.0 (100%).
+         */
+        @Test
+        @DisplayName("Il livello di zoom iniziale è 1.0")
+        void testInitialZoomLevelIsOne () {
+            assertEquals(1.0, drawingAnchorPane.getScaleX(), 0.001, "La scala X iniziale dovrebbe essere 1.0");
+            assertEquals(1.0, drawingAnchorPane.getScaleY(), 0.001, "La scala Y iniziale dovrebbe essere 1.0");
+        }
+
+        /**
+         * Verifica che manipolando lo slider dello zoom per aumentare il livello di zoom
+         * si scali correttamente l'anchorPane.
+         */
+        @Test
+        @DisplayName("Lo zoom in aumenta la scala del canvas")
+        void testZoomInIncreasesCanvasScale () {
+            interact(() -> zoomSlider.setValue(1.5));
+            sleep(300);
+
+            assertEquals(1.5, drawingAnchorPane.getScaleX(), 0.001, "La scala X dovrebbe essere 1.5 dopo lo zoom in");
+            assertEquals(1.5, drawingAnchorPane.getScaleY(), 0.001, "La scala Y dovrebbe essere 1.5 dopo lo zoom in");
+        }
+
+        /**
+         * Verifica che manipolando lo slider dello zoom per diminuire il livello di zoom
+         * si scali correttamente l'anchorPane.
+         */
+        @Test
+        @DisplayName("Lo zoom out diminuisce la scala del canvas")
+        void testZoomOutDecreasesCanvasScale() {
+            interact(() -> zoomSlider.setValue(1.8));
+            sleep(100);
+            interact(() -> zoomSlider.setValue(1.2));
+            sleep(300);
+
+            assertEquals(1.2, drawingAnchorPane.getScaleX(), 0.001, "La scala X dovrebbe essere 1.2 dopo lo zoom out");
+            assertEquals(1.2, drawingAnchorPane.getScaleY(), 0.001, "La scala Y dovrebbe essere 1.2 dopo lo zoom out");
+        }
+
+        /**
+        * Verifica che la griglia rimanga visibile e corretta dopo un cambiamento del livello di zoom.
+        */
+        @Test
+        @DisplayName("La griglia rimane visibile e corretta dopo lo zoom")
+        void testGridRemainsCorrectAfterZoom() {
+            Button gridButton = lookup("#gridButton").queryButton();
+            Slider zoomSlider = lookup("#sliderZoom").query();
+
+            interact(gridButton::fire);
+            sleep(100);
+            int lineCountBeforeZoom = controller.getAnchorPane().getChildren().get(0).lookupAll(".line").size();
+
+            interact(() -> zoomSlider.setValue(1.8));
+            sleep(300);
+
+            int lineCountAfterZoom = controller.getAnchorPane().getChildren().get(0).lookupAll(".line").size();
+            assertEquals(lineCountBeforeZoom, lineCountAfterZoom, "Il numero di linee della griglia dovrebbe restare coerente dopo lo zoom.");
+        }
+    }
 }
