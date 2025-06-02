@@ -15,29 +15,73 @@ import javafx.scene.paint.Color;
 
 import java.util.Optional;
 
+/**
+ * La classe {@code DrawingManager} gestisce il processo di disegno delle forme nell'interfaccia grafica.
+ * <p>
+ * Si occupa di ricevere gli input del mouse e delegare le operazioni di disegno
+ * alla strategia corrente selezionata tramite il pattern Strategy.
+ * Inoltre, registra i comandi di aggiunta forma nella cronologia per supportare operazioni di undo.
+ */
 public class DrawingManager {
 
+    /**
+     * Contenitore grafico su cui vengono disegnate le forme.
+     */
+    private final AnchorPane anchorPane;
+    /**
+     * Modello dei dati che contiene l'elenco delle forme disegnate.
+     */
+    private final DrawingModel model;
+    /**
+     * Cronologia dei comandi per supportare annullamento e ripetizione.
+     */
+    private final CommandHistory commandHistory;
+    /**
+     * Strategia di disegno attiva (es. rettangolo, poligono, testo).
+     */
     private DrawingStrategy strategy;
+    /**
+     * Nodo di anteprima temporanea della forma durante il disegno.
+     */
     private Node preview;
 
-    private final AnchorPane anchorPane;
-    private final DrawingModel model;
-    private final CommandHistory commandHistory;
-
+    /**
+     * Costruttore del {@code DrawingManager}.
+     *
+     * @param anchorPane     pannello su cui disegnare le forme
+     * @param model          modello dati contenente le forme
+     * @param commandHistory oggetto per la gestione della cronologia dei comandi
+     */
     public DrawingManager(AnchorPane anchorPane, DrawingModel model, CommandHistory commandHistory) {
         this.anchorPane = anchorPane;
         this.model = model;
         this.commandHistory = commandHistory;
     }
 
+    /**
+     * Imposta la strategia di disegno da utilizzare.
+     *
+     * @param strategy la strategia selezionata
+     */
     public void setDrawingStrategy(DrawingStrategy strategy) {
         this.strategy = strategy;
     }
 
+    /**
+     * Restituisce la strategia di disegno attuale.
+     *
+     * @return la strategia corrente
+     */
     public DrawingStrategy getStrategy() {
         return strategy;
     }
 
+    /**
+     * Configura i listener del mouse sull'area di disegno per gestire le fasi:
+     * pressione, trascinamento e rilascio.
+     * <p>
+     * Supporta il comportamento specifico per poligoni e altre forme.
+     */
     public void setupDrawingListener() {
         anchorPane.setOnMousePressed(event -> {
             if (strategy != null && !(strategy instanceof PolygonStrategy)) {
@@ -62,10 +106,10 @@ public class DrawingManager {
         anchorPane.setOnMouseReleased(event -> {
             if (strategy != null) {
                 if (strategy instanceof PolygonStrategy) {
-                    // Gestione speciale per i poligoni
+                    // Gestione specifica per poligoni
                     handlePolygonClick(event);
                 } else {
-                    // Gestione normale per altre forme
+                    // Gestione per forme standard
                     if (event.getButton() == MouseButton.PRIMARY) {
                         if (preview != null) {
                             anchorPane.getChildren().remove(preview);
@@ -84,8 +128,15 @@ public class DrawingManager {
         });
     }
 
+    /**
+     * Gestisce il clic del mouse specifico per i poligoni.
+     * <p>
+     * Aggiunge progressivamente i vertici del poligono o lo completa al clic finale.
+     *
+     * @param event l'evento del mouse
+     */
     private void handlePolygonClick(MouseEvent event) {
-        event.consume(); // 👈 blocca il menu di sistema
+        event.consume(); // Blocca eventuali comportamenti di default
 
         PolygonStrategy polygonStrategy = (PolygonStrategy) strategy;
 
@@ -113,11 +164,19 @@ public class DrawingManager {
         }
     }
 
-
+    /**
+     * Gestisce il rilascio del mouse per strategie non poligonali,
+     * applicando il disegno definitivo della forma e registrando il comando.
+     *
+     * @param x            coordinata X del rilascio
+     * @param y            coordinata Y del rilascio
+     * @param colorOutline colore del contorno
+     * @param colorFill    colore di riempimento
+     */
     public void handleMouseReleased(double x, double y, Color colorOutline, Color colorFill) {
         if (strategy == null) return;
 
-        // 👉 Ignora i poligoni, perché li gestiamo col MouseEvent direttamente
+        // Ignora i poligoni, già gestiti in modo separato
         if (strategy instanceof PolygonStrategy) return;
 
         if (!(strategy instanceof TextStrategy) && preview != null) {
@@ -132,5 +191,4 @@ public class DrawingManager {
             commandHistory.push(command);
         });
     }
-
 }

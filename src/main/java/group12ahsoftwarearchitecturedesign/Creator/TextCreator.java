@@ -6,50 +6,88 @@ import javafx.scene.paint.Color;
 
 /**
  * {@code TextCreator} è una classe concreta che implementa l'interfaccia {@link ShapeCreator}.
- *
- * <p>Si occupa della creazione di nuove istanze di {@link TextShape}, rappresentanti elementi di testo
- * posizionati nell'area di disegno.</p>
- *
- * <p>Fa parte del pattern <strong>Factory Method</strong>.</p>
+ * <p>
+ * Si occupa della creazione di nuove istanze di {@link TextShape}, che rappresentano
+ * elementi di testo posizionabili nell'area di disegno.
+ * <p>
+ * Questa classe fa parte del pattern <strong>Factory Method</strong>, permettendo di astrarre
+ * la creazione delle forme testuali dall'utilizzo specifico delle loro implementazioni.
  */
 public class TextCreator implements ShapeCreator {
 
-    // Campi interni per content e fontSize, con valori di default
-    private String content = "Testo di default"; // Puoi impostare un testo predefinito
-    private int fontSize = 16; // Puoi impostare una dimensione predefinita
+    /**
+     * Contenuto testuale da visualizzare nella forma {@code TextShape}.
+     */
+    private String content = "Testo di default";
+
+    /**
+     * Dimensione del font per la forma {@code TextShape}.
+     */
+    private int fontSize = 16;
 
     /**
      * Costruttore di default.
-     * I valori di content e fontSize sono inizializzati ai default specificati sopra.
-     * Possono essere modificati tramite i setter prima di chiamare createShape.
+     * <p>
+     * I valori predefiniti per {@code content} e {@code fontSize} possono essere modificati
+     * tramite i rispettivi setter prima della chiamata a {@link #createShape(double, double, double, double, Color, Color)}.
      */
     public TextCreator() {
-        // Nessuna logica specifica nel costruttore per questo approccio.
-        // I campi 'content' e 'fontSize' sono già inizializzati.
+        // Nessuna inizializzazione aggiuntiva necessaria.
     }
 
-    // Getter e Setter per content e fontSize, che il DrawingController utilizzerà
-    public void setContent(String content) {
-        this.content = content;
-    }
-
+    /**
+     * Restituisce il contenuto testuale attualmente impostato.
+     *
+     * @return il testo da visualizzare
+     */
     public String getContent() {
         return content;
     }
 
-    public void setFontSize(int fontSize) {
-        this.fontSize = fontSize;
+    /**
+     * Imposta il contenuto testuale da utilizzare nella forma creata.
+     *
+     * @param content il testo da visualizzare
+     */
+    public void setContent(String content) {
+        this.content = content;
     }
 
+    /**
+     * Restituisce la dimensione del font attualmente impostata.
+     *
+     * @return la dimensione del font
+     */
     public int getFontSize() {
         return fontSize;
     }
 
+    /**
+     * Imposta la dimensione del font da utilizzare nella forma creata.
+     *
+     * @param fontSize la dimensione del font
+     */
+    public void setFontSize(int fontSize) {
+        this.fontSize = fontSize;
+    }
 
+    /**
+     * Crea una nuova istanza di {@link TextShape} con le coordinate specificate e lo stile indicato.
+     * <p>
+     * Le coordinate {@code x1} e {@code y1} rappresentano la posizione iniziale del testo.
+     * Le coordinate {@code x2} e {@code y2} non sono utilizzate in questa implementazione ma sono richieste
+     * dall'interfaccia per uniformità con altri tipi di forme.
+     *
+     * @param x1          coordinata X del punto iniziale
+     * @param y1          coordinata Y del punto iniziale
+     * @param x2          ignorato
+     * @param y2          ignorato
+     * @param strokeColor colore del bordo del testo
+     * @param fillColor   ignorato (non applicabile al testo)
+     * @return una nuova istanza di {@code TextShape}
+     */
     @Override
     public ShapeInterface createShape(double x1, double y1, double x2, double y2, Color strokeColor, Color fillColor) {
-        // Il testo e la dimensione del font vengono presi dalle variabili di istanza
-        // di questa classe, che si presume siano state impostate prima della chiamata.
         return new TextShape(content, x1, y1, fontSize, strokeColor);
     }
 }

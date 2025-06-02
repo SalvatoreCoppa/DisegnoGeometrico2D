@@ -39,7 +39,7 @@ public class FileManager {
         }
 
         try (FileWriter writer = new FileWriter(file)) {
-            writer.write(new AdapterJson().Serialize(serializedShapes));
+            writer.write(new AdapterJson().serialize(serializedShapes));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -54,7 +54,7 @@ public class FileManager {
      * @return Lista di oggetti ShapeInterface deserializzati.
      */
     public List<ShapeInterface> loadFromFile(File file) {
-        return new AdapterJson().Deserialize(file);
+        return new AdapterJson().deserialize(file);
     }
 }
 
