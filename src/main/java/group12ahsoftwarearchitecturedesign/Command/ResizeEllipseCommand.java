@@ -3,15 +3,67 @@ package group12ahsoftwarearchitecturedesign.Command;
 import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
 
 /**
- * Comando per ridimensionare un'ellisse, aggiornando centro e raggi.
+ * Comando per ridimensionare un'ellisse, aggiornandone il centro e i raggi.
+ * <p>
+ * Questo comando permette anche di annullare l'operazione (undo),
+ * ripristinando i valori originali di centro e raggi.
  */
 public class ResizeEllipseCommand implements DrawingCommand {
 
+    /**
+     * L'ellisse da ridimensionare.
+     */
     private final EllipseShape ellipse;
 
-    private final double newCenterX, newCenterY, newRadiusX, newRadiusY;
-    private double oldCenterX, oldCenterY, oldRadiusX, oldRadiusY;
+    /**
+     * Nuova coordinata X del centro.
+     */
+    private final double newCenterX;
 
+    /**
+     * Nuova coordinata Y del centro.
+     */
+    private final double newCenterY;
+
+    /**
+     * Nuovo raggio sull'asse X.
+     */
+    private final double newRadiusX;
+
+    /**
+     * Nuovo raggio sull'asse Y.
+     */
+    private final double newRadiusY;
+
+    /**
+     * Coordinata X originale del centro.
+     */
+    private double oldCenterX;
+
+    /**
+     * Coordinata Y originale del centro.
+     */
+    private double oldCenterY;
+
+    /**
+     * Raggio originale sull'asse X.
+     */
+    private double oldRadiusX;
+
+    /**
+     * Raggio originale sull'asse Y.
+     */
+    private double oldRadiusY;
+
+    /**
+     * Costruttore del comando di ridimensionamento per un'ellisse.
+     *
+     * @param ellipse    l'ellisse da ridimensionare
+     * @param newCenterX nuova coordinata X del centro
+     * @param newCenterY nuova coordinata Y del centro
+     * @param newRadiusX nuovo raggio sull'asse X
+     * @param newRadiusY nuovo raggio sull'asse Y
+     */
     public ResizeEllipseCommand(EllipseShape ellipse, double newCenterX, double newCenterY, double newRadiusX, double newRadiusY) {
         this.ellipse = ellipse;
         this.newCenterX = newCenterX;
@@ -20,6 +72,9 @@ public class ResizeEllipseCommand implements DrawingCommand {
         this.newRadiusY = newRadiusY;
     }
 
+    /**
+     * Esegue il ridimensionamento dell'ellisse, salvando prima i valori originali.
+     */
     @Override
     public void execute() {
         oldCenterX = ellipse.getX();
@@ -34,6 +89,9 @@ public class ResizeEllipseCommand implements DrawingCommand {
         ellipse.updateNodePosition();
     }
 
+    /**
+     * Annulla il ridimensionamento, ripristinando i valori iniziali di centro e raggi.
+     */
     @Override
     public void undo() {
         ellipse.setX(oldCenterX);
