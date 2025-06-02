@@ -1242,5 +1242,4 @@ public class DrawingControllerTest extends ApplicationTest {
         assertSame(greenRect, lastRealRectangle, "Dopo undo il rettangolo verde dovrebbe tornare in primo piano.");
     }
 
-
 }
