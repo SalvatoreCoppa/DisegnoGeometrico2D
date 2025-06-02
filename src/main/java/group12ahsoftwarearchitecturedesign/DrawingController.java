@@ -7,19 +7,17 @@ import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Shape.TextShape;
 import group12ahsoftwarearchitecturedesign.Strategy.*;
 import javafx.application.Platform;
+import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
-import javafx.collections.ListChangeListener;
 
-import javafx.scene.image.ImageView;
 import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -27,14 +25,13 @@ import java.util.function.UnaryOperator;
 
 public class DrawingController implements Initializable {
 
-    private FileOperationManager fileOperationManager;
     private final CommandHistory commandHistory = new CommandHistory();
-    private DrawingModel model;
-
-    private TextCreator textCreator; // Istanza specifica di TextCreator
-    private int currentTextSize = 16; // default
     private final int MIN_TEXT_SIZE = 8;
     private final int MAX_TEXT_SIZE = 72;
+    private FileOperationManager fileOperationManager;
+    private DrawingModel model;
+    private TextCreator textCreator; // Istanza specifica di TextCreator
+    private int currentTextSize = 16; // default
     private boolean isGridOn = false;
 
     private Image gridOnIcon;
@@ -60,9 +57,11 @@ public class DrawingController implements Initializable {
     @FXML
     private TextField textInputField;
 
-    @FXML private Label rotateLabel;
+    @FXML
+    private Label rotateLabel;
 
-    @FXML private TextField rotateInputField;
+    @FXML
+    private TextField rotateInputField;
 
     @FXML
     private Button plusTextSizeButton;
@@ -293,7 +292,7 @@ public class DrawingController implements Initializable {
     public void createNewPolygon() {
         shapesLabel.setText("Polygon");
         textInputField.clear();
-        drawingManager.setDrawingStrategy(new PolygonStrategy( new PolygonCreator()));
+        drawingManager.setDrawingStrategy(new PolygonStrategy(new PolygonCreator()));
         toggleTextControls(false);
     }
 
@@ -546,8 +545,6 @@ public class DrawingController implements Initializable {
             // Ignorato: non è un numero valido (es. "4a")
         }
     }
-
-
 
 
     private void toggleFlipControls(boolean visible) {
