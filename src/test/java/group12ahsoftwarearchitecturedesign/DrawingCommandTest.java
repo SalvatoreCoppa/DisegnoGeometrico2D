@@ -35,11 +35,19 @@ public class DrawingCommandTest {
     void setUp() {
         model = new DrawingModel();
         controller = mock(DrawingController.class);
+
         shape = mock(ShapeInterface.class);
         when(shape.getStrokeColor()).thenReturn(originalStrokeColor);
         when(shape.getFillColor()).thenReturn(originalFillColor);
-        when(shape.getNode()).thenReturn(null); // necessario per i controlli interni
+        when(shape.getNode()).thenReturn(null);
+
+        shape2 = mock(ShapeInterface.class);
+        when(shape2.getStrokeColor()).thenReturn(originalStrokeColor);
+        when(shape2.getFillColor()).thenReturn(originalFillColor);
+        when(shape2.getNode()).thenReturn(null);
+
         model.addShape(shape);
+        model.addShape(shape2);
     }
 
     /**
