@@ -8,10 +8,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Risoluzione bug">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/DrawingManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/DrawingManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Strategy/PolygonStrategy.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Strategy/PolygonStrategy.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -35,12 +32,12 @@
     &quot;assignee&quot;: &quot;tonygraziosi13&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design.git&quot;,
-    &quot;accountId&quot;: &quot;1eb11081-103d-42ac-845f-c37dd4d1c2c4&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design.git",
+    "accountId": "edefb36f-852c-4674-989b-5d7182459800"
   }
-}</component>
+}]]></component>
   <component name="KubernetesApiPersistence">{}</component>
   <component name="KubernetesApiProvider">{
   &quot;isMigrated&quot;: true
@@ -121,6 +118,7 @@
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
     "last_opened_file_path": "C:/Users/utente/IdeaProjects/Group-12-AH-Software-Architecture-Design/src/main/java/group12ahsoftwarearchitecturedesign/Command",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -150,7 +148,7 @@
   <component name="RunManager" selected="Application.DisegnoGeometrico">
     <configuration name="DisegnoGeometrico" type="Application" factoryName="Application">
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DisegnoGeometrico" />
-      <module name="Group-12-AH-Software-Architecture-Design" />
+      <module name="DisegnoGeometrico" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -320,6 +318,7 @@
       <workItem from="1748765980993" duration="12979000" />
       <workItem from="1748861268980" duration="10690000" />
       <workItem from="1748875113800" duration="2143000" />
+      <workItem from="1748877496782" duration="444000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -634,15 +633,6 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="java-method">
-          <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java</url>
-          <line>31</line>
-          <properties class="group12ahsoftwarearchitecturedesign.DrawingController">
-            <option name="EMULATED" value="true" />
-            <option name="WATCH_EXIT" value="false" />
-          </properties>
-          <option name="timeStamp" value="21" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/LineShape.java</url>
           <line>60</line>
           <properties class="group12ahsoftwarearchitecturedesign.Shape.LineShape" method="updateNodePosition">
@@ -653,7 +643,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java</url>
-          <line>416</line>
+          <line>505</line>
           <properties class="group12ahsoftwarearchitecturedesign.Manager.SelectionManager" method="getSelectedShape">
             <option name="EMULATED" value="true" />
             <option name="WATCH_EXIT" value="false" />
@@ -662,12 +652,12 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/RotateCommand.java</url>
-          <line>26</line>
+          <line>52</line>
           <option name="timeStamp" value="30" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java</url>
-          <line>207</line>
+          <line>243</line>
           <option name="timeStamp" value="42" />
         </line-breakpoint>
       </breakpoints>
