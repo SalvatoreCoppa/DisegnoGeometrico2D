@@ -504,7 +504,7 @@ public class DrawingCommandTest {
      * </p>
      */
     @Test
-    public void testExecuteAndUndo() {
+    public void testBringToBackExecuteAndUndo() {
         assertEquals(shape, model.getShapes().get(0));
         assertEquals(shape2, model.getShapes().get(1));
         BringToBackCommand cmd = new BringToBackCommand(model, shape2);

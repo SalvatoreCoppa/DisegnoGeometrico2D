@@ -10,6 +10,7 @@ import group12ahsoftwarearchitecturedesign.Shape.AbstractShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Shape.TextShape;
 import group12ahsoftwarearchitecturedesign.Strategy.*;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
@@ -106,6 +107,8 @@ public class DrawingController implements Initializable {
 
     private ResizeManager resizeManager;
 
+    @FXML
+    private ScrollPane scrollPane;
 
     // === Inizializzazione ===
 
@@ -211,8 +214,30 @@ public class DrawingController implements Initializable {
         selectionManager.setResizeManager(resizeManager);
         setupModelListener();
         setupPolygonRightClickHandler();
+        configureScrollPane();
     }
 
+    private void configureScrollPane() {
+
+        double canvasWidth = 2000;  // Larghezza totale del canvas
+        double canvasHeight = 2000; // Altezza totale del canvas
+
+        anchorPane.setPrefWidth(canvasWidth);
+        anchorPane.setPrefHeight(canvasHeight);
+        anchorPane.setMinWidth(canvasWidth);
+        anchorPane.setMinHeight(canvasHeight);
+
+        Platform.runLater(() -> {
+
+            double hValue = 0.5;
+            double vValue = 0.5;
+
+            scrollPane.setHvalue(hValue);
+            scrollPane.setVvalue(vValue);
+        });
+
+        anchorPane.setStyle("-fx-background-color: white; -fx-border-color: lightgray;");
+    }
     // === Getter ===
 
     public CommandHistory getCommandHistory() {
