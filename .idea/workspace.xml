@@ -7,7 +7,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Risoluzione bug" />
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="prima review code">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -115,6 +118,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "git-widget-placeholder": "main",
     "last_opened_file_path": "C:/Users/utente/IdeaProjects/Group-12-AH-Software-Architecture-Design/src/main/java/group12ahsoftwarearchitecturedesign/Command",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -313,6 +317,7 @@
       <workItem from="1748677573210" duration="10419000" />
       <workItem from="1748765980993" duration="12979000" />
       <workItem from="1748861268980" duration="10690000" />
+      <workItem from="1748874442611" duration="1862000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -586,7 +591,23 @@
       <option name="project" value="LOCAL" />
       <updated>1748793445238</updated>
     </task>
-    <option name="localTasksCounter" value="35" />
+    <task id="LOCAL-00035" summary="Risoluzione STRETCH testo">
+      <option name="closed" value="true" />
+      <created>1748874515225</created>
+      <option name="number" value="00035" />
+      <option name="presentableId" value="LOCAL-00035" />
+      <option name="project" value="LOCAL" />
+      <updated>1748874515225</updated>
+    </task>
+    <task id="LOCAL-00036" summary="prima review code">
+      <option name="closed" value="true" />
+      <created>1748874740603</created>
+      <option name="number" value="00036" />
+      <option name="presentableId" value="LOCAL-00036" />
+      <option name="project" value="LOCAL" />
+      <updated>1748874740603</updated>
+    </task>
+    <option name="localTasksCounter" value="37" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -621,14 +642,16 @@
     <MESSAGE value="Fix bug su deselezione figura" />
     <MESSAGE value="Integrazione" />
     <MESSAGE value="Risoluzione bug" />
-    <option name="LAST_COMMIT_MESSAGE" value="Risoluzione bug" />
+    <MESSAGE value="Risoluzione STRETCH testo" />
+    <MESSAGE value="prima review code" />
+    <option name="LAST_COMMIT_MESSAGE" value="prima review code" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java</url>
-          <line>31</line>
+          <line>30</line>
           <properties class="group12ahsoftwarearchitecturedesign.DrawingController">
             <option name="EMULATED" value="true" />
             <option name="WATCH_EXIT" value="false" />
@@ -652,11 +675,6 @@
             <option name="WATCH_EXIT" value="false" />
           </properties>
           <option name="timeStamp" value="41" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/RotateCommand.java</url>
-          <line>26</line>
-          <option name="timeStamp" value="30" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java</url>

@@ -695,6 +695,8 @@ public class DrawingControllerTest extends ApplicationTest {
         assertEquals(Color.PURPLE, ellipse.getFill(), "Il colore del riempimento deve essere viola.");
     }
 
+
+    // SECONDO INCREMENTO
     /**
      * Verifica che l'operazione di "Undo" singola rimuova correttamente
      * l'ultima figura disegnata.
@@ -842,7 +844,7 @@ public class DrawingControllerTest extends ApplicationTest {
     }
 
 
-
+// TEST SUL FILE
 
     /**
      * Test che verifica l'apertura di un disegno da file tramite selezione manuale da file system.
