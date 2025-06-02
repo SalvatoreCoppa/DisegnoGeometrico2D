@@ -17,6 +17,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.paint.Color;
 
 import java.net.URL;
 import java.util.Optional;
@@ -105,7 +106,7 @@ public class DrawingController implements Initializable {
     private GridZoomManager gridZoomManager;
 
     @FXML
-    private Slider sliderZoom;
+    private Slider zoomSlider;
 
     @FXML
     private ScrollPane scrollPane;
@@ -120,7 +121,7 @@ public class DrawingController implements Initializable {
         fileOperationManager = new FileOperationManager(model);
         resizeManager = new ResizeManager(anchorPane, commandHistory, selectionManager);
         textCreator = new TextCreator();
-        gridZoomManager = new GridZoomManager(anchorPane, scrollPane, gridSlider, sliderZoom, model);
+        gridZoomManager = new GridZoomManager(anchorPane, scrollPane, gridSlider, zoomSlider, model);
         drawingManager.setupDrawingListener();
         selectionManager.setupContextMenuHandler();
         setupTextControls(); // Chiamata per inizializzare i controlli del testo
@@ -133,9 +134,9 @@ public class DrawingController implements Initializable {
         gridSlider.setVisible(false);
         gridSlider.setMin(3.0);
         gridSlider.setMax(15.0);
-        sliderZoom.setMin(1.0);
-        sliderZoom.setMax(2.0);
-        sliderZoom.setValue(1.0);
+        zoomSlider.setMin(1.0);
+        zoomSlider.setMax(2.0);
+        zoomSlider.setValue(1.0);
         // Listener per il bottone
         gridButton.setOnAction(event -> toggleGrid());
 
@@ -159,7 +160,6 @@ public class DrawingController implements Initializable {
 
         // Listener per la selezione della forma nel SelectionManager
         selectionManager.selectedShapeProperty().addListener((obs, oldVal, newVal) -> {
-            System.out.println("→ Listener attivato. newVal: " + newVal);
             toggleFlipControls(newVal != null);
             toggleTextControls(newVal instanceof TextShape);
             rotateInputField.setText("");
@@ -241,6 +241,7 @@ public class DrawingController implements Initializable {
 
         anchorPane.setStyle("-fx-background-color: white; -fx-border-color: lightgray;");
     }
+
     // === Getter ===
 
     public CommandHistory getCommandHistory() {
@@ -614,5 +615,14 @@ public class DrawingController implements Initializable {
             }
         });
     }
+
+    public void changeFillColor(Color color) {
+        selectionManager.changeFillColor(color);
+    }
+
+    public void changeStrokeColor(Color color) {
+        selectionManager.changeStrokeColor(color);
+    }
+
 
 }

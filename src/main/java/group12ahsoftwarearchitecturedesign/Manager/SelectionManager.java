@@ -602,4 +602,29 @@ public class SelectionManager {
         alert.setContentText(content);
         alert.showAndWait();
     }
+
+    public void changeFillColor(Color newColor) {
+        ShapeInterface selected = getSelectedShape();
+        if (selected != null) {
+            DrawingCommand cmd = new ChangeFillColorCommand(selected, newColor);
+            cmd.execute();
+            commandHistory.push(cmd);
+            if (selected.getNode() instanceof javafx.scene.shape.Shape s) {
+                s.setFill(newColor);
+            }
+        }
+    }
+
+    public void changeStrokeColor(Color newColor) {
+        ShapeInterface selected = getSelectedShape();
+        if (selected != null) {
+            DrawingCommand cmd = new ChangeStrokeColorCommand(selected, newColor);
+            cmd.execute();
+            commandHistory.push(cmd);
+            if (selected.getNode() instanceof javafx.scene.shape.Shape s) {
+                s.setStroke(newColor);
+            }
+        }
+    }
+
 }

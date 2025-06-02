@@ -50,14 +50,13 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.paint.Color?>
 <?import javafx.scene.shape.Ellipse?>
 <?import javafx.scene.shape.Line?>
 <?import javafx.scene.shape.Rectangle?>
 
-<?import javafx.scene.shape.Polygon?>
-<?import javafx.scene.layout.StackPane?>
 <VBox prefHeight="600.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="group12ahsoftwarearchitecturedesign.DrawingController">
     <children>
         <TabPane prefHeight="157.0" prefWidth="960.0" tabClosingPolicy="UNAVAILABLE">
@@ -102,7 +101,7 @@
                                                       </VBox>
                                                       <VBox>
                                                          <children>
-                                                            <Button fx:id="btnSelect" mnemonicParsing="false" onAction="#activateSelectionMode" style="-fx-background-color: transparent;">
+                                                            <Button fx:id="selectButton" mnemonicParsing="false" onAction="#activateSelectionMode" style="-fx-background-color: transparent;">
                                                                <graphic>
                                                                   <ImageView accessibleRole="BUTTON" disable="true" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" smooth="false">
                                                                      <image>
@@ -183,13 +182,11 @@
                                                             </Button>
                                                             <StackPane>
                                                                <children>
-                                                                  <Label fx:id="rotateLabel" alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Rotate" textAlignment="CENTER"
-                                                                         visible="true" managed="true" />
-                                                                  <TextField fx:id="rotateInputField" promptText="°" prefWidth="50"
-                                                                             visible="false" managed="false" onKeyReleased="#onRotateAngleChanged"/>
+                                                                  <Label fx:id="rotateLabel" alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" managed="true" opacity="0.75" text="Rotate" textAlignment="CENTER" visible="true" />
+                                                                  <TextField fx:id="rotateInputField" managed="false" onKeyReleased="#onRotateAngleChanged" prefWidth="50" promptText="°" visible="false" />
                                                                </children>
                                                             </StackPane>
-                                                            <Button fx:id="rotateArrowButton" text="▼" onAction="#toggleRotateInput" style="-fx-background-color: transparent;" />
+                                                            <Button fx:id="rotateArrowButton" onAction="#toggleRotateInput" style="-fx-background-color: transparent;" text="▼" />
                                                          </children>
                                                       </HBox>
                                                    </children>
@@ -452,7 +449,7 @@
                                                             <Label alignment="CENTER" graphicTextGap="6.0" layoutX="-11.0" opacity="0.75" prefHeight="31.0" prefWidth="47.0" text="Grid" textAlignment="CENTER" />
                                                          </children>
                                                       </Pane>
-                                                      <Slider fx:id="gridSlider" blockIncrement="0.125" majorTickUnit="0.125" max="3.0" min="2" minorTickCount="0" prefHeight="33.0" prefWidth="130.0" showTickMarks="true" snapToTicks="true" value="1">
+                                                      <Slider fx:id="gridSlider" blockIncrement="0.125" majorTickUnit="0.125" max="3.0" min="2" minorTickCount="0" prefHeight="34.0" prefWidth="132.0" showTickMarks="true" snapToTicks="true" value="1">
                                                          <padding>
                                                             <Insets left="9.0" top="9.0" />
                                                          </padding>
@@ -478,7 +475,7 @@
                                                             <Label alignment="BOTTOM_CENTER" graphicTextGap="6.0" layoutY="8.0" opacity="0.75" text="Zoom" textAlignment="CENTER" />
                                                          </children>
                                                       </Pane>
-                                                      <Slider fx:id="sliderZoom" blockIncrement="0.125" majorTickUnit="0.125" max="3.0" min="2" minorTickCount="0" prefHeight="33.0" prefWidth="115.0" showTickMarks="true" snapToTicks="true" value="1">
+                                                      <Slider fx:id="zoomSlider" blockIncrement="0.125" majorTickUnit="0.125" max="3.0" min="2" minorTickCount="0" prefHeight="33.0" prefWidth="115.0" showTickMarks="true" snapToTicks="true" value="1">
                                                          <padding>
                                                             <Insets left="9.0" top="9.0" />
                                                          </padding>
