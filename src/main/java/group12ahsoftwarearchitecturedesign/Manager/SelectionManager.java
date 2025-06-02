@@ -249,7 +249,6 @@ public class SelectionManager {
             if (e.getButton() == MouseButton.PRIMARY) {
                 Node clickedNode = e.getPickResult().getIntersectedNode();
 
-                System.out.println("Clicked node: " + clickedNode.getClass());
                 boolean clickedOnShape = model.getShapes().stream().anyMatch(shape -> {
                     Node current = clickedNode;
                     while (current != null) {
@@ -260,7 +259,6 @@ public class SelectionManager {
                 });
 
                 if (!clickedOnShape) {
-                    System.out.println("→ Click su vuoto: deselezione");
                     setSelectedShape(null);
                 }
 

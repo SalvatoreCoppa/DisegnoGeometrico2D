@@ -30,8 +30,8 @@ public class GridZoomManager {
     private final Slider gridSlider;
     private final Slider zoomSlider;
     private final DrawingModel model;
-    private Pane gridPane;
     private final DoubleProperty currentZoomLevel = new SimpleDoubleProperty(1.0);
+    private Pane gridPane;
     private double canvasLogicalWidth;
     private double canvasLogicalHeight;
 
@@ -96,8 +96,8 @@ public class GridZoomManager {
 
         if (zoomSlider != null) {
             zoomSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
-                currentZoomLevel.set(newVal.doubleValue());
-                updateAnchorPaneScaleAndScroll();
+                double scaleFactor = newVal.doubleValue();
+                updateZoom(scaleFactor);
             });
         }
 
@@ -242,8 +242,7 @@ public class GridZoomManager {
      * Questa funzione viene chiamata da setZoomLevel e viewportBoundsProperty listener.
      */
     public void updateAnchorPaneScaleAndScroll() {
-        anchorPane.setScaleX(currentZoomLevel.get());
-        anchorPane.setScaleY(currentZoomLevel.get());
+        updateAnchorPaneProperties();
 
         Platform.runLater(scrollPane::requestLayout);
 
@@ -278,8 +277,48 @@ public class GridZoomManager {
      */
     public void setZoomLevel(double zoomFactor) {
         currentZoomLevel.set(zoomFactor);
-        updateAnchorPaneScaleAndScroll();
+        updateZoom(zoomFactor);
+        updateAnchorPaneProperties();
     }
+
+    /**
+     * Applica lo zoom al contenuto dell'AnchorPane e aggiorna la posizione delle scrollbar
+     * per mantenere il centro della vista.
+     *
+     * @param scaleFactor Il fattore di scala da applicare.
+     */
+    private void updateZoom(double scaleFactor) {
+        Node content = anchorPane;
+        ScrollPane scrollPane = this.scrollPane;
+
+        Bounds viewportBounds = scrollPane.getViewportBounds();
+        Bounds contentBounds = content.getBoundsInParent();
+
+        double viewportCenterX = scrollPane.getHvalue() * (contentBounds.getWidth() - viewportBounds.getWidth()) + viewportBounds.getWidth() / 2;
+        double viewportCenterY = scrollPane.getVvalue() * (contentBounds.getHeight() - viewportBounds.getHeight()) + viewportBounds.getHeight() / 2;
+
+        content.setScaleX(scaleFactor);
+        content.setScaleY(scaleFactor);
+
+        Bounds newContentBounds = content.getBoundsInParent();
+
+        double newHValue = (viewportCenterX * scaleFactor - viewportBounds.getWidth() / 2) / (newContentBounds.getWidth() - viewportBounds.getWidth());
+        double newVValue = (viewportCenterY * scaleFactor - viewportBounds.getHeight() / 2) / (newContentBounds.getHeight() - viewportBounds.getHeight());
+
+        scrollPane.setHvalue(clamp(newHValue));
+        scrollPane.setVvalue(clamp(newVValue));
+    }
+
+    /**
+     * Limita un valore double a un intervallo compreso tra 0 e 1.
+     *
+     * @param value Il valore da limitare.
+     * @return Il valore compreso nell'intervallo [0, 1].
+     */
+    private double clamp(double value) {
+        return Math.max(0, Math.min(1, value));
+    }
+
 
     /**
      * Restituisce il gridPane. È necessario per il DrawingController per gestire il livello Z (Z-order).
