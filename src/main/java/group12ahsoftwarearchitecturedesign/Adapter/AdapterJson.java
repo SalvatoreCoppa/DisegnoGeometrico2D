@@ -42,7 +42,7 @@ public class AdapterJson implements TargetInterface {
      * @return Una stringa JSON formattata che rappresenta i dati forniti.
      */
     @Override
-    public String Serialize(List<Map<String, Object>> data) {
+    public String serialize(List<Map<String, Object>> data) {
         this.gson = new com.google.gson.GsonBuilder().setPrettyPrinting().create();
         return gson.toJson(data);
     }
@@ -73,7 +73,7 @@ public class AdapterJson implements TargetInterface {
      * @return Una {@code List<ShapeInterface>} contenente le forme ricostruite dal file JSON.
      */
     @Override
-    public List<ShapeInterface> Deserialize(File file) {
+    public List<ShapeInterface> deserialize(File file) {
         List<ShapeInterface> shapes = new ArrayList<>();
         try (FileReader reader = new FileReader(file)) {
             List<Map<String, Object>> data = new Gson().fromJson(reader,

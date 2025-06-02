@@ -5,9 +5,11 @@ import group12ahsoftwarearchitecturedesign.CommandHistory;
 import group12ahsoftwarearchitecturedesign.DrawingModel;
 import group12ahsoftwarearchitecturedesign.Shape.LineShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import group12ahsoftwarearchitecturedesign.Shape.TextShape;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Bounds;
+import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -17,32 +19,40 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.util.converter.IntegerStringConverter;
-import java.util.function.UnaryOperator;
-import javafx.scene.layout.VBox;
-import javafx.geometry.Insets;
-import group12ahsoftwarearchitecturedesign.Shape.TextShape;
-import group12ahsoftwarearchitecturedesign.Command.ResizeTextCommand;
 
 import java.io.InputStream;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
+/**
+ * Gestisce la selezione delle forme nel pannello di disegno,
+ * inclusa la visualizzazione del rettangolo di selezione, maniglie di ridimensionamento
+ * e menu contestuale per modifiche (colore, cancellazione, copia, ecc.).
+ */
 public class SelectionManager {
 
     private final AnchorPane anchorPane;
     private final DrawingModel model;
     private final DrawingManager drawingManager;
     private final CommandHistory commandHistory;
-
-    private ShapeInterface clipboard = null;
     private final ContextMenu contextMenu = new ContextMenu();
+    private final ObjectProperty<ShapeInterface> selectedShapeProperty = new SimpleObjectProperty<>();
+    private ShapeInterface clipboard = null;
     private Point2D lastRightClickPosition = new Point2D(0, 0);
     private ResizeManager resizeManager;
 
-    private final ObjectProperty<ShapeInterface> selectedShapeProperty = new SimpleObjectProperty<>();
-
+    /**
+     * Costruttore del SelectionManager.
+     *
+     * @param anchorPane     pannello principale dove vengono disegnate le forme
+     * @param model          modello dei dati che contiene le forme
+     * @param drawingManager gestore del disegno corrente
+     * @param commandHistory storico dei comandi per supportare undo/redo
+     */
     public SelectionManager(AnchorPane anchorPane, DrawingModel model, DrawingManager drawingManager, CommandHistory commandHistory) {
         this.anchorPane = anchorPane;
         this.model = model;
@@ -50,6 +60,11 @@ public class SelectionManager {
         this.commandHistory = commandHistory;
     }
 
+    /**
+     * Imposta le interazioni di selezione e trascinamento su un nodo.
+     *
+     * @param node nodo grafico rappresentante una forma
+     */
     public void configureShapeSelection(Node node) {
         node.setOnMouseMoved(e -> {
             if (drawingManager.getStrategy() == null) {
@@ -87,6 +102,13 @@ public class SelectionManager {
         enableDrag(node);
     }
 
+    /**
+     * Mostra il menu contestuale per una forma selezionata, con le relative azioni.
+     *
+     * @param shape   nodo su cui è stato fatto clic destro (può essere null)
+     * @param screenX coordinata X sullo schermo
+     * @param screenY coordinata Y sullo schermo
+     */
     private void showContextMenu(Node shape, double screenX, double screenY) {
         contextMenu.hide();
         contextMenu.getItems().clear();
@@ -187,6 +209,14 @@ public class SelectionManager {
         contextMenu.show(anchorPane, screenX, screenY);
     }
 
+    /**
+     * Crea un oggetto MenuItem con un'icona e azione associata.
+     *
+     * @param text     etichetta del menu
+     * @param iconPath percorso dell'icona
+     * @param action   azione da eseguire al clic
+     * @return elemento di menu pronto all'uso
+     */
     private MenuItem makeMenuItem(String text, String iconPath, Runnable action) {
         InputStream stream = getClass().getResourceAsStream(iconPath);
         ImageView icon;
@@ -204,6 +234,10 @@ public class SelectionManager {
         return item;
     }
 
+    /**
+     * Imposta l'handler per la gestione globale dei click sul pannello,
+     * utile per nascondere il menu contestuale o deselezionare.
+     */
     public void setupContextMenuHandler() {
         anchorPane.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
             if (e.getButton() == MouseButton.PRIMARY || e.getButton() == MouseButton.MIDDLE) {
@@ -258,6 +292,10 @@ public class SelectionManager {
         });
     }
 
+
+    /**
+     * Rimuove il rettangolo di selezione e le maniglie di ridimensionamento.
+     */
     public void removeSelectionRectangle() {
         anchorPane.getChildren().removeIf(node ->
                 node.getId() != null && (
@@ -267,11 +305,24 @@ public class SelectionManager {
         );
     }
 
+    /**
+     * Aggiunge le maniglie di ridimensionamento basandosi sul nodo selezionato.
+     *
+     * @param shape nodo grafico selezionato
+     */
     private void addResizeHandlesFromShape(Node shape) {
         Bounds bounds = shape.getBoundsInParent();
         addResizeHandles(bounds.getMinX(), bounds.getMinY(), bounds.getMaxX(), bounds.getMaxY());
     }
 
+    /**
+     * Aggiunge le maniglie di ridimensionamento a una posizione specifica.
+     *
+     * @param minX x minima
+     * @param minY y minima
+     * @param maxX x massima
+     * @param maxY y massima
+     */
     private void addResizeHandles(double minX, double minY, double maxX, double maxY) {
         double centerX = (minX + maxX) / 2;
         double centerY = (minY + maxY) / 2;
@@ -288,6 +339,11 @@ public class SelectionManager {
         );
     }
 
+    /**
+     * Mostra il rettangolo di selezione intorno alla forma attualmente selezionata.
+     *
+     * @param shape nodo della forma selezionata
+     */
     private void showSelectionRectangle(Node shape) {
         Bounds bounds = shape.getBoundsInParent();
 
@@ -311,6 +367,14 @@ public class SelectionManager {
         resizeManager.enableResizeHandles(selectionRect);
     }
 
+    /**
+     * Crea un rettangolino (handle) per il ridimensionamento della forma.
+     *
+     * @param centerX centro X dell'handle
+     * @param centerY centro Y dell'handle
+     * @param id      identificativo univoco per il tipo di handle
+     * @return oggetto Rectangle che rappresenta la maniglia
+     */
     private Rectangle createHandle(double centerX, double centerY, String id) {
         double size = 6;
         Rectangle handle = new Rectangle(centerX - size / 2, centerY - size / 2, size, size);
@@ -335,6 +399,11 @@ public class SelectionManager {
         return handle;
     }
 
+    /**
+     * Abilita il trascinamento di una forma selezionata tramite il mouse.
+     *
+     * @param shape nodo grafico della forma
+     */
     public void enableDrag(Node shape) {
         final double[] lastMouseX = new double[1];
         final double[] lastMouseY = new double[1];
@@ -396,6 +465,14 @@ public class SelectionManager {
         });
     }
 
+    /**
+     * Mostra un selettore di colore in popup per cambiare un colore.
+     *
+     * @param initialColor  colore iniziale
+     * @param onColorChosen callback da eseguire con il nuovo colore selezionato
+     * @param screenX       coordinata X dello schermo
+     * @param screenY       coordinata Y dello schermo
+     */
     private void showColorPickerPopup(Color initialColor, Consumer<Color> onColorChosen, double screenX, double screenY) {
         ColorPicker picker = new ColorPicker(initialColor);
         ContextMenu colorPopup = new ContextMenu();
@@ -410,14 +487,29 @@ public class SelectionManager {
         colorPopup.show(anchorPane.getScene().getWindow(), screenX, screenY);
     }
 
+    /**
+     * Imposta il gestore delle maniglie di ridimensionamento.
+     *
+     * @param resizeManager istanza del ResizeManager
+     */
     public void setResizeManager(ResizeManager resizeManager) {
         this.resizeManager = resizeManager;
     }
 
+    /**
+     * Restituisce la forma attualmente selezionata.
+     *
+     * @return forma selezionata
+     */
     public ShapeInterface getSelectedShape() {
         return selectedShapeProperty.get();
     }
 
+    /**
+     * Imposta la forma selezionata e aggiorna la visualizzazione.
+     *
+     * @param shape nuova forma selezionata
+     */
     public void setSelectedShape(ShapeInterface shape) {
         if (selectedShapeProperty.get() == shape) return; // Evita ricorsione infinita
 
@@ -431,16 +523,29 @@ public class SelectionManager {
         }
     }
 
+    /**
+     * Aggiorna il rettangolo di selezione in base alla forma attuale.
+     */
     public void updateSelectionRectangle() {
         if (selectedShapeProperty.get() != null) {
             showSelectionRectangle(selectedShapeProperty.get().getNode());
         }
     }
 
+    /**
+     * Restituisce la proprietà osservabile della forma selezionata.
+     *
+     * @return proprietà osservabile
+     */
     public ObjectProperty<ShapeInterface> selectedShapeProperty() {
         return selectedShapeProperty;
     }
 
+    /**
+     * Apre un popup per modificare la dimensione del font di una TextShape.
+     *
+     * @param textShape forma testuale da modificare
+     */
     private void openResizeFontDialog(TextShape textShape) {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Modifica dimensione caratteri");
@@ -484,6 +589,12 @@ public class SelectionManager {
     }
 
     // === Utility ===
+
+    /**
+     * Mostra un alert con un messaggio di errore.
+     *
+     * @param content testo dell'errore
+     */
     private void showAlert(String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Errore");

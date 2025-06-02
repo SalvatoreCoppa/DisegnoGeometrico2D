@@ -24,7 +24,7 @@ public interface TargetInterface {
      * @return Una stringa contenente i dati serializzati. Il formato esatto dipende
      * dall'implementazione (es. JSON, XML).
      */
-    String Serialize(List<Map<String, Object>> data);
+    String serialize(List<Map<String, Object>> data);
 
     /**
      * Deserializza i dati da un file e li converte in una lista di oggetti {@code ShapeInterface}.
@@ -34,5 +34,5 @@ public interface TargetInterface {
      * @param file Il file da cui leggere i dati serializzati.
      * @return Una {@code List<ShapeInterface>} contenente gli oggetti forma ricostruiti dal file.
      */
-    List<ShapeInterface> Deserialize(File file);
+    List<ShapeInterface> deserialize(File file);
 }
