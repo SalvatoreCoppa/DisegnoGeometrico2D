@@ -355,17 +355,14 @@ public class DrawingController implements Initializable {
                 if (result.get() == buttonTypeSave) {
                     boolean saved = fileOperationManager.saveDrawingToFile(anchorPane.getScene().getWindow());
                     if (saved) {
-                        fileOperationManager.createNewFile();
-                        anchorPane.getChildren().clear();
+                        resetCanvas();
                     }
                 } else if (result.get() == buttonTypeDontSave) {
-                    fileOperationManager.createNewFile();
-                    anchorPane.getChildren().clear();
+                    resetCanvas();
                 }
             }
         } else {
-            fileOperationManager.createNewFile();
-            anchorPane.getChildren().clear();
+            resetCanvas();
         }
     }
 
@@ -618,5 +615,19 @@ public class DrawingController implements Initializable {
         selectionManager.changeStrokeColor(color);
     }
 
+    private void resetCanvas() {
+        fileOperationManager.createNewFile();
 
+        var gridPane = gridZoomManager.getGridPane();
+        anchorPane.getChildren().removeIf(node -> node != gridPane);
+
+        model.getShapes().clear();
+        commandHistory.clear();
+
+        if (gridPane != null && !anchorPane.getChildren().contains(gridPane)) {
+            anchorPane.getChildren().add(0, gridPane);
+        } else if (gridPane != null) {
+            gridPane.toBack();
+        }
+    }
 }
