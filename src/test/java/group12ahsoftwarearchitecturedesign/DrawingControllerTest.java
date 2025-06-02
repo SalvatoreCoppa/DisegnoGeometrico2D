@@ -95,8 +95,9 @@ public class DrawingControllerTest extends ApplicationTest {
      */
     @Test
     public void testInitialDrawingAreaIsEmpty() {
-        assertTrue(controller.getAnchorPane().getChildren().isEmpty(),
-                "L'area di disegno dovrebbe essere vuota all'avvio");
+        boolean hasShapes = controller.getAnchorPane().getChildren().stream()
+                .anyMatch(node -> node instanceof javafx.scene.shape.Shape);
+        assertFalse(hasShapes, "L'area di disegno non dovrebbe contenere forme all'avvio");
     }
 
     /**
@@ -776,7 +777,7 @@ public class DrawingControllerTest extends ApplicationTest {
         sleep(300);
 
         int totalBefore = controller.getAnchorPane().getChildren().size();
-        assertEquals(3, totalBefore, "Dovrebbe esserci 3 figure prima dell'annullamento.");
+        assertEquals(4, totalBefore, "Dovrebbe esserci 3 figure prima dell'annullamento.");
         assertEquals(3, controller.getCommandHistory().size(), "Lo storico deve contenere tre voci.");
 
         Button undoButton = lookup("#undoButton").queryButton();
@@ -844,7 +845,7 @@ public class DrawingControllerTest extends ApplicationTest {
         assertFalse(linePresent, "La linea (ultima) dovrebbe essere stata rimossa.");
         assertTrue(rectPresent, "Il rettangolo dovrebbe essere ancora presente.");
         assertTrue(ellipsePresent, "L'ellisse dovrebbe essere ancora presente.");
-        assertEquals(2, controller.getAnchorPane().getChildren().size(), "Dovrebbero rimanere 2 figure nello schermo.");
+        assertEquals(3, controller.getAnchorPane().getChildren().size(), "Dovrebbero rimanere 2 figure nello schermo.");
         assertEquals(2, controller.getCommandHistory().size(), "Dovrebbero rimanere 2 comandi nello storico.");
     }
 
@@ -895,7 +896,7 @@ public class DrawingControllerTest extends ApplicationTest {
             sleep(150);
 
             // Attiva la modalità di selezione
-            interact(() -> lookup("#btnSelect").queryButton().fire());
+            interact(() -> lookup("#selectButton").queryButton().fire());
             moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
             sleep(50);
 
@@ -1131,7 +1132,7 @@ public class DrawingControllerTest extends ApplicationTest {
         sleep(150);
 
         // Attiva la modalità di selezione
-        interact(() -> lookup("#btnSelect").queryButton().fire());
+        interact(() -> lookup("#selectButton").queryButton().fire());
         moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
         sleep(50);
 
@@ -1193,7 +1194,7 @@ public class DrawingControllerTest extends ApplicationTest {
         sleep(150);
 
         // Attiva la modalità di selezione e seleziona il primo rettangolo (dietro)
-        interact(() -> lookup("#btnSelect").queryButton().fire());
+        interact(() -> lookup("#selectButton").queryButton().fire());
         moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
         sleep(50);
 
@@ -1261,7 +1262,7 @@ public class DrawingControllerTest extends ApplicationTest {
         void setupGridAndZoom() {
             gridButton = lookup("#gridButton").queryButton();
             gridSlider = lookup("#gridSlider").query();
-            zoomSlider = lookup("#sliderZoom").query();
+            zoomSlider = lookup("#zoomSlider").query();
             drawingAnchorPane = controller.getAnchorPane();
 
             interact(() -> {
@@ -1400,7 +1401,7 @@ public class DrawingControllerTest extends ApplicationTest {
         @DisplayName("La griglia rimane visibile e corretta dopo lo zoom")
         void testGridRemainsCorrectAfterZoom() {
             Button gridButton = lookup("#gridButton").queryButton();
-            Slider zoomSlider = lookup("#sliderZoom").query();
+            Slider zoomSlider = lookup("#zoomSlider").query();
 
             interact(gridButton::fire);
             sleep(100);

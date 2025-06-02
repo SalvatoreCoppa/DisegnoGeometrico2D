@@ -189,7 +189,6 @@ public class DrawingController implements Initializable {
                         .noneMatch(s -> s.getNode() == clickedNode);
 
                 if (clickedOutsideAnyShape) {
-                    System.out.println("→ Click su AnchorPane vuoto: clear selection");
                     selectionManager.setSelectedShape(null);
                 }
             }
@@ -382,8 +381,6 @@ public class DrawingController implements Initializable {
     public void undoAction() {
         DrawingCommand undoCmd = new UndoCommand(commandHistory);
         undoCmd.execute();
-        System.out.println("Undoing command: " + undoCmd.getClass().getSimpleName());
-
 
         var selected = selectionManager.getSelectedShape();
 
@@ -465,7 +462,6 @@ public class DrawingController implements Initializable {
     }
 
     private void toggleTextControls(boolean visible) {
-        System.out.println("toggleFlipControls: " + visible);
         textInputField.setVisible(visible);
         textInputField.clear();
         plusTextSizeButton.setVisible(visible);
@@ -549,8 +545,6 @@ public class DrawingController implements Initializable {
 
 
     private void toggleFlipControls(boolean visible) {
-        System.out.println("toggleFlipControls: " + visible);
-
         verticalFlipButton.setVisible(visible);
         verticalFlipLabel.setVisible(visible);
 
