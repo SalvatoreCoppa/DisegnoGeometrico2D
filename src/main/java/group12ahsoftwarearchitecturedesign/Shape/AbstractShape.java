@@ -174,7 +174,6 @@ public abstract class AbstractShape implements ShapeInterface {
     @Override
     public void setRotation(double angle) {
         Node node = getNode(); // assicurati che sia quello già mostrato
-        System.out.println("SetRotation on node: " + node + " in parent: " + node.getParent());
         node.setRotate(angle);
     }
 
