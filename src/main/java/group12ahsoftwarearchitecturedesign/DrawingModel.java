@@ -116,19 +116,6 @@ public class DrawingModel {
     }
 
     /**
-     * Modifica il contenuto testuale di una forma TextShape.
-     *
-     * @param textShape  La {@link TextShape} da modificare.
-     * @param newContent Il nuovo contenuto testuale.
-     */
-    public void changeTextContent(TextShape textShape, String newContent) {
-        if (textShape != null && shapes.contains(textShape)) {
-            textShape.setContent(newContent);
-            textShape.getNode(); // Assicura che il nodo grafico sia aggiornato
-        }
-    }
-
-    /**
      * Sposta una forma all'indice specificato nella lista delle forme.
      *
      * @param shape la forma da spostare

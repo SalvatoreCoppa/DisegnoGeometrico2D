@@ -67,10 +67,6 @@ public class TextShape extends AbstractShape implements SerializableShape {
         setPosition(centerX, centerY);
     }
 
-    public String getContent() {
-        return content;
-    }
-
     public void setContent(String content) {
         this.content = content;
         textNode.setText(content);
