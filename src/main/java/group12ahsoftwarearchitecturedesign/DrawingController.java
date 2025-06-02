@@ -2,26 +2,24 @@ package group12ahsoftwarearchitecturedesign;
 
 import group12ahsoftwarearchitecturedesign.Command.*;
 import group12ahsoftwarearchitecturedesign.Creator.*;
-import group12ahsoftwarearchitecturedesign.Manager.DrawingManager;
-import group12ahsoftwarearchitecturedesign.Manager.FileOperationManager;
-import group12ahsoftwarearchitecturedesign.Manager.ResizeManager;
-import group12ahsoftwarearchitecturedesign.Manager.SelectionManager;
-import group12ahsoftwarearchitecturedesign.Shape.AbstractShape;
+import group12ahsoftwarearchitecturedesign.Manager.*;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Shape.TextShape;
 import group12ahsoftwarearchitecturedesign.Strategy.*;
 import javafx.application.Platform;
-import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
+import javafx.collections.ListChangeListener;
 
+import javafx.scene.image.ImageView;
 import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -29,13 +27,14 @@ import java.util.function.UnaryOperator;
 
 public class DrawingController implements Initializable {
 
-    private final CommandHistory commandHistory = new CommandHistory();
-    private final int MIN_TEXT_SIZE = 8;
-    private final int MAX_TEXT_SIZE = 72;
     private FileOperationManager fileOperationManager;
+    private final CommandHistory commandHistory = new CommandHistory();
     private DrawingModel model;
+
     private TextCreator textCreator; // Istanza specifica di TextCreator
     private int currentTextSize = 16; // default
+    private final int MIN_TEXT_SIZE = 8;
+    private final int MAX_TEXT_SIZE = 72;
     private boolean isGridOn = false;
 
     private Image gridOnIcon;
@@ -61,11 +60,9 @@ public class DrawingController implements Initializable {
     @FXML
     private TextField textInputField;
 
-    @FXML
-    private Label rotateLabel;
+    @FXML private Label rotateLabel;
 
-    @FXML
-    private TextField rotateInputField;
+    @FXML private TextField rotateInputField;
 
     @FXML
     private Button plusTextSizeButton;
@@ -106,6 +103,11 @@ public class DrawingController implements Initializable {
 
     private ResizeManager resizeManager;
 
+    private GridZoomManager gridZoomManager;
+
+    @FXML
+    private Slider sliderZoom;
+
     @FXML
     private ScrollPane scrollPane;
 
@@ -119,7 +121,7 @@ public class DrawingController implements Initializable {
         fileOperationManager = new FileOperationManager(model);
         resizeManager = new ResizeManager(anchorPane, commandHistory, selectionManager);
         textCreator = new TextCreator();
-
+        gridZoomManager = new GridZoomManager(anchorPane, scrollPane, gridSlider, sliderZoom, model);
         drawingManager.setupDrawingListener();
         selectionManager.setupContextMenuHandler();
         setupTextControls(); // Chiamata per inizializzare i controlli del testo
@@ -130,7 +132,11 @@ public class DrawingController implements Initializable {
         // Imposta stato iniziale
         gridImageView.setImage(gridOffIcon);
         gridSlider.setVisible(false);
-
+        gridSlider.setMin(3.0);
+        gridSlider.setMax(15.0);
+        sliderZoom.setMin(1.0);
+        sliderZoom.setMax(2.0);
+        sliderZoom.setValue(1.0);
         // Listener per il bottone
         gridButton.setOnAction(event -> toggleGrid());
 
@@ -190,6 +196,18 @@ public class DrawingController implements Initializable {
             }
         });
 
+        rotateInputField.setTextFormatter(createAngleFormatter());
+        rotateInputField.setOnKeyReleased(this::onRotateAngleChanged);
+
+
+        selectionManager.setupContextMenuHandler();
+        selectionManager.setResizeManager(resizeManager);
+        setupModelListener();
+        setupPolygonRightClickHandler();
+        configureScrollPane();
+    }
+
+    private TextFormatter<String> createAngleFormatter() {
         UnaryOperator<TextFormatter.Change> filter = change -> {
             String newText = change.getControlNewText();
             if (newText.isEmpty() || newText.equals("-")) return change;
@@ -201,25 +219,12 @@ public class DrawingController implements Initializable {
             }
             return null;
         };
-
-        TextFormatter<String> formatter = new TextFormatter<>(filter);
-        rotateInputField.setTextFormatter(formatter);
-
-// Chiama onRotateAngleChanged ad ogni tasto premuto
-        rotateInputField.setOnKeyReleased(this::onRotateAngleChanged);
-
-
-        selectionManager.setupContextMenuHandler();
-        selectionManager.setResizeManager(resizeManager);
-        setupModelListener();
-        setupPolygonRightClickHandler();
-        configureScrollPane();
+        return new TextFormatter<>(filter);
     }
 
     private void configureScrollPane() {
-
-        double canvasWidth = 2000;  // Larghezza totale del canvas
-        double canvasHeight = 2000; // Altezza totale del canvas
+        double canvasWidth = 2000;
+        double canvasHeight = 2000;
 
         anchorPane.setPrefWidth(canvasWidth);
         anchorPane.setPrefHeight(canvasHeight);
@@ -276,7 +281,7 @@ public class DrawingController implements Initializable {
 
         textInputField.clear();
 
-        // Imposta i valori iniziali nel TextCreator
+
         textCreator.setContent(textInputField.getText());
         textCreator.setFontSize(currentTextSize);
 
@@ -288,7 +293,7 @@ public class DrawingController implements Initializable {
     public void createNewPolygon() {
         shapesLabel.setText("Polygon");
         textInputField.clear();
-        drawingManager.setDrawingStrategy(new PolygonStrategy(new PolygonCreator()));
+        drawingManager.setDrawingStrategy(new PolygonStrategy( new PolygonCreator()));
         toggleTextControls(false);
     }
 
@@ -306,6 +311,13 @@ public class DrawingController implements Initializable {
                 anchorPane.getChildren().setAll(
                         model.getShapes().stream().map(ShapeInterface::getNode).toList()
                 );
+            }
+            if (gridZoomManager != null && gridZoomManager.getGridPane() != null) {
+                if (!anchorPane.getChildren().contains(gridZoomManager.getGridPane())) {
+                    anchorPane.getChildren().add(0, gridZoomManager.getGridPane());
+                } else {
+                    gridZoomManager.getGridPane().toBack();
+                }
             }
             for (ShapeInterface shape : model.getShapes()) {
                 selectionManager.configureShapeSelection(shape.getNode());
@@ -356,12 +368,6 @@ public class DrawingController implements Initializable {
             fileOperationManager.createNewFile();
             anchorPane.getChildren().clear();
         }
-    }
-
-    private void clearModelAndView() {
-        model.getShapes().clear();  // Pulisce il modello
-        anchorPane.getChildren().clear();  // Pulisce la vista (AnchorPane)
-        selectionManager.removeSelectionRectangle(); // Rimuovi eventuali selezioni
     }
 
     @FXML
@@ -477,6 +483,7 @@ public class DrawingController implements Initializable {
             gridImageView.setImage(gridOffIcon);
             gridSlider.setVisible(false);
         }
+        gridZoomManager.toggleGrid(isGridOn);
     }
 
     @FXML
@@ -518,25 +525,29 @@ public class DrawingController implements Initializable {
         if (selected == null) return;
 
         String text = rotateInputField.getText();
-        if (text == null || text.isEmpty() || text.equals("-")) return;
+        if (text == null || text.isBlank()) return;
+
+        if (!text.matches("-?\\d{1,3}(\\.\\d+)?")) return;
 
         try {
             double newAngle = Double.parseDouble(text);
-            double oldAngle = selected.getRotation();
+            if (newAngle < -360 || newAngle > 360) return;
 
-            if (oldAngle != newAngle) {
+            double oldAngle = selected.getRotation();
+            if (Double.compare(oldAngle, newAngle) != 0) {
                 RotateCommand command = new RotateCommand(selected, oldAngle, newAngle);
                 command.execute();
                 commandHistory.push(command);
 
-                // 🔄 Aggiorna il rettangolo di selezione visivamente
                 selectionManager.updateSelectionRectangle();
-
-                System.out.println("🔁 Rotate: " + oldAngle + "° → " + newAngle + "°");
             }
+
         } catch (NumberFormatException ignored) {
+            // Ignorato: non è un numero valido (es. "4a")
         }
     }
+
+
 
 
     private void toggleFlipControls(boolean visible) {
@@ -579,7 +590,6 @@ public class DrawingController implements Initializable {
     private void setupPolygonRightClickHandler() {
         anchorPane.setOnMouseClicked(event -> {
             if (drawingManager.getStrategy() instanceof PolygonStrategy polygonStrategy) {
-
                 Optional<ShapeInterface> result = polygonStrategy.handleMouseClick(
                         event.getX(),
                         event.getY(),
