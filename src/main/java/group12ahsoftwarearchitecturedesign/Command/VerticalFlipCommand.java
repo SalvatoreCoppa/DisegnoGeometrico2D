@@ -1,7 +1,5 @@
 package group12ahsoftwarearchitecturedesign.Command;
 
-
-import group12ahsoftwarearchitecturedesign.Shape.AbstractShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 
 public class VerticalFlipCommand implements DrawingCommand {

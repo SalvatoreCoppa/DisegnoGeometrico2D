@@ -57,6 +57,12 @@ public class AdapterJson implements TargetInterface {
         }
     }
 
+    private void applyCommonAttributes(ShapeInterface shape, Map<String, Object> map) {
+        shape.setRotation(getDouble(map, "rotation", 0));
+        shape.getNode().setScaleX(getDouble(map, "scaleX", 1));
+        shape.getNode().setScaleY(getDouble(map, "scaleY", 1));
+    }
+
     /**
      * Deserializza i dati da un file JSON e li converte in una lista di oggetti {@code ShapeInterface}.
      * Il metodo legge il file JSON, lo trasforma in una lista di mappe e poi, per ogni mappa,
@@ -86,10 +92,7 @@ public class AdapterJson implements TargetInterface {
                         Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
                         Color fill = Color.valueOf((String) shapeMap.get("fillColor"));
                         ShapeInterface shape = rectCreator.createShape(x, y, width, height, stroke, fill);
-                        shape.setRotation(getDouble(shapeMap, "rotation", 0));
-                        shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
-                        shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
-
+                        applyCommonAttributes(shape, shapeMap);
                         shapes.add(shape);
                     }
 
@@ -102,10 +105,7 @@ public class AdapterJson implements TargetInterface {
                         Color stroke = Color.valueOf((String) shapeMap.get("strokeColor"));
                         Color fill = Color.valueOf((String) shapeMap.get("fillColor"));
                         ShapeInterface shape = ellipseCreator.createShape(centerX, centerY, radiusX, radiusY, stroke, fill);
-                        shape.setRotation(getDouble(shapeMap, "rotation", 0));
-                        shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
-                        shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
-
+                        applyCommonAttributes(shape, shapeMap);
                         shapes.add(shape);
                     }
 
@@ -133,10 +133,7 @@ public class AdapterJson implements TargetInterface {
 
                         ShapeInterface shape = new TextShape(content, x, y, fontSize, stroke);
 
-                        shape.setRotation(getDouble(shapeMap, "rotation", 0));
-                        shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
-                        shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
-
+                        applyCommonAttributes(shape, shapeMap);
                         shapes.add(shape);
                     }
 
@@ -154,10 +151,7 @@ public class AdapterJson implements TargetInterface {
 
                         ShapeInterface shape = polygonCreator.createPolygonShape(points, stroke, fill);
 
-                        // Uniformità con le altre forme
-                        shape.setRotation(getDouble(shapeMap, "rotation", 0));
-                        shape.getNode().setScaleX(getDouble(shapeMap, "scaleX", 1));
-                        shape.getNode().setScaleY(getDouble(shapeMap, "scaleY", 1));
+                        applyCommonAttributes(shape, shapeMap);
 
                         shapes.add(shape);
                     }

@@ -171,9 +171,11 @@ public class SelectionManager {
                     });
 
                     if (shapeObj instanceof TextShape textShape) {
-                        MenuItem resizeFontItem = makeMenuItem("Modifica dimensione caratteri", "/img/changetext.png", () -> {
-                            openResizeFontDialog(textShape);
-                        });
+                        MenuItem resizeFontItem = makeMenuItem(
+                                "Modifica dimensione caratteri",
+                                "/img/changetext.png",
+                                () -> openResizeFontDialog(textShape)
+                        );
                         contextMenu.getItems().add(resizeFontItem);
                     }
 
@@ -469,10 +471,10 @@ public class SelectionManager {
                         updateSelectionRectangle();
                         commandHistory.push(cmd);
                     } else {
-                        showAlert(Alert.AlertType.ERROR, "Errore", "Inserisci una dimensione valida tra 8 e 72.");
+                        showAlert("Inserisci una dimensione valida tra 8 e 72.");
                     }
                 } catch (NumberFormatException ex) {
-                    showAlert(Alert.AlertType.ERROR, "Errore", "Valore non numerico.");
+                    showAlert("Valore non numerico.");
                 }
             }
             return null;
@@ -482,9 +484,9 @@ public class SelectionManager {
     }
 
     // === Utility ===
-    private void showAlert(Alert.AlertType type, String title, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
+    private void showAlert(String content) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Errore");
         alert.setHeaderText(null);
         alert.setContentText(content);
         alert.showAndWait();

@@ -14,9 +14,7 @@ public class TextShape extends AbstractShape implements SerializableShape {
     private int fontSize;
     private String content;
 
-    private double scaleX = 1.0;
-    private double scaleY = 1.0;
-    private double rotation = 0.0;
+
 
     public TextShape(String content, double x, double y, int fontSize, Color strokeColor) {
         super(x, y, strokeColor, null);
@@ -25,7 +23,7 @@ public class TextShape extends AbstractShape implements SerializableShape {
         this.textNode = new Text(x, y, content);
         this.textNode.setFill(strokeColor);
         this.textNode.setFont(new Font("SansSerif", fontSize));
-        applyTransforms();
+
     }
 
     @Override
@@ -38,58 +36,6 @@ public class TextShape extends AbstractShape implements SerializableShape {
     protected void updateNodePosition() {
         textNode.setX(getX());
         textNode.setY(getY());
-    }
-
-    private void applyTransforms() {
-        textNode.setScaleX(scaleX);
-        textNode.setScaleY(scaleY);
-        textNode.setRotate(rotation);
-    }
-
-    // Override rotazione
-    @Override
-    public void setRotation(double angle) {
-        this.rotation = angle;
-        applyTransforms();
-    }
-
-    @Override
-    public double getRotation() {
-        return rotation;
-    }
-
-    // Override scala
-    @Override
-    public void setScaleX(double scaleX) {
-        this.scaleX = scaleX;
-        applyTransforms();
-    }
-
-    @Override
-    public double getScaleX() {
-        return scaleX;
-    }
-
-    @Override
-    public void setScaleY(double scaleY) {
-        this.scaleY = scaleY;
-        applyTransforms();
-    }
-
-    @Override
-    public double getScaleY() {
-        return scaleY;
-    }
-
-    // Flip coerenti
-    @Override
-    public void flipHorizontal() {
-        setScaleY(getScaleY() * -1);
-    }
-
-    @Override
-    public void flipVertical() {
-        setScaleX(getScaleX() * -1);
     }
 
     @Override
