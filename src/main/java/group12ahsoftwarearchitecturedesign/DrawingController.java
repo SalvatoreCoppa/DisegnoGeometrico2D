@@ -17,6 +17,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.paint.Color;
 
 import java.net.URL;
 import java.util.Optional;
@@ -614,5 +615,14 @@ public class DrawingController implements Initializable {
             }
         });
     }
+
+    public void changeFillColor(Color color) {
+        selectionManager.changeFillColor(color);
+    }
+
+    public void changeStrokeColor(Color color) {
+        selectionManager.changeStrokeColor(color);
+    }
+
 
 }

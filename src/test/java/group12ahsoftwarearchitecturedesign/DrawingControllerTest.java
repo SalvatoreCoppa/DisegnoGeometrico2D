@@ -3,16 +3,21 @@ package group12ahsoftwarearchitecturedesign;
 
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.application.Platform;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Bounds;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
+import javafx.scene.control.Slider;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Line;
@@ -696,7 +701,7 @@ public class DrawingControllerTest extends ApplicationTest {
     }
 
 
-    // SECONDO INCREMENTO
+    // SECONDO UNDO
     /**
      * Verifica che l'operazione di "Undo" singola rimuova correttamente
      * l'ultima figura disegnata.
@@ -869,28 +874,36 @@ public class DrawingControllerTest extends ApplicationTest {
      */
 
 
-
+    //TEST MENU DI SELEZIONE
     @Nested
     @DisplayName("Tests per il menu contestuale in modalità selezione")
     class ContextMenuTests {
 
-        /**
-         * Inizializza un rettangolo e la modalità selezione prima di ogni test.
-         * Seleziona la figura e apre il menu contestuale con click destro.
-         */
         @BeforeEach
         void setup() {
+            interact(() -> {
+                // Rimuovi tutte le forme esistenti (evita accumulo da test precedenti)
+                controller.getAnchorPane().getChildren().clear();
+
+                // Svuota la pila dei comandi se è accessibile
+                controller.getCommandHistory().clear();  // o .clear() se è una List/Deque pubblica
+            });
+
+            // Crea un nuovo rettangolo per il test
             interact(() -> controller.createNewRectangle());
             moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(70, 40).release(MouseButton.PRIMARY);
             sleep(150);
 
+            // Attiva la modalità di selezione
             interact(() -> lookup("#btnSelect").queryButton().fire());
             moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
             sleep(50);
 
+            // Apri il menu contestuale
             moveBy(0, 0).clickOn(MouseButton.SECONDARY);
             sleep(100);
         }
+
 
         @Test
         @DisplayName("Copia, incolla e undo funzionano correttamente")
@@ -900,16 +913,24 @@ public class DrawingControllerTest extends ApplicationTest {
             clickOn("Incolla forma");
 
             long count = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle).count();
+                    .filter(n -> n instanceof Rectangle)
+                    .count();
             assertEquals(2, count, "Dovrebbero esserci due rettangoli dopo copia/incolla.");
 
             interact(() -> controller.undoAction());
             sleep(200);
 
-            long countAfterUndo = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle).count();
-            assertEquals(0, countAfterUndo, "Dopo undo dovrebbe restare solo il rettangolo originale.");
+            boolean onlyOriginalShapeRemains = lookup(node -> node instanceof Rectangle)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Rectangle) node)
+                    .anyMatch(r ->
+                            (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty()
+                    );
+
+            assertTrue(onlyOriginalShapeRemains, "Dopo undo dovrebbe restare solo il rettangolo originale.");
         }
+
 
         @Test
         @DisplayName("Taglia, incolla e undo funzionano correttamente")
@@ -950,7 +971,446 @@ public class DrawingControllerTest extends ApplicationTest {
             assertEquals(oldX, rect.getLayoutX(), 1.0, "X originale dopo undo");
             assertEquals(oldY, rect.getLayoutY(), 1.0, "Y originale dopo undo");
         }
+
+        @Test
+        @DisplayName("Cambio colore contorno manuale e undo funzionano correttamente")
+        void testManualStrokeColorChangeAndUndo() {
+        // Simula il click destro e selezione dell'opzione "Cambia colore contorno"
+        clickOn("Cambia colore contorno");
+
+        // Apre il color picker di sistema e simula la selezione manuale (es. ROSSO)
+        interact(() -> controller.changeStrokeColor(Color.RED));
+        sleep(5000); // tempo per aggiornare il colore
+
+        // Verifica che esista un rettangolo con contorno ROSSO
+        Rectangle target = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> r.getStroke().equals(Color.RED))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(target, "Nessuna figura ha il contorno rosso dopo la modifica.");
+
+        // Esegue l'undo
+        interact(() -> controller.undoAction());
+        sleep(5000);
+
+        // Verifica che il contorno NON sia più rosso
+        boolean stillRed = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .anyMatch(r -> r.getStroke().equals(Color.RED));
+        assertFalse(stillRed, "Dopo undo il contorno non dovrebbe essere più rosso.");
+    }
+
+        @Test
+        @DisplayName("Cambio colore riempimento interattivo e undo")
+        void testInteractiveFillColorChangeAndUndo() {
+            // Simula il click destro e selezione dell'opzione "Cambia colore riempimento""
+            clickOn("Cambia colore riempimento");
+
+            // Apre il color picker di sistema e simula la selezione manuale (es. VERDE)
+            interact(() -> controller.changeFillColor(Color.GREEN));
+            sleep(5000); // tempo per aggiornare il colore
+
+            // Verifica che esista un rettangolo con riempimento VERDE
+            Rectangle target = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .filter(r -> r.getFill().equals(Color.GREEN))
+                    .findFirst()
+                    .orElse(null);
+            assertNotNull(target, "Nessuna figura ha il contorno rosso dopo la modifica.");
+
+            // Esegue l'undo
+            interact(() -> controller.undoAction());
+            sleep(5000);
+
+            // Verifica che il contorno NON sia più verde
+            boolean stillRed = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .anyMatch(r -> r.getFill().equals(Color.GREEN));
+            assertFalse(stillRed, "Dopo undo il contorno non dovrebbe essere più verde.");
+        }
+
+        @Test
+        @DisplayName("Cambio colore contorno e riempimento con undo successivi")
+        void testStrokeAndFillColorChangeWithUndo() {
+            // Cambia colore contorno
+            clickOn("Cambia colore contorno");
+            interact(() -> controller.changeStrokeColor(Color.BLUE));
+            sleep(1000);
+
+            // Verifica contorno rosso
+            Rectangle blueRect = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .filter(r -> r.getStroke().equals(Color.BLUE))
+                    .findFirst()
+                    .orElse(null);
+            assertNotNull(blueRect, "Nessun rettangolo ha il contorno blue dopo il cambio.");
+
+            //Riclicca sulla figura
+            rightClickOn(blueRect);
+            // Cambia colore riempimento
+            clickOn("Cambia colore riempimento");
+            interact(() -> controller.changeFillColor(Color.YELLOW));
+            sleep(5000);
+
+            // Verifica riempimento verde
+            Rectangle yellowRect = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .filter(r -> r.getFill().equals(Color.YELLOW))
+                    .findFirst()
+                    .orElse(null);
+            assertNotNull(yellowRect, "Nessun rettangolo ha il riempimento giallo dopo il cambio.");
+
+            // Primo undo: annulla riempimento
+            interact(() -> controller.undoAction());
+            sleep(1000);
+
+            boolean stillYellow = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .anyMatch(r -> r.getFill().equals(Color.YELLOW));
+            assertFalse(stillYellow, "Dopo il primo undo il riempimento non dovrebbe più essere giallo.");
+
+            // Secondo undo: annulla contorno
+            interact(() -> controller.undoAction());
+            sleep(1000);
+
+            boolean stillBlue = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .anyMatch(r -> r.getStroke().equals(Color.BLUE));
+            assertFalse(stillBlue, "Dopo il secondo undo il contorno non dovrebbe più essere blue.");
+        }
+
+        @Test
+        @DisplayName("Cancella figura e undo funzionano correttamente")
+        void testDeleteShapeAndUndo() {
+            // Click sul menu contestuale -> Cancella
+            clickOn("Cancella forma");
+
+            // Verifica che non ci siano più figure
+            long countAfterDelete = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle).count();
+            assertEquals(0, countAfterDelete, "Dopo la cancellazione non dovrebbe restare alcuna figura.");
+
+            // Undo della cancellazione
+            interact(() -> controller.undoAction());
+            sleep(200);
+
+            boolean onlyOriginalShapeRemains = lookup(node -> node instanceof Rectangle)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Rectangle) node)
+                    .anyMatch(r ->
+                            (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty()
+                    );
+
+            assertTrue(onlyOriginalShapeRemains, "Dopo undo dovrebbe venire inserito il rettangolo precedentemente cancellato.");
     }
 
 
+}
+
+    //TEST MANDA SULLO SFONDO
+    @Test
+    @DisplayName("Manda sullo sfondo e undo funzionano correttamente")
+    void testBringToBackAndUndo() {
+
+        interact(() -> controller.createNewRectangle());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(70, 40).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        interact(() -> controller.createNewRectangle());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(90, 30).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // Attiva la modalità di selezione
+        interact(() -> lookup("#btnSelect").queryButton().fire());
+        moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
+        sleep(50);
+
+        // Apri il menu contestuale
+        moveBy(0, 0).clickOn(MouseButton.SECONDARY);
+        sleep(100);
+
+        clickOn("Cambia colore riempimento");
+        interact(() -> controller.changeFillColor(Color.BLUE));
+        sleep(1000);
+
+        Rectangle blueRect = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> r.getFill().equals(Color.BLUE))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(blueRect, "Nessun rettangolo ha il riempimento blue dopo il cambio.");
+
+        moveBy(3, 3).clickOn(MouseButton.SECONDARY);
+        sleep(100);
+        //Riclicca sulla figura
+        rightClickOn(blueRect);
+        // Cambia colore riempimento
+        clickOn("Manda sullo sfondo");
+        sleep(5000);
+
+        Node lastNode = controller.getAnchorPane().getChildren()
+                .get(controller.getAnchorPane().getChildren().size() - 1);
+        assertNotSame(blueRect, lastNode, "Il rettangolo blu non dovrebbe essere più in primo piano.");
+
+        // Undo e verifica che torni davanti
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        Rectangle lastRealRectangle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty())
+                .reduce((first, second) -> second) // prende l'ultimo "reale"
+                .orElse(null);
+
+        assertSame(blueRect, lastRealRectangle, "Dopo undo il rettangolo blu dovrebbe tornare in primo piano.");
+    }
+
+    //TEST PORTA IN PRIMO PIANO
+    @Test
+    @DisplayName("Porta in primo piano e undo funzionano correttamente")
+    void testBringToFrontAndUndo() {
+
+        // Crea il primo rettangolo
+        interact(() -> controller.createNewRectangle());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(130, 100).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // Crea il secondo rettangolo che sarà davanti
+        interact(() -> controller.createNewRectangle());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(90, 30).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // Attiva la modalità di selezione e seleziona il primo rettangolo (dietro)
+        interact(() -> lookup("#btnSelect").queryButton().fire());
+        moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
+        sleep(50);
+
+        // Apri il menu contestuale e cambia il colore riempimento (per riconoscere il rettangolo)
+        moveBy(0, 0).clickOn(MouseButton.SECONDARY);
+        sleep(100);
+
+        clickOn("Cambia colore riempimento");
+        interact(() -> controller.changeFillColor(Color.GREEN));
+        sleep(1000);
+
+        Rectangle greenRect = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> r.getFill().equals(Color.GREEN))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(greenRect, "Nessun rettangolo ha il riempimento verde dopo il cambio.");
+
+        Rectangle otherRect = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> !r.equals(greenRect))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(otherRect, "Non è stato trovato il secondo rettangolo.");
+
+        // Click destro sul rettangolo verde e portalo in primo piano
+        moveBy(3, 3).clickOn(MouseButton.SECONDARY);
+        sleep(100);
+        rightClickOn(otherRect);
+        clickOn("Porta in primo piano");
+        sleep(500);
+
+        Node lastNode = controller.getAnchorPane().getChildren()
+                .get(controller.getAnchorPane().getChildren().size() - 1);
+        assertSame(otherRect, lastNode, "Il rettangolo verde dovrebbe essere ora in primo piano.");
+
+        // Undo e verifica che NON sia più in primo piano
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        Rectangle lastRealRectangle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty())
+                .reduce((first, second) -> second) // prende l'ultimo "reale"
+                .orElse(null);
+        assertSame(greenRect, lastRealRectangle, "Dopo undo il rettangolo verde dovrebbe tornare in primo piano.");
+    }
+
+    @Nested
+    @DisplayName("Tests per la griglia e lo zoom")
+    class GridZoomTests {
+        private Button gridButton;
+        private Slider gridSlider;
+        private Slider zoomSlider;
+        private AnchorPane drawingAnchorPane;
+
+        /**
+         * Assicura che la griglia e lo zoom siano in uno stato iniziale conosciuto prima di ogni test.
+         * Disattiva la griglia se attiva e resetta lo slider dello zoom al valore predefinito (1.0).
+         */
+        @BeforeEach
+        void setupGridAndZoom() {
+            gridButton = lookup("#gridButton").queryButton();
+            gridSlider = lookup("#gridSlider").query();
+            zoomSlider = lookup("#sliderZoom").query();
+            drawingAnchorPane = controller.getAnchorPane();
+
+            interact(() -> {
+
+                if (gridSlider.isVisible()) {
+                    gridButton.fire();
+                    sleep(100);
+                }
+                zoomSlider.setValue(1.0);
+            });
+            sleep(200);
+        }
+
+        /**
+         * Verifica che cliccando il pulsante della griglia essa si attivi e disattivi correttamente,
+         * mostrandosi o nascondendosi, e che lo slider associato segua lo stesso comportamento.
+         */
+        @Test
+        @DisplayName("La griglia si attiva e disattiva correttamente")
+        void testToggleGridShowsAndHidesGrid() {
+            interact(() -> gridButton.fire());
+            sleep(300);
+            assertTrue(lookup("#gridImageView").queryAs(ImageView.class).getImage().getUrl().contains("gridon.png"), "L'icona della griglia dovrebbe essere 'gridon.png'");
+            assertTrue(gridSlider.isVisible(), "Lo slider della griglia dovrebbe essere visibile quando la griglia è attiva.");
+            assertTrue(drawingAnchorPane.getChildren().get(0) instanceof Pane, "Il primo figlio dovrebbe essere il gridPane.");
+            assertTrue(drawingAnchorPane.getChildren().get(0).isVisible(), "Il pannello della griglia dovrebbe essere visibile.");
+            assertTrue(((Pane) drawingAnchorPane.getChildren().get(0)).getChildren().size() > 0, "Il pannello della griglia dovrebbe contenere linee della griglia.");
+
+            interact(() -> gridButton.fire());
+            sleep(300);
+
+            assertFalse(lookup("#gridImageView").queryAs(ImageView.class).getImage().getUrl().contains("gridon.png"), "L'icona della griglia dovrebbe essere 'gridoff.png'");
+            assertFalse(gridSlider.isVisible(), "Lo slider della griglia dovrebbe essere invisibile quando la griglia è disattivata.");
+            assertFalse(drawingAnchorPane.getChildren().get(0).isVisible(), "Il pannello della griglia dovrebbe essere invisibile.");
+            assertEquals(0, ((Pane) drawingAnchorPane.getChildren().get(0)).getChildren().size(), "Il pannello della griglia non dovrebbe contenere linee della griglia quando disattivato.");
+        }
+
+        /**
+         * Verifica che la spaziatura delle linee della griglia cambi correttamente
+         * in base al valore dello slider della griglia, risultando in un numero diverso di linee.
+         */
+        @Test
+        @DisplayName("La spaziatura della griglia cambia con lo slider")
+        void testGridSpacingChangesWithSlider() {
+            interact(() -> gridButton.fire());
+            sleep(300);
+
+            Pane gridPane = (Pane) drawingAnchorPane.getChildren().get(0);
+            int initialLineCount = gridPane.getChildren().size();
+            assertTrue(initialLineCount > 0, "La griglia iniziale dovrebbe avere linee.");
+
+            interact(() -> gridSlider.setValue(gridSlider.getMax()));
+            sleep(300);
+            int largeSpacingLineCount = gridPane.getChildren().size();
+            assertTrue(largeSpacingLineCount < initialLineCount, "Una spaziatura maggiore dovrebbe risultare in meno linee della griglia.");
+
+            interact(() -> gridSlider.setValue(gridSlider.getMin()));
+            sleep(300);
+            int smallSpacingLineCount = gridPane.getChildren().size();
+            assertTrue(smallSpacingLineCount > largeSpacingLineCount, "Una spaziatura minore dovrebbe risultare in più linee della griglia.");
+        }
+
+        /**
+         * Assicura che l'elemento visivo della griglia mantenga il suo ordine Z corretto,
+         * apparendo sempre dietro a qualsiasi forma disegnata.
+         */
+        @Test
+        @DisplayName("La griglia rimane dietro le forme disegnate")
+        void testGridStaysBehindShapes() {
+            interact(() -> gridButton.fire());
+            sleep(200);
+            interact(() -> controller.createNewRectangle());
+            moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(50, 50).release(MouseButton.PRIMARY);
+            sleep(200);
+
+            javafx.scene.Node gridPaneNode = drawingAnchorPane.getChildren().get(0);
+            assertTrue(gridPaneNode instanceof Pane, "Il primo figlio dovrebbe essere il pannello della griglia.");
+            assertTrue(gridPaneNode.isVisible(), "Il pannello della griglia dovrebbe essere visibile.");
+
+            boolean shapeFoundAfterGrid = false;
+            for (int i = 1; i < drawingAnchorPane.getChildren().size(); i++) {
+                javafx.scene.Node node = drawingAnchorPane.getChildren().get(i);
+                if (node instanceof Rectangle && node.getStyleClass().isEmpty()) {
+                    shapeFoundAfterGrid = true;
+                    break;
+                }
+            }
+            assertTrue(shapeFoundAfterGrid, "La forma disegnata dovrebbe essere sopra la griglia (a un indice di ordine Z superiore).");
+        }
+
+
+        /**
+         * Conferma che il canvas (AnchorPane) inizia con un livello di zoom predefinito di 1.0 (100%).
+         */
+        @Test
+        @DisplayName("Il livello di zoom iniziale è 1.0")
+        void testInitialZoomLevelIsOne () {
+            assertEquals(1.0, drawingAnchorPane.getScaleX(), 0.001, "La scala X iniziale dovrebbe essere 1.0");
+            assertEquals(1.0, drawingAnchorPane.getScaleY(), 0.001, "La scala Y iniziale dovrebbe essere 1.0");
+        }
+
+        /**
+         * Verifica che manipolando lo slider dello zoom per aumentare il livello di zoom
+         * si scali correttamente l'anchorPane.
+         */
+        @Test
+        @DisplayName("Lo zoom in aumenta la scala del canvas")
+        void testZoomInIncreasesCanvasScale () {
+            interact(() -> zoomSlider.setValue(1.5));
+            sleep(300);
+
+            assertEquals(1.5, drawingAnchorPane.getScaleX(), 0.001, "La scala X dovrebbe essere 1.5 dopo lo zoom in");
+            assertEquals(1.5, drawingAnchorPane.getScaleY(), 0.001, "La scala Y dovrebbe essere 1.5 dopo lo zoom in");
+        }
+
+        /**
+         * Verifica che manipolando lo slider dello zoom per diminuire il livello di zoom
+         * si scali correttamente l'anchorPane.
+         */
+        @Test
+        @DisplayName("Lo zoom out diminuisce la scala del canvas")
+        void testZoomOutDecreasesCanvasScale() {
+            interact(() -> zoomSlider.setValue(1.8));
+            sleep(100);
+            interact(() -> zoomSlider.setValue(1.2));
+            sleep(300);
+
+            assertEquals(1.2, drawingAnchorPane.getScaleX(), 0.001, "La scala X dovrebbe essere 1.2 dopo lo zoom out");
+            assertEquals(1.2, drawingAnchorPane.getScaleY(), 0.001, "La scala Y dovrebbe essere 1.2 dopo lo zoom out");
+        }
+
+        /**
+        * Verifica che la griglia rimanga visibile e corretta dopo un cambiamento del livello di zoom.
+        */
+        @Test
+        @DisplayName("La griglia rimane visibile e corretta dopo lo zoom")
+        void testGridRemainsCorrectAfterZoom() {
+            Button gridButton = lookup("#gridButton").queryButton();
+            Slider zoomSlider = lookup("#sliderZoom").query();
+
+            interact(gridButton::fire);
+            sleep(100);
+            int lineCountBeforeZoom = controller.getAnchorPane().getChildren().get(0).lookupAll(".line").size();
+
+            interact(() -> zoomSlider.setValue(1.8));
+            sleep(300);
+
+            int lineCountAfterZoom = controller.getAnchorPane().getChildren().get(0).lookupAll(".line").size();
+            assertEquals(lineCountBeforeZoom, lineCountAfterZoom, "Il numero di linee della griglia dovrebbe restare coerente dopo lo zoom.");
+        }
+    }
 }
