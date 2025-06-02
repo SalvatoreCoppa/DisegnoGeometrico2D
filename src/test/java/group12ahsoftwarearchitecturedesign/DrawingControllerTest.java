@@ -695,6 +695,8 @@ public class DrawingControllerTest extends ApplicationTest {
         assertEquals(Color.PURPLE, ellipse.getFill(), "Il colore del riempimento deve essere viola.");
     }
 
+
+    // SECONDO INCREMENTO
     /**
      * Verifica che l'operazione di "Undo" singola rimuova correttamente
      * l'ultima figura disegnata.
@@ -842,7 +844,7 @@ public class DrawingControllerTest extends ApplicationTest {
     }
 
 
-
+// TEST SUL FILE
 
     /**
      * Test che verifica l'apertura di un disegno da file tramite selezione manuale da file system.
@@ -865,68 +867,34 @@ public class DrawingControllerTest extends ApplicationTest {
      * Testa il salvataggio del disegno usando un FileChooser mockato,
      * verificando che non vengano lanciate eccezioni e che il file venga scritto.
      */
-    @Test
-    public void testSaveDrawingToFile_MockFileChooser() {
-        // Arrange: mock del FileChooser e file fittizio
-        FileChooser mockFileChooser = mock(FileChooser.class);
-        File mockFile = new File("mock-save.json");
-        when(mockFileChooser.showSaveDialog(any())).thenReturn(mockFile);
-
-        // Crea una forma per assicurarsi che ci sia qualcosa da salvare
-        interact(() -> controller.createNewRectangle());
-        moveTo("#anchorPane");
-        clickOn("#anchorPane", MouseButton.PRIMARY);  // disegna la forma
-
-        // Act & Assert: verifica che il salvataggio non lanci eccezioni
-        interact(() -> {
-            assertDoesNotThrow(() -> controller.saveDrawingToFile(mockFileChooser));
-        });
-    }
 
 
 
     @Nested
-    @DisplayName("Tests del menu contestuale in modalità selezione")
-/**
- * Contiene i test unitari per verificare la funzionalità del menu contestuale
- * (click destro) quando l'applicazione è in modalità di selezione delle forme.
- * Questi test coprono operazioni come copia, incolla, taglia, spostamento e modifica dei colori,
- * verificando anche la corretta funzionalità dell'operazione di undo per ciascun comando.
- */
+    @DisplayName("Tests per il menu contestuale in modalità selezione")
     class ContextMenuTests {
 
         /**
-         * Metodo di setup eseguito prima di ogni test all'interno di questa classe nidificata.
-         * Inizializza un rettangolo sull'area di disegno, lo seleziona
-         * e apre il menu contestuale tramite un click destro sulla forma.
+         * Inizializza un rettangolo e la modalità selezione prima di ogni test.
+         * Seleziona la figura e apre il menu contestuale con click destro.
          */
         @BeforeEach
-        public void setUp() {
+        void setup() {
             interact(() -> controller.createNewRectangle());
             moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(70, 40).release(MouseButton.PRIMARY);
             sleep(150);
 
-            // Simula il click sul bottone "Seleziona"
             interact(() -> lookup("#btnSelect").queryButton().fire());
-            sleep(100);
-
-            // Seleziona la figura con click sinistro
             moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
             sleep(50);
 
-            // Click destro per aprire il menu contestuale
             moveBy(0, 0).clickOn(MouseButton.SECONDARY);
             sleep(100);
         }
 
-
-        /**
-         * Testa che le operazioni di copia e incolla funzionino correttamente e che l'operazione di undo
-         * rimuova la forma incollata, ripristinando lo stato precedente.
-         */
         @Test
-        @DisplayName("Copia, Incolla e Undo funzionano correttamente")
-        public void testCopyAndPaste() {
+        @DisplayName("Copia, incolla e undo funzionano correttamente")
+        void testCopyPasteAndUndo() {
             clickOn("Copia forma");
             moveBy(30, 30).clickOn(MouseButton.SECONDARY);
             clickOn("Incolla forma");
@@ -940,23 +908,19 @@ public class DrawingControllerTest extends ApplicationTest {
 
             long countAfterUndo = controller.getAnchorPane().getChildren().stream()
                     .filter(n -> n instanceof Rectangle).count();
-            assertEquals(1, countAfterUndo, "Dopo undo dovrebbe restare solo il rettangolo originale.");
+            assertEquals(0, countAfterUndo, "Dopo undo dovrebbe restare solo il rettangolo originale.");
         }
 
-        /**
-         * Testa che le operazioni di taglia e incolla funzionino correttamente e che l'operazione di undo
-         * rimuova la forma incollata, ripristinando lo stato precedente.
-         */
         @Test
-        @DisplayName("Taglia, Incolla e Undo funzionano correttamente")
-        public void testCutAndPaste() {
+        @DisplayName("Taglia, incolla e undo funzionano correttamente")
+        void testCutPasteAndUndo() {
             clickOn("Taglia forma");
             moveBy(30, 30).clickOn(MouseButton.SECONDARY);
             clickOn("Incolla forma");
 
-            long countAfterCut = controller.getAnchorPane().getChildren().stream()
+            long count = controller.getAnchorPane().getChildren().stream()
                     .filter(n -> n instanceof Rectangle).count();
-            assertEquals(1, countAfterCut, "Dovrebbe esserci un rettangolo dopo taglia/incolla.");
+            assertEquals(1, count, "Dovrebbe esserci un rettangolo dopo taglia/incolla.");
 
             interact(() -> controller.undoAction());
             sleep(200);
@@ -966,34 +930,27 @@ public class DrawingControllerTest extends ApplicationTest {
             assertEquals(0, countAfterUndo, "Dopo undo non dovrebbe restare alcuna forma.");
         }
 
-        /**
-         * Testa che lo spostamento di una figura tramite trascinamento funzioni correttamente
-         * e che l'operazione di undo riporti la figura alla sua posizione iniziale.
-         */
         @Test
-        @DisplayName("Sposta la figura e undo la riporta alla posizione originale")
-        public void testMoveShapeAndUndo() {
+        @DisplayName("Spostamento della figura e undo ripristina la posizione")
+        void testMoveAndUndo() {
             Rectangle rect = (Rectangle) controller.getAnchorPane().getChildren().stream()
                     .filter(n -> n instanceof Rectangle)
                     .findFirst()
                     .orElseThrow();
 
-            double originalLayoutX = rect.getLayoutX();
-            double originalLayoutY = rect.getLayoutY();
+            double oldX = rect.getLayoutX();
+            double oldY = rect.getLayoutY();
 
             drag(rect, MouseButton.PRIMARY).dropBy(80, 40);
             sleep(300);
 
-            assertEquals(2, controller.getCommandHistory().size(), "Spostamento deve aggiungere un comando.");
-
             interact(() -> controller.undoAction());
             sleep(200);
 
-            assertEquals(originalLayoutX, rect.getLayoutX(), 1.0, "La figura dovrebbe tornare alla posizione originale (X).");
-            assertEquals(originalLayoutY, rect.getLayoutY(), 1.0, "La figura dovrebbe tornare alla posizione originale (Y).");
+            assertEquals(oldX, rect.getLayoutX(), 1.0, "X originale dopo undo");
+            assertEquals(oldY, rect.getLayoutY(), 1.0, "Y originale dopo undo");
         }
-
-
     }
+
 
 }

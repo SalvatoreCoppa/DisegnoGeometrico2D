@@ -2,8 +2,10 @@ package group12ahsoftwarearchitecturedesign;
 
 import group12ahsoftwarearchitecturedesign.Command.*;
 import group12ahsoftwarearchitecturedesign.Creator.*;
-import group12ahsoftwarearchitecturedesign.Manager.*;
-import group12ahsoftwarearchitecturedesign.Shape.AbstractShape;
+import group12ahsoftwarearchitecturedesign.Manager.DrawingManager;
+import group12ahsoftwarearchitecturedesign.Manager.FileOperationManager;
+import group12ahsoftwarearchitecturedesign.Manager.ResizeManager;
+import group12ahsoftwarearchitecturedesign.Manager.SelectionManager;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Shape.TextShape;
 import group12ahsoftwarearchitecturedesign.Strategy.*;
@@ -41,10 +43,6 @@ public class DrawingController implements Initializable {
     private Image gridOnIcon;
     private Image gridOffIcon;
 
-    private GridZoomManager gridZoomManager;
-
-    @FXML
-    private ScrollPane scrollPane;
 
     @FXML
     private Button rotateArrowButton;
@@ -109,7 +107,7 @@ public class DrawingController implements Initializable {
     private ResizeManager resizeManager;
 
     @FXML
-    private Slider sliderZoom;
+    private ScrollPane scrollPane;
 
     // === Inizializzazione ===
 
@@ -121,7 +119,7 @@ public class DrawingController implements Initializable {
         fileOperationManager = new FileOperationManager(model);
         resizeManager = new ResizeManager(anchorPane, commandHistory, selectionManager);
         textCreator = new TextCreator();
-        gridZoomManager = new GridZoomManager(anchorPane, scrollPane, gridSlider, sliderZoom, model);
+
         drawingManager.setupDrawingListener();
         selectionManager.setupContextMenuHandler();
         setupTextControls(); // Chiamata per inizializzare i controlli del testo
@@ -132,11 +130,7 @@ public class DrawingController implements Initializable {
         // Imposta stato iniziale
         gridImageView.setImage(gridOffIcon);
         gridSlider.setVisible(false);
-        gridSlider.setMin(3.0);
-        gridSlider.setMax(15.0);
-        sliderZoom.setMin(1.0);
-        sliderZoom.setMax(2.0);
-        sliderZoom.setValue(1.0);
+
         // Listener per il bottone
         gridButton.setOnAction(event -> toggleGrid());
 
@@ -196,6 +190,18 @@ public class DrawingController implements Initializable {
             }
         });
 
+        rotateInputField.setTextFormatter(createAngleFormatter());
+        rotateInputField.setOnKeyReleased(this::onRotateAngleChanged);
+
+
+        selectionManager.setupContextMenuHandler();
+        selectionManager.setResizeManager(resizeManager);
+        setupModelListener();
+        setupPolygonRightClickHandler();
+        configureScrollPane();
+    }
+
+    private TextFormatter<String> createAngleFormatter() {
         UnaryOperator<TextFormatter.Change> filter = change -> {
             String newText = change.getControlNewText();
             if (newText.isEmpty() || newText.equals("-")) return change;
@@ -207,19 +213,7 @@ public class DrawingController implements Initializable {
             }
             return null;
         };
-
-        TextFormatter<String> formatter = new TextFormatter<>(filter);
-        rotateInputField.setTextFormatter(formatter);
-
-// Chiama onRotateAngleChanged ad ogni tasto premuto
-        rotateInputField.setOnKeyReleased(this::onRotateAngleChanged);
-
-
-        selectionManager.setupContextMenuHandler();
-        selectionManager.setResizeManager(resizeManager);
-        setupModelListener();
-        setupPolygonRightClickHandler();
-        configureScrollPane();
+        return new TextFormatter<>(filter);
     }
 
     private void configureScrollPane() {
@@ -312,17 +306,11 @@ public class DrawingController implements Initializable {
                         model.getShapes().stream().map(ShapeInterface::getNode).toList()
                 );
             }
-            if (gridZoomManager != null && gridZoomManager.getGridPane() != null) {
-                if (!anchorPane.getChildren().contains(gridZoomManager.getGridPane())) {
-                    anchorPane.getChildren().add(0, gridZoomManager.getGridPane());
-                } else {
-                    gridZoomManager.getGridPane().toBack();
-                }
-            }
             for (ShapeInterface shape : model.getShapes()) {
                 selectionManager.configureShapeSelection(shape.getNode());
             }
         });
+
     }
 
     // === Gestione file ===
@@ -367,12 +355,6 @@ public class DrawingController implements Initializable {
             fileOperationManager.createNewFile();
             anchorPane.getChildren().clear();
         }
-    }
-
-    private void clearModelAndView() {
-        model.getShapes().clear();  // Pulisce il modello
-        anchorPane.getChildren().clear();  // Pulisce la vista (AnchorPane)
-        selectionManager.removeSelectionRectangle(); // Rimuovi eventuali selezioni
     }
 
     @FXML
@@ -488,14 +470,13 @@ public class DrawingController implements Initializable {
             gridImageView.setImage(gridOffIcon);
             gridSlider.setVisible(false);
         }
-        gridZoomManager.toggleGrid(isGridOn);
     }
 
     @FXML
     private void handleVerticalFlip() {
         ShapeInterface selected = selectionManager.getSelectedShape();
         if (selected != null) {
-            DrawingCommand flipCommand = new VerticalFlipCommand((AbstractShape) selected);
+            DrawingCommand flipCommand = new VerticalFlipCommand(selected);
             flipCommand.execute();
             commandHistory.push(flipCommand);
         } else {
@@ -508,7 +489,7 @@ public class DrawingController implements Initializable {
         ShapeInterface selected = selectionManager.getSelectedShape();
         if (selected != null) {
             // Assicurati che HorizontalFlipCommand prenda ShapeInterface come parametro
-            DrawingCommand flipCommand = new HorizontalFlipCommand((AbstractShape) selected);
+            DrawingCommand flipCommand = new HorizontalFlipCommand(selected);
             flipCommand.execute();
             commandHistory.push(flipCommand);
         } else {
@@ -530,25 +511,28 @@ public class DrawingController implements Initializable {
         if (selected == null) return;
 
         String text = rotateInputField.getText();
-        if (text == null || text.isEmpty() || text.equals("-")) return;
+        if (text == null || text.isBlank()) return;
+
+        if (!text.matches("-?\\d{1,3}(\\.\\d+)?")) return;
 
         try {
             double newAngle = Double.parseDouble(text);
-            double oldAngle = selected.getRotation();
+            if (newAngle < -360 || newAngle > 360) return;
 
-            if (oldAngle != newAngle) {
+            double oldAngle = selected.getRotation();
+            if (Double.compare(oldAngle, newAngle) != 0) {
                 RotateCommand command = new RotateCommand(selected, oldAngle, newAngle);
                 command.execute();
                 commandHistory.push(command);
 
-                // 🔄 Aggiorna il rettangolo di selezione visivamente
                 selectionManager.updateSelectionRectangle();
-
-                System.out.println("🔁 Rotate: " + oldAngle + "° → " + newAngle + "°");
             }
+
         } catch (NumberFormatException ignored) {
+            // Ignorato: non è un numero valido (es. "4a")
         }
     }
+
 
 
 
@@ -591,9 +575,7 @@ public class DrawingController implements Initializable {
      */
     private void setupPolygonRightClickHandler() {
         anchorPane.setOnMouseClicked(event -> {
-            if (drawingManager.getStrategy() instanceof PolygonStrategy) {
-                PolygonStrategy polygonStrategy = (PolygonStrategy) drawingManager.getStrategy();
-
+            if (drawingManager.getStrategy() instanceof PolygonStrategy polygonStrategy) {
                 Optional<ShapeInterface> result = polygonStrategy.handleMouseClick(
                         event.getX(),
                         event.getY(),
