@@ -23,6 +23,9 @@ public class ResizeManager {
 
     private double startX, startY;
     private double originalX, originalY, originalWidth, originalHeight;
+    private double oldScaleX, oldScaleY;
+    private StretchTextCommand currentStretchCommand;
+
 
     public ResizeManager(AnchorPane anchorPane, CommandHistory commandHistory, SelectionManager selectionManager) {
         this.anchorPane = anchorPane;
@@ -98,10 +101,59 @@ public class ResizeManager {
         originalWidth = selectionRect.getWidth();
         originalHeight = selectionRect.getHeight();
 
+        if (selectionManager.getSelectedShape() instanceof TextShape textShape) {
+            Node node = textShape.getNode();
+            oldScaleX = node.getScaleX();
+            oldScaleY = node.getScaleY();
+        }
+
         event.consume();
     }
 
     private void onMouseDragged(MouseEvent event) {
+        ShapeInterface shape = selectionManager.getSelectedShape();
+
+        if (shape instanceof TextShape textShape) {
+            boolean horizontal = handleId.contains("left") || handleId.contains("right");
+            boolean vertical   = handleId.contains("top")  || handleId.contains("bottom");
+
+            if (horizontal || vertical) {
+                double deltaX = event.getSceneX() - startX;
+                double deltaY = event.getSceneY() - startY;
+
+                // Inverti il delta se stai trascinando da sinistra o dall’alto
+                if (handleId.contains("left")) deltaX = -deltaX;
+                if (handleId.contains("top"))  deltaY = -deltaY;
+
+                double newScaleX = horizontal ? Math.max(0.1, Math.abs(oldScaleX) + deltaX / 100.0) : Math.abs(oldScaleX);
+                double newScaleY = vertical   ? Math.max(0.1, Math.abs(oldScaleY) + deltaY / 100.0) : Math.abs(oldScaleY);
+
+                // 🔁 Ripristina il segno originale (mantieni eventuale flip)
+                if (oldScaleX < 0) newScaleX *= -1;
+                if (oldScaleY < 0) newScaleY *= -1;
+
+                // Undo precedente se presente
+                if (currentStretchCommand != null) {
+                    currentStretchCommand.undo();
+                }
+
+                currentStretchCommand = new StretchTextCommand(textShape, newScaleX, newScaleY);
+                currentStretchCommand.execute();
+
+                Bounds boundsInScene = textShape.getNode().localToScene(textShape.getNode().getBoundsInLocal());
+                Bounds boundsInLocal = anchorPane.sceneToLocal(boundsInScene);
+
+                selectionRect.setX(boundsInLocal.getMinX());
+                selectionRect.setY(boundsInLocal.getMinY());
+                selectionRect.setWidth(boundsInLocal.getWidth());
+                selectionRect.setHeight(boundsInLocal.getHeight());
+
+                updateHandlePositions();
+            }
+
+            event.consume();
+        }
+        // 👇 SOLO PER LE ALTRE FORME (rettangolo, ellisse, linea, poligono)
         double dx = event.getSceneX() - startX;
         double dy = event.getSceneY() - startY;
 
@@ -143,33 +195,15 @@ public class ResizeManager {
             }
         }
 
-        // 👉 Blocco se l’elemento è un TextShape e si supera il limite
-        ShapeInterface shape = selectionManager.getSelectedShape();
-        if (shape instanceof TextShape textShape) {
-            double currentFontSize = textShape.getFontSize();
-            double currentHeight = textShape.getNode().getBoundsInLocal().getHeight();
-
-            if (currentHeight > 0) {
-                double scale = newH / currentHeight;
-                int simulatedFontSize = (int) (currentFontSize * scale);
-
-                // Limita visivamente il ridimensionamento se esce dal range
-                if (simulatedFontSize < 8 || simulatedFontSize > 72) {
-                    event.consume();
-                    return; // ❌ non aggiorna nulla
-                }
-            }
-        }
-
-        // ✅ Applica solo se tutto è valido
         selectionRect.setX(newX);
         selectionRect.setY(newY);
         selectionRect.setWidth(newW);
         selectionRect.setHeight(newH);
-
         updateHandlePositions();
+
         event.consume();
     }
+
 
 
     private void onMouseReleased(MouseEvent event) {
@@ -202,14 +236,8 @@ public class ResizeManager {
                 ResizeLineCommand cmd = new ResizeLineCommand(line, x, y, newX2, newY2);
                 cmd.execute();
                 commandHistory.push(cmd);
-            } else if (shape instanceof LineShape line) {
-                double newX2 = x + w;
-                double newY2 = y + h;
 
-                ResizeLineCommand cmd = new ResizeLineCommand(line, x, y, newX2, newY2);
-                cmd.execute();
-                commandHistory.push(cmd);
-            }else if (shape instanceof PolygonShape polygon) {
+            } else if (shape instanceof PolygonShape polygon) {
 
                 List<Double> currentPoints = polygon.getPoints();
 
@@ -254,33 +282,15 @@ public class ResizeManager {
 
 
             }
-
-            else if (shape instanceof TextShape textShape) {
-                Bounds bounds = textShape.getNode().getBoundsInLocal();
-                double currentW = bounds.getWidth();
-                double currentH = bounds.getHeight();
-                double targetW = selectionRect.getWidth();
-                double targetH = selectionRect.getHeight();
-
-                if (currentW > 0 && currentH > 0) {
-                    double scaleX = targetW / currentW;
-                    double scaleY = targetH / currentH;
-
-                    DrawingCommand cmd = new ResizeTextCommand(textShape, scaleX, scaleY);
-                    cmd.execute();
-                    commandHistory.push(cmd);
-                }
+            else if (shape instanceof TextShape && currentStretchCommand != null) {
+                commandHistory.push(currentStretchCommand);
+                currentStretchCommand = null; // pulisci per sicurezza
             }
-
-
-
-
 
             selectionManager.removeSelectionRectangle();
             event.consume();
         }
     }
-
 
 }
 
