@@ -2,10 +2,7 @@ package group12ahsoftwarearchitecturedesign;
 
 import group12ahsoftwarearchitecturedesign.Command.*;
 import group12ahsoftwarearchitecturedesign.Creator.*;
-import group12ahsoftwarearchitecturedesign.Manager.DrawingManager;
-import group12ahsoftwarearchitecturedesign.Manager.FileOperationManager;
-import group12ahsoftwarearchitecturedesign.Manager.ResizeManager;
-import group12ahsoftwarearchitecturedesign.Manager.SelectionManager;
+import group12ahsoftwarearchitecturedesign.Manager.*;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Shape.TextShape;
 import group12ahsoftwarearchitecturedesign.Strategy.*;
@@ -106,6 +103,11 @@ public class DrawingController implements Initializable {
 
     private ResizeManager resizeManager;
 
+    private GridZoomManager gridZoomManager;
+
+    @FXML
+    private Slider sliderZoom;
+
     @FXML
     private ScrollPane scrollPane;
 
@@ -119,7 +121,7 @@ public class DrawingController implements Initializable {
         fileOperationManager = new FileOperationManager(model);
         resizeManager = new ResizeManager(anchorPane, commandHistory, selectionManager);
         textCreator = new TextCreator();
-
+        gridZoomManager = new GridZoomManager(anchorPane, scrollPane, gridSlider, sliderZoom, model);
         drawingManager.setupDrawingListener();
         selectionManager.setupContextMenuHandler();
         setupTextControls(); // Chiamata per inizializzare i controlli del testo
@@ -130,7 +132,11 @@ public class DrawingController implements Initializable {
         // Imposta stato iniziale
         gridImageView.setImage(gridOffIcon);
         gridSlider.setVisible(false);
-
+        gridSlider.setMin(3.0);
+        gridSlider.setMax(15.0);
+        sliderZoom.setMin(1.0);
+        sliderZoom.setMax(2.0);
+        sliderZoom.setValue(1.0);
         // Listener per il bottone
         gridButton.setOnAction(event -> toggleGrid());
 
@@ -306,6 +312,13 @@ public class DrawingController implements Initializable {
                         model.getShapes().stream().map(ShapeInterface::getNode).toList()
                 );
             }
+            if (gridZoomManager != null && gridZoomManager.getGridPane() != null) {
+                if (!anchorPane.getChildren().contains(gridZoomManager.getGridPane())) {
+                    anchorPane.getChildren().add(0, gridZoomManager.getGridPane());
+                } else {
+                    gridZoomManager.getGridPane().toBack();
+                }
+            }
             for (ShapeInterface shape : model.getShapes()) {
                 selectionManager.configureShapeSelection(shape.getNode());
             }
@@ -470,6 +483,7 @@ public class DrawingController implements Initializable {
             gridImageView.setImage(gridOffIcon);
             gridSlider.setVisible(false);
         }
+        gridZoomManager.toggleGrid(isGridOn);
     }
 
     @FXML
