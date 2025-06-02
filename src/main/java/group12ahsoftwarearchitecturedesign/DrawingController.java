@@ -611,9 +611,7 @@ public class DrawingController implements Initializable {
         selectionManager.changeFillColor(color);
     }
 
-    public void changeStrokeColor(Color color) {
-        selectionManager.changeStrokeColor(color);
-    }
+    public void changeStrokeColor(Color color) { selectionManager.changeStrokeColor(color); }
 
     private void resetCanvas() {
         fileOperationManager.createNewFile();
