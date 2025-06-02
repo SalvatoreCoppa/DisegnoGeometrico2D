@@ -449,7 +449,7 @@
                                                             <Label alignment="CENTER" graphicTextGap="6.0" layoutX="-11.0" opacity="0.75" prefHeight="31.0" prefWidth="47.0" text="Grid" textAlignment="CENTER" />
                                                          </children>
                                                       </Pane>
-                                                      <Slider fx:id="gridSlider" blockIncrement="0.125" majorTickUnit="0.125" max="3.0" min="2" minorTickCount="0" prefHeight="33.0" prefWidth="130.0" showTickMarks="true" snapToTicks="true" value="1">
+                                                      <Slider fx:id="gridSlider" blockIncrement="0.125" majorTickUnit="0.125" max="3.0" min="2" minorTickCount="0" prefHeight="34.0" prefWidth="132.0" showTickMarks="true" snapToTicks="true" value="1">
                                                          <padding>
                                                             <Insets left="9.0" top="9.0" />
                                                          </padding>
