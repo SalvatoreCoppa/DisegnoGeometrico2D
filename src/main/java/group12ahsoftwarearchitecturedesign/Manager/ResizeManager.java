@@ -12,13 +12,20 @@ import javafx.scene.shape.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * {@code ResizeManager} gestisce il ridimensionamento delle forme selezionate all'interno dell'interfaccia grafica.
+ * <p>
+ * Supporta il ridimensionamento tramite maniglie (handle) attorno a un rettangolo di selezione
+ * e registra ogni modifica come comando per supportare undo/redo.
+ * Gestisce in modo differenziato il ridimensionamento di testi, rettangoli, ellissi, linee e poligoni.
+ */
 public class ResizeManager {
 
     private final AnchorPane anchorPane;
     private final CommandHistory commandHistory;
     private final SelectionManager selectionManager;
 
-    private Rectangle selectionRect; // rettangolo di selezione da modificare
+    private Rectangle selectionRect;
     private String handleId;
 
     private double startX, startY;
@@ -26,13 +33,39 @@ public class ResizeManager {
     private double oldScaleX, oldScaleY;
     private StretchTextCommand currentStretchCommand;
 
-
+    /**
+     * Costruttore del {@code ResizeManager}.
+     *
+     * @param anchorPane       il pannello grafico contenente le forme
+     * @param commandHistory   la cronologia dei comandi (per undo/redo)
+     * @param selectionManager il gestore della selezione corrente
+     */
     public ResizeManager(AnchorPane anchorPane, CommandHistory commandHistory, SelectionManager selectionManager) {
         this.anchorPane = anchorPane;
         this.commandHistory = commandHistory;
         this.selectionManager = selectionManager;
     }
 
+    /**
+     * Abilita le maniglie di ridimensionamento intorno al rettangolo di selezione specificato.
+     *
+     * @param selectionRect il rettangolo di selezione attivo
+     */
+    public void enableResizeHandles(Rectangle selectionRect) {
+        this.selectionRect = selectionRect;
+
+        for (Node node : anchorPane.getChildren()) {
+            if (node.getId() != null && node.getId().startsWith("resize-") && node instanceof Rectangle handle) {
+                handle.setOnMousePressed(this::onMousePressed);
+                handle.setOnMouseDragged(this::onMouseDragged);
+                handle.setOnMouseReleased(this::onMouseReleased);
+            }
+        }
+    }
+
+    /**
+     * Aggiorna la posizione delle maniglie (handle) di ridimensionamento in base alle dimensioni attuali del rettangolo di selezione.
+     */
     private void updateHandlePositions() {
         for (Node node : anchorPane.getChildren()) {
             if (node instanceof Rectangle handle && handle.getId() != null && handle.getId().startsWith("resize-")) {
@@ -79,18 +112,11 @@ public class ResizeManager {
         }
     }
 
-    public void enableResizeHandles(Rectangle selectionRect) {
-        this.selectionRect = selectionRect;
-
-        for (Node node : anchorPane.getChildren()) {
-            if (node.getId() != null && node.getId().startsWith("resize-") && node instanceof Rectangle handle) {
-                handle.setOnMousePressed(this::onMousePressed);
-                handle.setOnMouseDragged(this::onMouseDragged);
-                handle.setOnMouseReleased(this::onMouseReleased);
-            }
-        }
-    }
-
+    /**
+     * Gestisce l'evento di pressione del mouse su una maniglia, salvando lo stato iniziale.
+     *
+     * @param event evento del mouse
+     */
     private void onMousePressed(MouseEvent event) {
         handleId = ((Node) event.getSource()).getId();
         startX = event.getSceneX();
@@ -110,29 +136,31 @@ public class ResizeManager {
         event.consume();
     }
 
+    /**
+     * Gestisce il trascinamento del mouse da una maniglia per ridimensionare la forma selezionata.
+     *
+     * @param event evento del mouse
+     */
     private void onMouseDragged(MouseEvent event) {
         ShapeInterface shape = selectionManager.getSelectedShape();
 
         if (shape instanceof TextShape textShape) {
             boolean horizontal = handleId.contains("left") || handleId.contains("right");
-            boolean vertical   = handleId.contains("top")  || handleId.contains("bottom");
+            boolean vertical = handleId.contains("top") || handleId.contains("bottom");
 
             if (horizontal || vertical) {
                 double deltaX = event.getSceneX() - startX;
                 double deltaY = event.getSceneY() - startY;
 
-                // Inverti il delta se stai trascinando da sinistra o dall’alto
                 if (handleId.contains("left")) deltaX = -deltaX;
-                if (handleId.contains("top"))  deltaY = -deltaY;
+                if (handleId.contains("top")) deltaY = -deltaY;
 
                 double newScaleX = horizontal ? Math.max(0.1, Math.abs(oldScaleX) + deltaX / 100.0) : Math.abs(oldScaleX);
-                double newScaleY = vertical   ? Math.max(0.1, Math.abs(oldScaleY) + deltaY / 100.0) : Math.abs(oldScaleY);
+                double newScaleY = vertical ? Math.max(0.1, Math.abs(oldScaleY) + deltaY / 100.0) : Math.abs(oldScaleY);
 
-                // 🔁 Ripristina il segno originale (mantieni eventuale flip)
                 if (oldScaleX < 0) newScaleX *= -1;
                 if (oldScaleY < 0) newScaleY *= -1;
 
-                // Undo precedente se presente
                 if (currentStretchCommand != null) {
                     currentStretchCommand.undo();
                 }
@@ -153,7 +181,8 @@ public class ResizeManager {
 
             event.consume();
         }
-        // 👇 SOLO PER LE ALTRE FORME (rettangolo, ellisse, linea, poligono)
+
+        // Gestione forme non testuali
         double dx = event.getSceneX() - startX;
         double dy = event.getSceneY() - startY;
 
@@ -204,8 +233,11 @@ public class ResizeManager {
         event.consume();
     }
 
-
-
+    /**
+     * Gestisce il rilascio del mouse dopo il ridimensionamento e applica il comando corrispondente.
+     *
+     * @param event evento del mouse
+     */
     private void onMouseReleased(MouseEvent event) {
         ShapeInterface shape = selectionManager.getSelectedShape();
         if (shape != null) {
@@ -238,19 +270,14 @@ public class ResizeManager {
                 commandHistory.push(cmd);
 
             } else if (shape instanceof PolygonShape polygon) {
-
                 List<Double> currentPoints = polygon.getPoints();
 
-
-                double minX = Double.MAX_VALUE;
-                double minY = Double.MAX_VALUE;
-                double maxX = Double.MIN_VALUE;
-                double maxY = Double.MIN_VALUE;
+                double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE;
+                double maxX = Double.MIN_VALUE, maxY = Double.MIN_VALUE;
 
                 for (int i = 0; i < currentPoints.size(); i += 2) {
                     double pointX = currentPoints.get(i);
                     double pointY = currentPoints.get(i + 1);
-
                     minX = Math.min(minX, pointX);
                     maxX = Math.max(maxX, pointX);
                     minY = Math.min(minY, pointY);
@@ -259,7 +286,6 @@ public class ResizeManager {
 
                 double currentWidth = maxX - minX;
                 double currentHeight = maxY - minY;
-
 
                 double scaleX = currentWidth > 0 ? w / currentWidth : 1.0;
                 double scaleY = currentHeight > 0 ? h / currentHeight : 1.0;
@@ -280,22 +306,13 @@ public class ResizeManager {
                 cmd.execute();
                 commandHistory.push(cmd);
 
-
-            }
-            else if (shape instanceof TextShape && currentStretchCommand != null) {
+            } else if (shape instanceof TextShape && currentStretchCommand != null) {
                 commandHistory.push(currentStretchCommand);
-                currentStretchCommand = null; // pulisci per sicurezza
+                currentStretchCommand = null;
             }
 
             selectionManager.removeSelectionRectangle();
             event.consume();
         }
     }
-
 }
-
-
-
-
-
-
