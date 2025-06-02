@@ -218,9 +218,8 @@ public class DrawingController implements Initializable {
     }
 
     private void configureScrollPane() {
-
-        double canvasWidth = 2000;  // Larghezza totale del canvas
-        double canvasHeight = 2000; // Altezza totale del canvas
+        double canvasWidth = 2000;
+        double canvasHeight = 2000;
 
         anchorPane.setPrefWidth(canvasWidth);
         anchorPane.setPrefHeight(canvasHeight);
@@ -277,7 +276,7 @@ public class DrawingController implements Initializable {
 
         textInputField.clear();
 
-        // Imposta i valori iniziali nel TextCreator
+
         textCreator.setContent(textInputField.getText());
         textCreator.setFontSize(currentTextSize);
 

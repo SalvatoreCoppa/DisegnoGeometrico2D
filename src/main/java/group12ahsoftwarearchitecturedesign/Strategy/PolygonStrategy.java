@@ -69,7 +69,6 @@ public class PolygonStrategy implements DrawingStrategy {
      */
     @Override
     public void onMouseDragged(double x, double y) {
-        // Non utilizzato per questa strategia
     }
 
     /**
@@ -155,9 +154,11 @@ public class PolygonStrategy implements DrawingStrategy {
     /**
      * Annulla il disegno corrente del poligono, resettando tutti i dati temporanei.
      */
-    public void cancelDrawing() {
+
+    public void cleanup() {
         points.clear();
         previewPolygon = null;
         isDrawing = false;
     }
+
 }
