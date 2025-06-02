@@ -2,46 +2,45 @@ package group12ahsoftwarearchitecturedesign;
 
 import group12ahsoftwarearchitecturedesign.Command.DrawingCommand;
 
-import java.util.Stack;
+import java.util.Deque;
+import java.util.LinkedList;
 
 /**
- * La classe {@code CommandHistory} rappresenta lo stack dei comandi eseguiti,
- * utile per implementare la funzionalità di "Annulla" (Undo) in un'applicazione.
+ * Gestisce la cronologia dei comandi eseguiti, permettendo operazioni di undo.
  * <p>
- * Segue il principio LIFO (Last-In, First-Out): l'ultimo comando eseguito
- * sarà il primo a poter essere annullato.
- * <p>
- * Viene utilizzata per memorizzare i comandi che implementano l'interfaccia
- * {@link DrawingCommand}, in modo da poterli ripercorrere a ritroso quando
- * richiesto dall'utente.
+ * Utilizza una struttura LIFO per conservare l'ordine dei comandi,
+ * permettendo di annullare l'ultimo comando eseguito.
+ * </p>
  */
 public class CommandHistory {
 
     /**
-     * Stack interno che memorizza la sequenza dei comandi eseguiti.
+     * Stack dei comandi: l'ultimo inserito sarà il primo ad essere rimosso.
      */
-    private final Stack<DrawingCommand> history = new Stack<>();
+    private final Deque<DrawingCommand> history = new LinkedList<>();
 
     /**
-     * Aggiunge un comando eseguito in cima allo stack.
+     * Registra un nuovo comando nella cronologia.
      *
-     * @param command il comando appena eseguito da memorizzare
+     * @param command il comando da aggiungere
      */
     public void push(DrawingCommand command) {
-        history.push(command);
+        if (command != null) {
+            history.push(command);
+        }
     }
 
     /**
-     * Rimuove e restituisce l'ultimo comando eseguito.
+     * Estrae l'ultimo comando dalla cronologia.
      *
-     * @return il comando più recente, oppure {@code null} se lo stack è vuoto
+     * @return il comando più recente, o {@code null} se lo stack è vuoto
      */
     public DrawingCommand pop() {
-        return history.isEmpty() ? null : history.pop();
+        return history.pollFirst(); // null-safe
     }
 
     /**
-     * Verifica se lo stack dei comandi è vuoto.
+     * Verifica se la cronologia è vuota.
      *
      * @return {@code true} se non ci sono comandi registrati
      */
@@ -49,7 +48,19 @@ public class CommandHistory {
         return history.isEmpty();
     }
 
+    /**
+     * Restituisce il numero di comandi presenti nella cronologia.
+     *
+     * @return numero di elementi nello stack
+     */
     public int size() {
         return history.size();
+    }
+
+    /**
+     * Svuota completamente la cronologia dei comandi.
+     */
+    public void clear() {
+        history.clear();
     }
 }

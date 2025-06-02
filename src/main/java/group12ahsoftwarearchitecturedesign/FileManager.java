@@ -1,8 +1,8 @@
 package group12ahsoftwarearchitecturedesign;
 
+import group12ahsoftwarearchitecturedesign.Adapter.AdapterJson;
 import group12ahsoftwarearchitecturedesign.Shape.SerializableShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
-import group12ahsoftwarearchitecturedesign.Adapter.AdapterJson;
 
 import java.io.File;
 import java.io.FileWriter;

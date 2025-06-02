@@ -140,6 +140,11 @@ public class RectShape extends AbstractShape implements SerializableShape {
         }
     }
 
+    /**
+     * Crea e restituisce una copia indipendente di questa forma rettangolare.
+     *
+     * @return una nuova istanza di RectShape con le stesse proprietà
+     */
     @Override
     public ShapeInterface duplicate() {
         RectShape copy = new RectShape(
@@ -157,7 +162,12 @@ public class RectShape extends AbstractShape implements SerializableShape {
         return copy;
     }
 
-
+    /**
+     * Centra il rettangolo rispetto al punto specificato.
+     *
+     * @param centerX coordinata X del centro desiderato
+     * @param centerY coordinata Y del centro desiderato
+     */
     @Override
     public void centerAt(double centerX, double centerY) {
         double newX = centerX - getWidth() / 2.0;

@@ -164,6 +164,12 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
         }
     }
 
+    /**
+     * Crea una copia dell'istanza corrente di {@code EllipseShape},
+     * replicando tutte le proprietà (posizione, raggi, colori, rotazione e scala).
+     *
+     * @return una nuova istanza di {@code EllipseShape} con le stesse proprietà
+     */
     public ShapeInterface duplicate() {
         EllipseShape copy = new EllipseShape(
                 this.x,
@@ -180,6 +186,16 @@ public class EllipseShape extends AbstractShape implements SerializableShape {
         return copy;
     }
 
+    /**
+     * Centra l'ellisse alle nuove coordinate specificate.
+     * <p>
+     * Questo metodo è utile per riallineare la forma rispetto a un punto specifico,
+     * senza modificare la dimensione o l'aspetto.
+     * </p>
+     *
+     * @param centerX nuova coordinata X del centro
+     * @param centerY nuova coordinata Y del centro
+     */
     @Override
     public void centerAt(double centerX, double centerY) {
         setPosition(centerX, centerY);

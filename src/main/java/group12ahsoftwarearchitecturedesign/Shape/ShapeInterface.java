@@ -25,8 +25,6 @@ public interface ShapeInterface {
      */
     ShapeInterface duplicate();
 
-
-
     /**
      * Restituisce la coordinata X della posizione della forma.
      *
@@ -85,6 +83,12 @@ public interface ShapeInterface {
      */
     void setFillColor(Color color);
 
+    /**
+     * Centra la forma alle coordinate specificate.
+     *
+     * @param centerX coordinata X del nuovo centro
+     * @param centerY coordinata Y del nuovo centro
+     */
     void centerAt(double centerX, double centerY);
 
     /**
@@ -101,14 +105,41 @@ public interface ShapeInterface {
      */
     void setRotation(double angle);
 
+    /**
+     * Riflette verticalmente la forma rispetto al suo asse orizzontale.
+     */
     void flipVertical();
+
+    /**
+     * Riflette orizzontalmente la forma rispetto al suo asse verticale.
+     */
     void flipHorizontal();
 
+    /**
+     * Restituisce il fattore di scala lungo l'asse X.
+     *
+     * @return scala lungo l'asse X
+     */
     double getScaleX();
-    double getScaleY();
+
+    /**
+     * Imposta il fattore di scala lungo l'asse X.
+     *
+     * @param scaleX nuovo valore di scala lungo l'asse X
+     */
     void setScaleX(double scaleX);
+
+    /**
+     * Restituisce il fattore di scala lungo l'asse Y.
+     *
+     * @return scala lungo l'asse Y
+     */
+    double getScaleY();
+
+    /**
+     * Imposta il fattore di scala lungo l'asse Y.
+     *
+     * @param scaleY nuovo valore di scala lungo l'asse Y
+     */
     void setScaleY(double scaleY);
-
-
 }
-

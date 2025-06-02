@@ -11,34 +11,34 @@ import java.util.Map;
 
 /**
  * Implementazione concreta di una forma poligonale.
- * <p>
- * Estende {@link AbstractShape} e implementa {@link SerializableShape}.
- * Rappresenta un poligono definito da una lista di punti (coordinate x e y).
- * Gestisce la grafica tramite un nodo JavaFX {@link Polygon}.
- * </p>
  *
- * <p>
- * Fornisce metodi per centrare il poligono in una posizione specifica, duplicare la forma,
- * e ottenere una rappresentazione serializzabile tramite una mappa di proprietà.
- * </p>
+ * <p>Estende {@link AbstractShape} e implementa {@link SerializableShape}.
+ * Rappresenta un poligono definito da una lista di coordinate (x, y) dei suoi vertici.
+ * Gestisce la grafica tramite un nodo JavaFX {@link Polygon}.</p>
+ *
+ * <p>Fornisce metodi per centrare il poligono in una posizione specifica,
+ * spostarlo, scalarlo, duplicarlo, e serializzarne lo stato.</p>
  *
  * @see AbstractShape
  * @see SerializableShape
  */
 public class PolygonShape extends AbstractShape implements SerializableShape {
 
-    /** Lista di coordinate (x, y) che definiscono i vertici del poligono */
-    private List<Double> points;
-
-    /** Nodo JavaFX Polygon utilizzato per la visualizzazione */
+    /**
+     * Nodo JavaFX Polygon utilizzato per la visualizzazione
+     */
     private final Polygon polygon;
+    /**
+     * Lista di coordinate (x, y) che definiscono i vertici del poligono
+     */
+    private List<Double> points;
 
     /**
      * Costruisce un nuovo poligono con i punti specificati e i colori di bordo e riempimento.
      *
-     * @param points lista di coordinate doppie (x, y) dei vertici del poligono
+     * @param points      lista di coordinate doppie (x, y) dei vertici del poligono
      * @param strokeColor colore del bordo
-     * @param fillColor colore di riempimento
+     * @param fillColor   colore di riempimento
      */
     public PolygonShape(List<Double> points, Color strokeColor, Color fillColor) {
         super(0, 0, strokeColor, fillColor);
@@ -51,7 +51,7 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
     }
 
     /**
-     * Calcola e aggiorna il centroide del poligono basato sui punti attuali.
+     * Calcola e aggiorna il centroide del poligono basandosi sui punti attuali.
      * Il centroide viene salvato nelle proprietà {@code x} e {@code y}.
      */
     private void updateCenter() {
@@ -79,8 +79,8 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
         double dy = centerY - this.y;
 
         for (int i = 0; i < points.size(); i += 2) {
-            points.set(i, points.get(i) + dx);       // aggiorna x
-            points.set(i + 1, points.get(i + 1) + dy); // aggiorna y
+            points.set(i, points.get(i) + dx);         // aggiorna X
+            points.set(i + 1, points.get(i + 1) + dy); // aggiorna Y
         }
 
         polygon.getPoints().setAll(points); // aggiorna nodo grafico
@@ -88,6 +88,12 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
         this.y = centerY;
     }
 
+    /**
+     * Imposta una nuova posizione per il centroide del poligono.
+     *
+     * @param x nuova coordinata X del centro
+     * @param y nuova coordinata Y del centro
+     */
     @Override
     public void setPosition(double x, double y) {
         centerAt(x, y);
@@ -103,7 +109,6 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
         updateCenter();
     }
 
-
     /**
      * Restituisce il nodo grafico JavaFX che rappresenta questo poligono.
      *
@@ -116,7 +121,7 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
 
     /**
      * Crea una copia profonda della forma poligonale corrente,
-     * mantenendo colori e punti.
+     * mantenendo colori, punti e trasformazioni.
      *
      * @return una nuova istanza di {@code PolygonShape} con gli stessi dati
      */
@@ -129,10 +134,10 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
         return copy;
     }
 
-
     /**
      * Converte la forma in una rappresentazione serializzabile sotto forma di mappa.
-     * La mappa contiene tipo, lista punti, colore bordo e colore riempimento.
+     * La mappa contiene tipo, lista punti, colore bordo, colore riempimento,
+     * rotazione e fattori di scala.
      *
      * @return mappa con le proprietà serializzabili della forma
      */
@@ -140,17 +145,21 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
     public Map<String, Object> toSerializableMap() {
         Map<String, Object> map = new HashMap<>();
         map.put("type", "Polygon");
-        map.put("points", points);
+        map.put("points", new ArrayList<>(points));
         map.put("strokeColor", getStrokeColor() != null ? getStrokeColor().toString() : "none");
         map.put("fillColor", getFillColor() != null ? getFillColor().toString() : "none");
         map.put("rotation", getNode().getRotate());
         map.put("scaleX", getNode().getScaleX());
         map.put("scaleY", getNode().getScaleY());
-
-
         return map;
     }
 
+    /**
+     * Sposta il poligono applicando un offset orizzontale e verticale a tutti i suoi punti.
+     *
+     * @param dx spostamento orizzontale
+     * @param dy spostamento verticale
+     */
     @Override
     public void move(double dx, double dy) {
         for (int i = 0; i < points.size(); i += 2) {
@@ -165,16 +174,16 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
     /**
      * Restituisce una copia dei punti attuali del poligono.
      *
-     * @return lista dei punti (coordinate x,y)
+     * @return lista dei punti (coordinate x, y)
      */
     public List<Double> getPoints() {
         return new ArrayList<>(points);
     }
 
     /**
-     * Imposta nuovi punti per il poligono e aggiorna la visualizzazione.
+     * Imposta nuovi punti per il poligono e aggiorna la visualizzazione e il centro.
      *
-     * @param newPoints lista di nuovi punti (coordinate x,y)
+     * @param newPoints lista di nuovi punti (coordinate x, y)
      */
     public void setPoints(List<Double> newPoints) {
         this.points = new ArrayList<>(newPoints);
@@ -183,7 +192,7 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
     }
 
     /**
-     * Ridimensiona il poligono applicando un fattore di scala.
+     * Ridimensiona il poligono rispetto al proprio centroide.
      *
      * @param scaleX fattore di scala orizzontale
      * @param scaleY fattore di scala verticale
@@ -196,7 +205,6 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
             double x = points.get(i);
             double y = points.get(i + 1);
 
-            // Scala rispetto al centro
             double newX = centerX + (x - centerX) * scaleX;
             double newY = centerY + (y - centerY) * scaleY;
 
@@ -207,6 +215,4 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
         polygon.getPoints().setAll(points);
         updateCenter();
     }
-
-
 }

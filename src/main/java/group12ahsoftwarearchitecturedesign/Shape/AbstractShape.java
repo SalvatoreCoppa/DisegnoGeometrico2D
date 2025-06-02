@@ -156,11 +156,21 @@ public abstract class AbstractShape implements ShapeInterface {
      */
     protected abstract void updateNodePosition();
 
+    /**
+     * Restituisce l'angolo di rotazione corrente del nodo grafico associato.
+     *
+     * @return angolo di rotazione in gradi
+     */
     @Override
     public double getRotation() {
         return getNode().getRotate();
     }
 
+    /**
+     * Imposta l'angolo di rotazione del nodo grafico associato.
+     *
+     * @param angle angolo di rotazione in gradi
+     */
     @Override
     public void setRotation(double angle) {
         Node node = getNode(); // assicurati che sia quello già mostrato
@@ -168,26 +178,45 @@ public abstract class AbstractShape implements ShapeInterface {
         node.setRotate(angle);
     }
 
+    /**
+     * Restituisce il fattore di scala lungo l'asse X del nodo grafico.
+     *
+     * @return valore di scala lungo X
+     */
     @Override
     public double getScaleX() {
         return getNode().getScaleX();
     }
 
-    @Override
-    public double getScaleY() {
-        return getNode().getScaleY();
-    }
-
+    /**
+     * Imposta il fattore di scala lungo l'asse X del nodo grafico.
+     *
+     * @param scaleX nuovo valore di scala lungo X
+     */
     @Override
     public void setScaleX(double scaleX) {
         getNode().setScaleX(scaleX);
     }
 
+    /**
+     * Restituisce il fattore di scala lungo l'asse Y del nodo grafico.
+     *
+     * @return valore di scala lungo Y
+     */
+    @Override
+    public double getScaleY() {
+        return getNode().getScaleY();
+    }
+
+    /**
+     * Imposta il fattore di scala lungo l'asse Y del nodo grafico.
+     *
+     * @param scaleY nuovo valore di scala lungo Y
+     */
     @Override
     public void setScaleY(double scaleY) {
         getNode().setScaleY(scaleY);
     }
-
 
 
 }
