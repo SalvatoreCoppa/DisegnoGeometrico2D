@@ -86,16 +86,15 @@ public class SelectionManager {
                 lastRightClickPosition = anchorPane.screenToLocal(e.getScreenX(), e.getScreenY());
                 showContextMenu(node, e.getScreenX(), e.getScreenY());
             } else if (e.getButton() == MouseButton.PRIMARY) {
-                // Modificato: Chiamata a showSelectionRectangle prima di impostare la selezione
                 ShapeInterface shapeObj = model.getShapes().stream()
                         .filter(s -> s.getNode() == node)
                         .findFirst()
                         .orElse(null);
-                setSelectedShape(shapeObj); // Imposta la proprietà osservabile
+                setSelectedShape(shapeObj);
                 if (shapeObj != null) {
-                    showSelectionRectangle(shapeObj.getNode()); // Mostra il rettangolo per la nuova selezione
+                    showSelectionRectangle(shapeObj.getNode());
                 } else {
-                    removeSelectionRectangle(); // Rimuove il rettangolo se nessuna forma è selezionata
+                    removeSelectionRectangle();
                 }
             }
         });
@@ -509,15 +508,15 @@ public class SelectionManager {
      * @param shape nuova forma selezionata
      */
     public void setSelectedShape(ShapeInterface shape) {
-        if (selectedShapeProperty.get() == shape) return; // Evita ricorsione infinita
+        if (selectedShapeProperty.get() == shape) return;
 
-        selectedShapeProperty.set(null); // reset sicuro
+        selectedShapeProperty.set(null);
         selectedShapeProperty.set(shape);
 
         if (shape != null) {
             updateSelectionRectangle();
         } else {
-            removeSelectionRectangle(); // sicura ora
+            removeSelectionRectangle();
         }
     }
 
@@ -585,8 +584,6 @@ public class SelectionManager {
 
         dialog.showAndWait();
     }
-
-    // === Utility ===
 
     /**
      * Mostra un alert con un messaggio di errore.

@@ -45,7 +45,6 @@ public class CopyShapeCommand implements DrawingCommand {
      */
     @Override
     public void undo() {
-        // nulla da fare: Copia non modifica il modello
     }
 
     /**

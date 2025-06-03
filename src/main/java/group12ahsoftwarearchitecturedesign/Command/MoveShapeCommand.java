@@ -56,7 +56,7 @@ public class MoveShapeCommand implements DrawingCommand {
         if (shapeToMove != null) {
             oldX = shapeToMove.getX();
             oldY = shapeToMove.getY();
-            shapeToMove.move(dx, dy); // Sposta la forma
+            shapeToMove.move(dx, dy);
         }
     }
 
@@ -65,6 +65,6 @@ public class MoveShapeCommand implements DrawingCommand {
      */
     @Override
     public void undo() {
-        shapeToMove.setPosition(oldX, oldY); // Ripristina la posizione originale
+        shapeToMove.setPosition(oldX, oldY);
     }
 }

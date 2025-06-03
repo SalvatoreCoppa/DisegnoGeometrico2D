@@ -68,7 +68,7 @@ public class EllipseStrategy implements DrawingStrategy {
         previewEllipse.setCenterY(y);
         previewEllipse.setRadiusX(0);
         previewEllipse.setRadiusY(0);
-        previewEllipse.setStroke(Color.GRAY); // colore fisso per anteprima
+        previewEllipse.setStroke(Color.GRAY);
         previewEllipse.setFill(Color.TRANSPARENT);
         previewEllipse.getStrokeDashArray().addAll(4.0, 4.0);
         previewEllipse.getStyleClass().add("preview-ellipse");

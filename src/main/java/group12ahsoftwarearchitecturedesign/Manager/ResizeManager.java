@@ -183,7 +183,6 @@ public class ResizeManager {
             return;
         }
 
-        // Gestione forme non testuali
         double dx = event.getSceneX() - startX;
         double dy = event.getSceneY() - startY;
 
@@ -271,23 +270,19 @@ public class ResizeManager {
                 double radiusX = originalRadiusX;
                 double radiusY = originalRadiusY;
 
-                // Determina il tipo di handle usato
                 boolean horizontal = handleId.contains("left") || handleId.contains("right");
                 boolean vertical = handleId.contains("top") || handleId.contains("bottom");
 
                 if (horizontal) {
-                    // aggiorna solo larghezza
                     radiusX = w / 2;
                     centerX = x + w / 2;
                 }
 
                 if (vertical) {
-                    // aggiorna solo altezza
                     radiusY = h / 2;
                     centerY = y + h / 2;
                 }
 
-                // Crea ed esegue il comando solo se c'è stato un cambiamento
                 if (radiusX != originalRadiusX || radiusY != originalRadiusY) {
                     ResizeEllipseCommand cmd = new ResizeEllipseCommand(ellipse, centerX, centerY, radiusX, radiusY);
                     cmd.execute();
