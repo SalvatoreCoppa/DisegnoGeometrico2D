@@ -1753,6 +1753,222 @@ public class DrawingControllerTest extends ApplicationTest {
 
     }
 
+    @Test
+    @DisplayName("Allungamento in altezza di un'ellisse tramite maniglia bottom e undo funzionano correttamente")
+    void testEllipseStretchHeightBottomAndUndo() {
+        // 1. Crea un'ellisse
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(150, 60).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // 2. Attiva la modalità selezione
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        // 3. Trova l'ellisse reale
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> e.getId() == null || e.getId().isBlank())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        // 4. Clicca sull'ellisse per selezionarla
+        clickOn(ellipse);
+        sleep(300);
+
+        // 5. Salva dimensioni originali
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        // 6. Trova la maniglia bottom
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-bottom".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-bottom non trovata.");
+
+        // 7. Trascina la maniglia verso il basso (allunga in altezza)
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(0, 30).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        // 8. Verifica che solo il raggio Y sia aumentato
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Il raggio X non dovrebbe cambiare.");
+        assertTrue(ellipse.getRadiusY() > originalRy, "Il raggio Y non è aumentato come atteso.");
+
+        // 9. Undo
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        // 10. Verifica che tutto sia tornato com’era
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
+    }
+
+    @Test
+    @DisplayName("Compressione in altezza di un'ellisse tramite maniglia top e undo funzionano correttamente")
+    void testEllipseCompressHeightTopAndUndo() {
+        // 1. Crea un'ellisse
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(150, 60).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // 2. Attiva la modalità selezione
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        // 3. Trova l'ellisse reale
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> e.getId() == null || e.getId().isBlank())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        // 4. Clicca sull'ellisse per selezionarla
+        clickOn(ellipse);
+        sleep(300);
+
+        // 5. Salva dimensioni originali
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        // 6. Trova la maniglia top
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-top".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-top non trovata.");
+
+        // 7. Trascina la maniglia verso il basso (comprime in altezza)
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(0, 30).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        // 8. Verifica che solo il raggio Y sia diminuito
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Il raggio X non dovrebbe cambiare.");
+        assertTrue(ellipse.getRadiusY() < originalRy, "Il raggio Y non è diminuito come atteso.");
+
+        // 9. Undo
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        // 10. Verifica che tutto sia tornato com’era
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
+    }
+
+    @Test
+    @DisplayName("Allungamento in larghezza di un'ellisse tramite maniglia right e undo funzionano correttamente")
+    void testEllipseStretchWidthRightAndUndo() {
+        // 1. Crea un'ellisse
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(150, 60).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // 2. Attiva modalità selezione
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        // 3. Trova l'ellisse
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> e.getId() == null || e.getId().isBlank())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        // 4. Clicca per selezionarla
+        clickOn(ellipse);
+        sleep(300);
+
+        // 5. Salva dimensioni originali
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        // 6. Trova la maniglia right
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-right".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-right non trovata.");
+
+        // 7. Trascina la maniglia verso destra (allunga)
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(30, 0).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        // 8. Verifica che solo il raggio X sia aumentato
+        assertTrue(ellipse.getRadiusX() > originalRx, "Il raggio X non è aumentato come atteso.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Il raggio Y non dovrebbe cambiare.");
+
+        // 9. Undo
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        // 10. Verifica ripristino
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1);
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1);
+    }
+
+    @Test
+    @DisplayName("Compressione in larghezza di un'ellisse tramite maniglia left e undo funzionano correttamente")
+    void testEllipseCompressWidthLeftAndUndo() {
+        // 1. Crea un'ellisse
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(150, 60).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // 2. Attiva modalità selezione
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        // 3. Trova l'ellisse
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> e.getId() == null || e.getId().isBlank())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        // 4. Selezionala
+        clickOn(ellipse);
+        sleep(300);
+
+        // 5. Salva dimensioni originali
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        // 6. Trova la maniglia left
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-left".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-left non trovata.");
+
+        // 7. Trascina verso destra (comprime)
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(30, 0).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        // 8. Verifica che solo il raggio X sia diminuito
+        assertTrue(ellipse.getRadiusX() < originalRx, "Il raggio X non è diminuito come atteso.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Il raggio Y non dovrebbe cambiare.");
+
+        // 9. Undo
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        // 10. Verifica ripristino
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1);
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1);
+    }
+
     /**
      * Classe che racchiude i test relativi alla griglia e allo zoom sull'area di disegno.
      * Verifica la corretta attivazione/disattivazione della griglia, il cambiamento della sua spaziatura,
@@ -1926,4 +2142,6 @@ public class DrawingControllerTest extends ApplicationTest {
             assertEquals(lineCountBeforeZoom, lineCountAfterZoom, "Il numero di linee della griglia dovrebbe restare coerente dopo lo zoom.");
         }
     }
+
+
 }
