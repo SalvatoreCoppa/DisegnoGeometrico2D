@@ -7,11 +7,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Refactor">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/ResizeManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/ResizeManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test_disegno.json" beforeDir="false" afterPath="$PROJECT_DIR$/test_disegno.json" afterDir="false" />
-    </list>
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Refactor Controller Test" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -106,6 +102,7 @@
     "JUnit.DrawingControllerTest.testDrawnWithCorrectStrokeAndFillColor.executor": "Run",
     "JUnit.DrawingControllerTest.testDrawnWithCorrectStrokeColor.executor": "Run",
     "JUnit.DrawingControllerTest.testEllipseResizeBottomRightAndUndo.executor": "Run",
+    "JUnit.DrawingControllerTest.testEllipseResizeTopLeftAndUndo.executor": "Run",
     "JUnit.DrawingControllerTest.testHorizontalFlipAndUndo.executor": "Run",
     "JUnit.DrawingControllerTest.testInitialDrawingAreaIsEmpty.executor": "Run",
     "JUnit.DrawingControllerTest.testManualResizeLineWithUndo.executor": "Run",
@@ -152,7 +149,7 @@
       <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Shape" />
     </key>
   </component>
-  <component name="RunManager" selected="JUnit.DrawingControllerTest.testEllipseResizeTopLeftAndUndo">
+  <component name="RunManager" selected="JUnit.DrawingControllerTest">
     <configuration name="DisegnoGeometrico" type="Application" factoryName="Application">
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DisegnoGeometrico" />
       <module name="DisegnoGeometrico" />
@@ -241,9 +238,9 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.DrawingControllerTest" />
         <item itemvalue="JUnit.DrawingControllerTest.testEllipseResizeTopLeftAndUndo" />
         <item itemvalue="JUnit.DrawingControllerTest.testEllipseResizeBottomRightAndUndo" />
-        <item itemvalue="JUnit.DrawingControllerTest" />
         <item itemvalue="JUnit.DrawingControllerTest$ContextMenuTests.testCopyPasteAndUndo" />
         <item itemvalue="JUnit.DrawingControllerTest.testVerticalFlipAndUndo" />
       </list>
@@ -331,15 +328,7 @@
       <workItem from="1748942508667" duration="6873000" />
       <workItem from="1748952380953" duration="970000" />
       <workItem from="1748959021898" duration="2661000" />
-      <workItem from="1748970140230" duration="8761000" />
-    </task>
-    <task id="LOCAL-00007" summary="Aggiornamento controller">
-      <option name="closed" value="true" />
-      <created>1747494992554</created>
-      <option name="number" value="00007" />
-      <option name="presentableId" value="LOCAL-00007" />
-      <option name="project" value="LOCAL" />
-      <updated>1747494992554</updated>
+      <workItem from="1748970140230" duration="9518000" />
     </task>
     <task id="LOCAL-00008" summary="Aggiornamento documentazione e test">
       <option name="closed" value="true" />
@@ -725,7 +714,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748980059337</updated>
     </task>
-    <option name="localTasksCounter" value="56" />
+    <task id="LOCAL-00056" summary="Refactor Controller Test">
+      <option name="closed" value="true" />
+      <created>1748982440129</created>
+      <option name="number" value="00056" />
+      <option name="presentableId" value="LOCAL-00056" />
+      <option name="project" value="LOCAL" />
+      <updated>1748982440129</updated>
+    </task>
+    <option name="localTasksCounter" value="57" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -743,7 +740,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="US-01 implementata" />
     <MESSAGE value="Aggiunta funzionalità linea" />
     <MESSAGE value="Aggiornamento controller" />
     <MESSAGE value="Aggiornamento documentazione e test" />
@@ -768,9 +764,22 @@
     <MESSAGE value="Modifiche al workspace" />
     <MESSAGE value="Aggiunta javadoc ad alcuni test" />
     <MESSAGE value="Refactor" />
-    <option name="LAST_COMMIT_MESSAGE" value="Refactor" />
+    <MESSAGE value="Refactor Controller Test" />
+    <option name="LAST_COMMIT_MESSAGE" value="Refactor Controller Test" />
   </component>
   <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java</url>
+          <line>1193</line>
+          <properties>
+            <option name="lambda-ordinal" value="-1" />
+          </properties>
+          <option name="timeStamp" value="5" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
     <watches-manager>
       <configuration name="Application">
         <watch expression="selectionManager" language="JAVA" />
