@@ -7,9 +7,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Aggiunta metodi controller setCanvas() e aggiornamento newFile()">
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Aggiunta test testo e poligono, refactor DrawingControllerTest e aggiornamento Class Diagram">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test_disegno.json" beforeDir="false" afterPath="$PROJECT_DIR$/test_disegno.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -98,6 +98,7 @@
     "JUnit.DrawingControllerTest$RectangleTests.executor": "Run",
     "JUnit.DrawingControllerTest$RectangleTests.testPreviewRemovedAndFinalShapeCreatedAfterRelease.executor": "Run",
     "JUnit.DrawingControllerTest$TextShapeTest.executor": "Run",
+    "JUnit.DrawingControllerTest$TextShapeTest.testUndoAfterFontResizeViaButton.executor": "Run",
     "JUnit.DrawingControllerTest.executor": "Run",
     "JUnit.DrawingControllerTest.testChangeFontSizeAndUndo.executor": "Run",
     "JUnit.DrawingControllerTest.testChangeFontSizeFromContextMenu.executor": "Run",
@@ -156,7 +157,7 @@
       <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Shape" />
     </key>
   </component>
-  <component name="RunManager" selected="JUnit.DrawingControllerTest$TextShapeTest.testUndoAfterFontResizeViaButton">
+  <component name="RunManager">
     <configuration name="DisegnoGeometrico" type="Application" factoryName="Application">
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DisegnoGeometrico" />
       <module name="DisegnoGeometrico" />
@@ -329,15 +330,7 @@
       <workItem from="1748872168823" duration="23328000" />
       <workItem from="1748938269597" duration="4049000" />
       <workItem from="1748951385742" duration="175000" />
-      <workItem from="1748953647502" duration="6970000" />
-    </task>
-    <task id="LOCAL-00004" summary="US-01 implementata">
-      <option name="closed" value="true" />
-      <created>1747490116957</created>
-      <option name="number" value="00004" />
-      <option name="presentableId" value="LOCAL-00004" />
-      <option name="project" value="LOCAL" />
-      <updated>1747490116957</updated>
+      <workItem from="1748953647502" duration="7639000" />
     </task>
     <task id="LOCAL-00005" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -723,7 +716,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748954679518</updated>
     </task>
-    <option name="localTasksCounter" value="53" />
+    <task id="LOCAL-00053" summary="Aggiunta test testo e poligono, refactor DrawingControllerTest e aggiornamento Class Diagram">
+      <option name="closed" value="true" />
+      <created>1748961313875</created>
+      <option name="number" value="00053" />
+      <option name="presentableId" value="LOCAL-00053" />
+      <option name="project" value="LOCAL" />
+      <updated>1748961313875</updated>
+    </task>
+    <option name="localTasksCounter" value="54" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -766,7 +767,8 @@
     <MESSAGE value="Refactor fxml" />
     <MESSAGE value="Aggiunta test controller" />
     <MESSAGE value="Aggiunta metodi controller setCanvas() e aggiornamento newFile()" />
-    <option name="LAST_COMMIT_MESSAGE" value="Aggiunta metodi controller setCanvas() e aggiornamento newFile()" />
+    <MESSAGE value="Aggiunta test testo e poligono, refactor DrawingControllerTest e aggiornamento Class Diagram" />
+    <option name="LAST_COMMIT_MESSAGE" value="Aggiunta test testo e poligono, refactor DrawingControllerTest e aggiornamento Class Diagram" />
   </component>
   <component name="XDebuggerManager">
     <watches-manager>
