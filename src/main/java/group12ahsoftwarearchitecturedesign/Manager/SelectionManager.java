@@ -290,7 +290,10 @@ public class SelectionManager {
         });
     }
 
-
+    /**
+     * Rimuove il gruppo di selezione (rettangolo di selezione e maniglie di ridimensionamento)
+     * dal pannello di disegno.
+     */
     public void removeSelectionGroup() {
         Node group = anchorPane.lookup("#selection-group");
         if (group != null) {
@@ -305,12 +308,10 @@ public class SelectionManager {
      * @param shape nodo della forma selezionata
      */
     private void showSelectionRectangle(Node shape) {
-        // Rimuove eventuali precedenti
         anchorPane.getChildren().removeIf(n -> "selection-group".equals(n.getId()));
 
         Bounds bounds = shape.getBoundsInLocal();
 
-        // Crea il rettangolo di selezione
         Rectangle selectionRect = new Rectangle(bounds.getMinX(), bounds.getMinY(),
                 bounds.getWidth(), bounds.getHeight());
         selectionRect.setId("selection-rectangle");
@@ -320,12 +321,10 @@ public class SelectionManager {
         selectionRect.setFill(Color.TRANSPARENT);
         selectionRect.setMouseTransparent(true);
 
-        // Crea il gruppo contenente rettangolo e (forse) maniglie
         Group selectionGroup = new Group();
         selectionGroup.setId("selection-group");
         selectionGroup.getChildren().add(selectionRect);
 
-        // Calcolo dei punti per le maniglie (in coordinate locali)
         double minX = bounds.getMinX();
         double minY = bounds.getMinY();
         double maxX = bounds.getMaxX();
@@ -333,7 +332,6 @@ public class SelectionManager {
         double centerX = (minX + maxX) / 2;
         double centerY = (minY + maxY) / 2;
 
-        // ✅ Verifica se l'angolo è multiplo di 90
         double angle = shape.getRotate() % 360;
         boolean allowResize = angle == 0 || angle == 90 || angle == 180 || angle == 270 || angle == 360;
 
@@ -350,13 +348,10 @@ public class SelectionManager {
             );
         }
 
-        // Applica la stessa rotazione della figura
         selectionGroup.setRotate(shape.getRotate());
 
-        // Aggiunge il gruppo all'AnchorPane
         anchorPane.getChildren().add(selectionGroup);
 
-        // Attiva resize solo se le maniglie sono presenti
         if (allowResize) {
             resizeManager.enableResizeHandles(selectionRect);
         }
@@ -377,7 +372,7 @@ public class SelectionManager {
         handle.setStroke(Color.BLACK);
         handle.setStrokeWidth(1);
         handle.setId(id);
-        handle.setMouseTransparent(false); // Interattive
+        handle.setMouseTransparent(false);
 
         switch (id) {
             case "resize-top-left" -> handle.setCursor(Cursor.NW_RESIZE);
@@ -399,11 +394,6 @@ public class SelectionManager {
      *
      * @param shape nodo grafico della forma
      */
-    /**
-     * Abilita il trascinamento di una forma selezionata tramite il mouse.
-     *
-     * @param shape nodo grafico della forma
-     */
     public void enableDrag(Node shape) {
         final double[] lastMouseX = new double[1];
         final double[] lastMouseY = new double[1];
@@ -420,11 +410,9 @@ public class SelectionManager {
                 double deltaX = event.getSceneX() - lastMouseX[0];
                 double deltaY = event.getSceneY() - lastMouseY[0];
 
-                // Sposta la forma
                 shape.setTranslateX(shape.getTranslateX() + deltaX);
                 shape.setTranslateY(shape.getTranslateY() + deltaY);
 
-                // Sposta anche il gruppo di selezione, se presente
                 Node selectionGroup = anchorPane.lookup("#selection-group");
                 if (selectionGroup != null) {
                     selectionGroup.setTranslateX(selectionGroup.getTranslateX() + deltaX);
@@ -453,18 +441,14 @@ public class SelectionManager {
                         commandHistory.push(moveCommand);
                     }
 
-                    // Ripristina posizione base
                     shape.setTranslateX(0);
                     shape.setTranslateY(0);
 
-                    // Rimuove il gruppo di selezione (rettangolo + maniglie)
                     removeSelectionGroup();
                 }
             }
         });
     }
-
-
 
     /**
      * Mostra un selettore di colore in popup per cambiare un colore.
@@ -602,6 +586,13 @@ public class SelectionManager {
         alert.showAndWait();
     }
 
+    /**
+     * Cambia il colore di riempimento della forma attualmente selezionata.
+     * Se una forma è selezionata, esegue il comando di cambio colore di riempimento
+     * e lo aggiunge alla cronologia dei comandi.
+     *
+     * @param newColor Il nuovo colore di riempimento da applicare.
+     */
     public void changeFillColor(Color newColor) {
         ShapeInterface selected = getSelectedShape();
         if (selected != null) {
@@ -614,6 +605,13 @@ public class SelectionManager {
         }
     }
 
+    /**
+     * Cambia il colore del contorno della forma attualmente selezionata.
+     * Se una forma è selezionata, esegue il comando di cambio colore del contorno
+     * e lo aggiunge alla cronologia dei comandi.
+     *
+     * @param newColor Il nuovo colore del contorno da applicare.
+     */
     public void changeStrokeColor(Color newColor) {
         ShapeInterface selected = getSelectedShape();
         if (selected != null) {
@@ -625,5 +623,4 @@ public class SelectionManager {
             }
         }
     }
-
 }

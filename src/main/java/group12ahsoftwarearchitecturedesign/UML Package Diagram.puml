@@ -1,0 +1,124 @@
+@startuml
+
+skinparam packageStyle rectangle
+skinparam packageTitleAlignment center
+skinparam packageFontSize 14
+skinparam defaultTextAlignment center
+skinparam linetype ortho
+left to right direction
+
+' === LAYER 1: Controller ===
+package "Controller" {
+  class DrawingController
+  class DocumentFXML
+}
+
+' === LAYER 2: Manager ===
+package "Manager" {
+  class DrawingManager
+  class FileOperationManager
+  class SelectionManager
+  class ResizeManager
+  class GridZoomManager
+}
+
+' === LAYER 3: Model ===
+package "Model" {
+  class DrawingModel
+  class FileManager
+  class CommandHistory
+}
+
+' === LAYER 4A: Strategy ===
+package "Strategy" {
+  interface DrawingStrategy
+  class EllipseStrategy
+  class LineStrategy
+  class PolygonStrategy
+  class RectStrategy
+  class TextStrategy
+}
+
+' === LAYER 4B: Creator ===
+package "Creator" {
+  interface ShapeCreator
+  class RectCreator
+  class LineCreator
+  class EllipseCreator
+  class PolygonCreator
+  class TextCreator
+}
+
+' === LAYER 5: Shape ===
+package "Shape" {
+  interface ShapeInterface
+  interface SerializableShape
+  abstract class AbstractShape
+  class RectShape
+  class PolygonShape
+  class LineShape
+  class EllipseShape
+  class TextShape
+}
+
+' === LAYER 6: Adapter ===
+package "Adapter" {
+  interface TargetInterface
+  class AdapterJson
+  class Gson <<library>>
+}
+
+' === LAYER 7 (BOTTOM): Command ===
+package "Command" {
+  interface DrawingCommand
+  class AddShapeCommand
+  class BringToBackCommand
+  class BringToFrontCommand
+  class SaveCommand
+  class LoadDrawingCommand
+  class DeleteShapeCommand
+  class ResizeLineCommand
+  class ResizeEllipseCommand
+  class ResizeRectangleCommand
+  class ResizePolygonCommand
+  class StretchTextCommand
+  class CutShapeCommand
+  class NewDrawingCommand
+  class PasteShapeCommand
+  class HorizontalFlipCommand
+  class VerticalFlipCommand
+  class CopyShapeCommand
+  class ChangeFillColorCommand
+  class ChangeStrokeColorCommand
+  class MoveShapeCommand
+}
+
+' === RELAZIONI ORDINATE ===
+
+DrawingController --> DrawingManager
+DrawingController --> DrawingModel
+DrawingController --> DrawingCommand
+DrawingController --> GridZoomManager
+
+DrawingManager --> DrawingModel
+DrawingManager --> DrawingCommand
+DrawingManager --> DrawingStrategy
+
+DrawingStrategy --> ShapeCreator
+DrawingStrategy --> ShapeInterface
+
+DrawingCommand --> DrawingModel
+DrawingCommand --> ShapeInterface
+
+ShapeCreator --> ShapeInterface
+
+AdapterJson --> DrawingModel
+AdapterJson --> ShapeInterface
+AdapterJson --> Gson
+
+CommandHistory --> DrawingCommand
+FileManager --> TargetInterface
+
+DrawingModel --> ShapeInterface
+
+@enduml

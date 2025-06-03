@@ -4,7 +4,6 @@ import group12ahsoftwarearchitecturedesign.Command.*;
 import group12ahsoftwarearchitecturedesign.CommandHistory;
 import group12ahsoftwarearchitecturedesign.Shape.*;
 import javafx.geometry.Bounds;
-import javafx.geometry.Point2D;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.input.MouseEvent;
@@ -295,7 +294,6 @@ public class ResizeManager {
         Rectangle selectionRect = (Rectangle) selectionGroup.lookup("#selection-rectangle");
 
         if (shape != null && selectionGroup != null && selectionRect != null) {
-            // ✅ Trasforma bounds del rect nel sistema di coordinate dell'AnchorPane
             Bounds localBounds = selectionRect.getBoundsInLocal();
             Bounds sceneBounds = selectionRect.localToScene(localBounds);
             Bounds paneBounds = anchorPane.sceneToLocal(sceneBounds);

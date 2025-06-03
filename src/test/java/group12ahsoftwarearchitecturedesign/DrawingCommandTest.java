@@ -75,13 +75,11 @@ public class DrawingCommandTest {
 
         MoveShapeCommand moveCmd = new MoveShapeCommand(shape, 10, 15);
 
-        // execute
         moveCmd.execute();
         verify(shape, times(1)).getX();
         verify(shape, times(1)).getY();
         verify(shape, times(1)).move(10, 15);
 
-        // undo
         moveCmd.undo();
         verify(shape, times(1)).setPosition(5.0, 10.0);
     }
@@ -755,13 +753,13 @@ public class DrawingCommandTest {
     @Test
     void testVerticalFlipExecuteAndUndo() {
         ShapeInterface shape = mock(ShapeInterface.class);
-        when(shape.getScaleX()).thenReturn(1.0);
+        when(shape.getScaleY()).thenReturn(1.0);
         VerticalFlipCommand command = new VerticalFlipCommand(shape);
         command.execute();
 
         verify(shape, times(1)).flipVertical();
         command.undo();
-        verify(shape, times(1)).setScaleX(1.0);
+        verify(shape, times(1)).setScaleY(1.0);
     }
 
     /**
@@ -771,13 +769,13 @@ public class DrawingCommandTest {
     @Test
     void testHorizontalFlipExecuteAndUndo() {
 
-        when(shape.getScaleY()).thenReturn(1.0);
+        when(shape.getScaleX()).thenReturn(1.0);
         HorizontalFlipCommand command = new HorizontalFlipCommand(shape);
 
         command.execute();
         verify(shape, times(1)).flipHorizontal();
         command.undo();
-        verify(shape, times(1)).setScaleY(1.0);
+        verify(shape, times(1)).setScaleX(1.0);
     }
 
     /**

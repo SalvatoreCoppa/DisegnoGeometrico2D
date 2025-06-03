@@ -130,11 +130,19 @@ public abstract class AbstractShape implements ShapeInterface {
         this.fillColor = fillColor;
     }
 
+    /**
+     * Capovolge la forma verticalmente modificando il suo fattore di scala sull'asse Y.
+     * Un fattore di scala negativo rispetto all'attuale produce l'effetto di un flip verticale.
+     */
     @Override
     public void flipVertical() {
         setScaleY(-getScaleY());
     }
 
+    /**
+     * Capovolge la forma orizzontalmente modificando il suo fattore di scala sull'asse X.
+     * Un fattore di scala negativo rispetto all'attuale produce l'effetto di un flip orizzontale.
+     */
     @Override
     public void flipHorizontal() {
         setScaleX(-getScaleX());

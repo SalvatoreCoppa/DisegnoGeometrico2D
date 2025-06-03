@@ -1,8 +1,5 @@
 package group12ahsoftwarearchitecturedesign;
 
-import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
-import group12ahsoftwarearchitecturedesign.Shape.LineShape;
-import group12ahsoftwarearchitecturedesign.Shape.RectShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;

@@ -24,6 +24,12 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
+/**
+ * Controller principale per l'applicazione di disegno.
+ * Gestisce l'interazione dell'utente con l'interfaccia grafica,
+ * coordinando le operazioni di disegno, selezione, modifica, salvataggio/caricamento
+ * e gestione della cronologia dei comandi.
+ */
 public class DrawingController implements Initializable {
 
     private final CommandHistory commandHistory = new CommandHistory();
@@ -87,6 +93,14 @@ public class DrawingController implements Initializable {
     private ScrollPane scrollPane;
 
 
+    /**
+     * Inizializza il controller dopo che il suo elemento radice è stato completamente elaborato.
+     * Questo metodo viene chiamato automaticamente dal framework JavaFX.
+     * Configura tutti i gestori, manager e listener necessari per il funzionamento dell'applicazione.
+     *
+     * @param url La posizione utilizzata per risolvere i percorsi relativi per l'oggetto radice, o null se la posizione non è nota.
+     * @param resourceBundle Le risorse utilizzate per localizzare l'oggetto radice, o null se le risorse non sono state trovate.
+     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         model = new DrawingModel();
@@ -176,6 +190,12 @@ public class DrawingController implements Initializable {
         configureScrollPane();
     }
 
+    /**
+     * Crea e restituisce un TextFormatter per il campo di input dell'angolo di rotazione.
+     * Il formatter permette l'inserimento di numeri decimali tra -360 e 360.
+     *
+     * @return Un TextFormatter configurato per accettare valori numerici validi per un angolo.
+     */
     private TextFormatter<String> createAngleFormatter() {
         UnaryOperator<TextFormatter.Change> filter = change -> {
             String newText = change.getControlNewText();
@@ -191,6 +211,11 @@ public class DrawingController implements Initializable {
         return new TextFormatter<>(filter);
     }
 
+    /**
+     * Configura lo ScrollPane e l'AnchorPane sottostante per supportare lo scrolling e il posizionamento.
+     * Imposta le dimensioni preferite e minime dell'AnchorPane per creare un'area di disegno virtuale più grande,
+     * e centra inizialmente la vista dello ScrollPane.
+     */
     private void configureScrollPane() {
         double canvasWidth = 2000;
         double canvasHeight = 2000;
@@ -212,14 +237,29 @@ public class DrawingController implements Initializable {
         anchorPane.setStyle("-fx-background-color: white; -fx-border-color: lightgray;");
     }
 
+    /**
+     * Restituisce l'istanza della cronologia dei comandi.
+     *
+     * @return L'oggetto {@link CommandHistory} utilizzato per gestire le operazioni di undo/redo.
+     */
     public CommandHistory getCommandHistory() {
         return commandHistory;
     }
 
+    /**
+     * Restituisce l'istanza dell'AnchorPane principale dove vengono disegnate le forme.
+     *
+     * @return L'oggetto {@link AnchorPane} che funge da area di disegno.
+     */
     public AnchorPane getAnchorPane() {
         return anchorPane;
     }
 
+    /**
+     * Attiva la modalità di disegno per le linee.
+     * Imposta la strategia di disegno su {@link LineStrategy} e aggiorna l'etichetta.
+     * Disattiva i controlli specifici per il testo.
+     */
     @FXML
     public void createNewLine() {
         shapesLabel.setText("Line");
@@ -227,6 +267,11 @@ public class DrawingController implements Initializable {
         toggleTextControls(false);
     }
 
+    /**
+     * Attiva la modalità di disegno per i rettangoli.
+     * Imposta la strategia di disegno su {@link RectStrategy} e aggiorna l'etichetta.
+     * Disattiva i controlli specifici per il testo.
+     */
     @FXML
     public void createNewRectangle() {
         shapesLabel.setText("Rectangle");
@@ -234,6 +279,11 @@ public class DrawingController implements Initializable {
         toggleTextControls(false);
     }
 
+    /**
+     * Attiva la modalità di disegno per le ellissi.
+     * Imposta la strategia di disegno su {@link EllipseStrategy} e aggiorna l'etichetta.
+     * Disattiva i controlli specifici per il testo.
+     */
     @FXML
     public void createNewEllipse() {
         shapesLabel.setText("Ellipse");
@@ -241,6 +291,11 @@ public class DrawingController implements Initializable {
         toggleTextControls(false);
     }
 
+    /**
+     * Attiva la modalità di disegno per il testo.
+     * Imposta la strategia di disegno su {@link TextStrategy} e aggiorna l'etichetta.
+     * Abilita i controlli specifici per il testo (campo di input, dimensione font).
+     */
     @FXML
     public void createNewText() {
         shapesLabel.setText("Text");
@@ -255,6 +310,11 @@ public class DrawingController implements Initializable {
         toggleTextControls(true);
     }
 
+    /**
+     * Attiva la modalità di disegno per i poligoni.
+     * Imposta la strategia di disegno su {@link PolygonStrategy} e aggiorna l'etichetta.
+     * Disattiva i controlli specifici per il testo.
+     */
     @FXML
     public void createNewPolygon() {
         shapesLabel.setText("Polygon");
@@ -263,6 +323,11 @@ public class DrawingController implements Initializable {
         toggleTextControls(false);
     }
 
+    /**
+     * Attiva la modalità di selezione delle forme.
+     * Imposta la strategia di disegno su {@code null} per disabilitare il disegno di nuove forme.
+     * Rimuove qualsiasi gruppo di selezione attualmente visualizzato.
+     */
     @FXML
     public void activateSelectionMode() {
         shapesLabel.setText("Shapes");
@@ -270,6 +335,13 @@ public class DrawingController implements Initializable {
         selectionManager.removeSelectionGroup();
     }
 
+    /**
+     * Configura un listener per le modifiche alla lista delle forme nel modello.
+     * Ogni volta che la lista delle forme cambia (aggiunta/rimozione),
+     * aggiorna i nodi figli dell'AnchorPane per riflettere lo stato corrente del modello.
+     * Assicura che la griglia sia sempre dietro le forme e configura
+     * le interazioni di selezione per le nuove forme.
+     */
     private void setupModelListener() {
         model.getShapes().addListener((ListChangeListener<ShapeInterface>) change -> {
             while (change.next()) {
@@ -291,6 +363,11 @@ public class DrawingController implements Initializable {
 
     }
 
+    /**
+     * Salva il disegno corrente su un file.
+     * Invoca il {@link FileOperationManager} per gestire la logica di salvataggio
+     * e mostra un alert in caso di fallimento dell'operazione.
+     */
     @FXML
     public void saveDrawingToFile() {
         boolean success = fileOperationManager.saveDrawingToFile(anchorPane.getScene().getWindow());
@@ -299,6 +376,11 @@ public class DrawingController implements Initializable {
         }
     }
 
+    /**
+     * Inizia la creazione di un nuovo file di disegno.
+     * Se il disegno corrente contiene forme, chiede all'utente se desidera salvarlo
+     * prima di procedere. Reset l'area di disegno dopo la conferma.
+     */
     @FXML
     public void newFile() {
         if (!model.getShapes().isEmpty()) {
@@ -329,6 +411,11 @@ public class DrawingController implements Initializable {
         }
     }
 
+    /**
+     * Apre un disegno da un file.
+     * Invoca il {@link FileOperationManager} per gestire la logica di apertura
+     * e mostra un alert in caso di fallimento o selezione di un file non valido.
+     */
     @FXML
     public void openDrawingFromFile() {
         boolean success = fileOperationManager.openDrawingFromFile(anchorPane.getScene().getWindow());
@@ -337,6 +424,11 @@ public class DrawingController implements Initializable {
         }
     }
 
+    /**
+     * Esegue l'azione di annullamento (undo) dell'ultimo comando.
+     * Utilizza la {@link CommandHistory} per ripristinare lo stato precedente.
+     * Aggiorna lo stato di selezione e il rettangolo di selezione in base all'azione di undo.
+     */
     @FXML
     public void undoAction() {
         DrawingCommand undoCmd = new UndoCommand(commandHistory);
@@ -354,6 +446,13 @@ public class DrawingController implements Initializable {
         }
     }
 
+    /**
+     * Mostra un alert all'utente.
+     *
+     * @param type Il tipo di alert (es. Alert.AlertType.ERROR, Alert.AlertType.WARNING).
+     * @param title Il titolo della finestra dell'alert.
+     * @param content Il messaggio principale dell'alert.
+     */
     private void showAlert(Alert.AlertType type, String title, String content) {
         Alert alert = new Alert(type);
         alert.setTitle(title);
@@ -362,6 +461,11 @@ public class DrawingController implements Initializable {
         alert.showAndWait();
     }
 
+    /**
+     * Configura i controlli per la gestione del testo (campo input e bottoni dimensione font).
+     * Aggiunge listener per aggiornare il contenuto del {@link TextCreator}
+     * e per modificare la dimensione del font in anteprima durante il disegno.
+     */
     private void setupTextControls() {
         textInputField.textProperty().addListener((obs, oldText, newText) -> {
             textCreator.setContent(newText);
@@ -407,6 +511,11 @@ public class DrawingController implements Initializable {
         toggleTextControls(false);
     }
 
+    /**
+     * Abilita o disabilita la visibilità dei controlli specifici per la gestione del testo.
+     *
+     * @param visible {@code true} per rendere i controlli visibili e gestiti, {@code false} altrimenti.
+     */
     private void toggleTextControls(boolean visible) {
         textInputField.setVisible(visible);
         textInputField.clear();
@@ -415,6 +524,11 @@ public class DrawingController implements Initializable {
         textSizeLabel.setVisible(visible);
     }
 
+    /**
+     * Attiva/disattiva la visualizzazione della griglia di sfondo.
+     * Aggiorna l'icona del bottone e la visibilità dello slider della griglia.
+     * Invoca il {@link GridZoomManager} per gestire la logica della griglia.
+     */
     private void toggleGrid() {
         isGridOn = !isGridOn;
 
@@ -428,6 +542,12 @@ public class DrawingController implements Initializable {
         gridZoomManager.toggleGrid(isGridOn);
     }
 
+    /**
+     * Gestisce l'azione di capovolgimento verticale della forma selezionata.
+     * Se una forma è selezionata, esegue il comando {@link VerticalFlipCommand}
+     * e lo aggiunge alla cronologia dei comandi.
+     * Se nessuna forma è selezionata, mostra un avviso.
+     */
     @FXML
     private void handleVerticalFlip() {
         ShapeInterface selected = selectionManager.getSelectedShape();
@@ -440,6 +560,12 @@ public class DrawingController implements Initializable {
         }
     }
 
+    /**
+     * Gestisce l'azione di capovolgimento orizzontale della forma selezionata.
+     * Se una forma è selezionata, esegue il comando {@link HorizontalFlipCommand}
+     * e lo aggiunge alla cronologia dei comandi.
+     * Se nessuna forma è selezionata, mostra un avviso.
+     */
     @FXML
     private void handleHorizontalFlip() {
         ShapeInterface selected = selectionManager.getSelectedShape();
@@ -452,6 +578,10 @@ public class DrawingController implements Initializable {
         }
     }
 
+    /**
+     * Attiva/disattiva la visibilità del campo di input per la rotazione.
+     * Questo metodo è collegato al bottone "Ruota" nell'interfaccia utente.
+     */
     @FXML
     private void toggleRotateInput() {
         boolean visible = rotateInputField.isVisible();
@@ -459,6 +589,13 @@ public class DrawingController implements Initializable {
         rotateInputField.setManaged(!visible);
     }
 
+    /**
+     * Gestisce la modifica dell'angolo di rotazione tramite il campo di input.
+     * Quando l'utente rilascia un tasto, se una forma è selezionata e il valore è numerico valido,
+     * applica la rotazione tramite un {@link RotateCommand} e lo aggiunge alla cronologia.
+     *
+     * @param event L'evento di rilascio del tasto.
+     */
     @FXML
     private void onRotateAngleChanged(KeyEvent event) {
         ShapeInterface selected = selectionManager.getSelectedShape();
@@ -486,7 +623,12 @@ public class DrawingController implements Initializable {
         }
     }
 
-
+    /**
+     * Abilita o disabilita la visibilità dei controlli relativi al flip (verticale, orizzontale) e rotazione.
+     * Questi controlli sono visibili solo quando una forma è selezionata.
+     *
+     * @param visible {@code true} per rendere i controlli visibili, {@code false} altrimenti.
+     */
     private void toggleFlipControls(boolean visible) {
         verticalFlipButton.setVisible(visible);
         verticalFlipLabel.setVisible(visible);
@@ -552,14 +694,31 @@ public class DrawingController implements Initializable {
         });
     }
 
+    /**
+     * Cambia il colore di riempimento della forma attualmente selezionata.
+     * Questo metodo è collegato al ColorPicker del colore di riempimento nell'interfaccia utente.
+     *
+     * @param color Il nuovo colore di riempimento selezionato.
+     */
     public void changeFillColor(Color color) {
         selectionManager.changeFillColor(color);
     }
 
+    /**
+     * Cambia il colore del contorno della forma attualmente selezionata.
+     * Questo metodo è collegato al ColorPicker del colore del contorno nell'interfaccia utente.
+     *
+     * @param color Il nuovo colore del contorno selezionato.
+     */
     public void changeStrokeColor(Color color) {
         selectionManager.changeStrokeColor(color);
     }
 
+    /**
+     * Resetta l'area di disegno, rimuovendo tutte le forme dal modello
+     * e svuotando la cronologia dei comandi. Mantiene la griglia se è attiva.
+     * Questo metodo è chiamato per iniziare un nuovo disegno o dopo aver salvato/non salvato.
+     */
     private void resetCanvas() {
         fileOperationManager.createNewFile();
 

@@ -190,29 +190,4 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
         polygon.getPoints().setAll(this.points);
         updateCenter();
     }
-
-    /**
-     * Ridimensiona il poligono rispetto al proprio centroide.
-     *
-     * @param scaleX fattore di scala orizzontale
-     * @param scaleY fattore di scala verticale
-     */
-    public void scale(double scaleX, double scaleY) {
-        double centerX = this.x;
-        double centerY = this.y;
-
-        for (int i = 0; i < points.size(); i += 2) {
-            double x = points.get(i);
-            double y = points.get(i + 1);
-
-            double newX = centerX + (x - centerX) * scaleX;
-            double newY = centerY + (y - centerY) * scaleY;
-
-            points.set(i, newX);
-            points.set(i + 1, newY);
-        }
-
-        polygon.getPoints().setAll(points);
-        updateCenter();
-    }
 }
