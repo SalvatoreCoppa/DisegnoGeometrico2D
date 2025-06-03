@@ -56,69 +56,6 @@ public class DrawingModel {
 
 
     /**
-     * Imposta una nuova posizione assoluta per una forma.
-     *
-     * @param shape la forma da posizionare
-     * @param x     la nuova coordinata x
-     * @param y     la nuova coordinata y
-     */
-    public void setShapePosition(ShapeInterface shape, double x, double y) {
-        if (shape != null && shapes.contains(shape)) {
-            shape.setPosition(x, y);
-        }
-    }
-
-    /**
-     * Modifica le dimensioni e la posizione di una forma Linea.
-     * Aggiorna le coordinate dei punti iniziale e finale della linea.
-     *
-     * @param lineShape La {@link LineShape} da modificare.
-     * @param newX      La nuova coordinata X del punto di inizio della linea.
-     * @param newY      La nuova coordinata Y del punto di inizio della linea.
-     * @param newX2     La nuova coordinata X del punto di fine della linea.
-     * @param newY2     La nuova coordinata Y del punto di fine della linea.
-     */
-    public void changeLineSize(LineShape lineShape, double newX, double newY, double newX2, double newY2) {
-        if (lineShape != null && shapes.contains(lineShape)) {
-            lineShape.setX(newX);
-            lineShape.setY(newY);
-            lineShape.setX2(newX2);
-            lineShape.setY2(newY2);
-            lineShape.updateNodePosition();
-            lineShape.getNode();
-        }
-    }
-
-    /**
-     * Modifica le dimensioni di una forma Rettangolo.
-     * Aggiorna la larghezza e l'altezza del rettangolo.
-     *
-     * @param rectangleToModify La {@link RectShape} da modificare.
-     * @param newWidth          La nuova larghezza del rettangolo.
-     * @param newHeight         La nuova altezza del rettangolo.
-     */
-    public void changeRectangleSize(RectShape rectangleToModify, double newWidth, double newHeight) {
-        rectangleToModify.setWidth(newWidth);
-        rectangleToModify.setHeight(newHeight);
-        rectangleToModify.getNode();
-    }
-
-    /**
-     * Modifica le dimensioni di una forma Ellisse.
-     * Aggiorna i raggi X e Y dell'ellisse.
-     *
-     * @param ellipseToModify La {@link EllipseShape} da modificare.
-     * @param newRadiusX      Il nuovo raggio X dell'ellisse.
-     * @param newRadiusY      Il nuovo raggio Y dell'ellisse.
-     */
-    public void changeEllipseSize(EllipseShape ellipseToModify, double newRadiusX, double newRadiusY) {
-        ellipseToModify.setRadiusX(newRadiusX);
-        ellipseToModify.setRadiusY(newRadiusY);
-        ellipseToModify.updateNodePosition();
-        ellipseToModify.getNode();
-    }
-
-    /**
      * Sposta una forma all'indice specificato nella lista delle forme.
      *
      * @param shape la forma da spostare

@@ -10,6 +10,7 @@ import group12ahsoftwarearchitecturedesign.Shape.RectShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
 import group12ahsoftwarearchitecturedesign.Strategy.PolygonStrategy;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -877,10 +878,16 @@ public class DrawingControllerTest extends ApplicationTest {
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
 
-        Rectangle handle = controller.getAnchorPane().getChildren().stream()
-                .filter(n -> n instanceof Rectangle)
+        Group selectionGroup = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Group && "selection-group".equals(n.getId()))
+                .map(n -> (Group) n)
+                .findFirst()
+                .orElse(null);
+        assertNotNull(selectionGroup, "Selection group non trovato.");
+
+        Rectangle handle = selectionGroup.getChildren().stream()
+                .filter(n -> n instanceof Rectangle && "resize-bottom-right".equals(n.getId()))
                 .map(n -> (Rectangle) n)
-                .filter(r -> "resize-bottom-right".equals(r.getId()))
                 .findFirst()
                 .orElse(null);
         assertNotNull(handle, "Maniglia resize-bottom-right non trovata.");
@@ -925,7 +932,14 @@ public class DrawingControllerTest extends ApplicationTest {
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
 
-        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+        Group selectionGroup = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Group && "selection-group".equals(n.getId()))
+                .map(n -> (Group) n)
+                .findFirst()
+                .orElse(null);
+        assertNotNull(selectionGroup, "Selection group non trovato.");
+
+        Rectangle handle = selectionGroup.getChildren().stream()
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
                 .filter(r -> "resize-top-left".equals(r.getId()))
@@ -973,7 +987,14 @@ public class DrawingControllerTest extends ApplicationTest {
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
 
-        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+        Group selectionGroup = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Group && "selection-group".equals(n.getId()))
+                .map(n -> (Group) n)
+                .findFirst()
+                .orElse(null);
+        assertNotNull(selectionGroup, "Selection group non trovato.");
+
+        Rectangle handle = selectionGroup.getChildren().stream()
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
                 .filter(r -> "resize-bottom-right".equals(r.getId()))
@@ -1022,7 +1043,14 @@ public class DrawingControllerTest extends ApplicationTest {
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
 
-        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+        Group selectionGroup = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Group && "selection-group".equals(n.getId()))
+                .map(n -> (Group) n)
+                .findFirst()
+                .orElse(null);
+        assertNotNull(selectionGroup, "Selection group non trovato.");
+
+        Rectangle handle = selectionGroup.getChildren().stream()
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
                 .filter(r -> "resize-bottom".equals(r.getId()))
@@ -1071,7 +1099,14 @@ public class DrawingControllerTest extends ApplicationTest {
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
 
-        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+        Group selectionGroup = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Group && "selection-group".equals(n.getId()))
+                .map(n -> (Group) n)
+                .findFirst()
+                .orElse(null);
+        assertNotNull(selectionGroup, "Selection group non trovato.");
+
+        Rectangle handle = selectionGroup.getChildren().stream()
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
                 .filter(r -> "resize-top".equals(r.getId()))
@@ -1120,7 +1155,14 @@ public class DrawingControllerTest extends ApplicationTest {
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
 
-        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+        Group selectionGroup = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Group && "selection-group".equals(n.getId()))
+                .map(n -> (Group) n)
+                .findFirst()
+                .orElse(null);
+        assertNotNull(selectionGroup, "Selection group non trovato.");
+
+        Rectangle handle = selectionGroup.getChildren().stream()
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
                 .filter(r -> "resize-right".equals(r.getId()))
@@ -1169,7 +1211,14 @@ public class DrawingControllerTest extends ApplicationTest {
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
 
-        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+        Group selectionGroup = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Group && "selection-group".equals(n.getId()))
+                .map(n -> (Group) n)
+                .findFirst()
+                .orElse(null);
+        assertNotNull(selectionGroup, "Selection group non trovato.");
+
+        Rectangle handle = selectionGroup.getChildren().stream()
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
                 .filter(r -> "resize-left".equals(r.getId()))

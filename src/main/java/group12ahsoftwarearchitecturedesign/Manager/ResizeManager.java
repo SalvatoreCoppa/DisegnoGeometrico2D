@@ -221,8 +221,8 @@ public class ResizeManager {
             return;
         }
 
-        double deltaX = event.getSceneX() - startX;
-        double deltaY = event.getSceneY() - startY;
+        double dx = event.getSceneX() - startX;
+        double dy = event.getSceneY() - startY;
 
         double newX = originalX;
         double newY = originalY;
@@ -230,34 +230,42 @@ public class ResizeManager {
         double newH = originalHeight;
 
         switch (handleId) {
-            case "resize-right" -> newW = Math.max(5, originalWidth + deltaX);
-            case "resize-bottom" -> newH = Math.max(5, originalHeight + deltaY);
+            case "resize-right" -> {
+                newW = Math.max(5, originalWidth + dx);
+                newH = originalHeight; // Blocca altezza
+            }
+            case "resize-bottom" -> {
+                newH = Math.max(5, originalHeight + dy);
+                newW = originalWidth; // Blocca larghezza
+            }
             case "resize-bottom-right" -> {
-                newW = Math.max(5, originalWidth + deltaX);
-                newH = Math.max(5, originalHeight + deltaY);
+                newW = Math.max(5, originalWidth + dx);
+                newH = Math.max(5, originalHeight + dy);
             }
             case "resize-left" -> {
-                newW = Math.max(5, originalWidth - deltaX);
+                newW = Math.max(5, originalWidth - dx);
+                newH = originalHeight; // Blocca altezza
                 newX = originalX + (originalWidth - newW);
             }
             case "resize-top" -> {
-                newH = Math.max(5, originalHeight - deltaY);
+                newH = Math.max(5, originalHeight - dy);
+                newW = originalWidth; // Blocca larghezza
                 newY = originalY + (originalHeight - newH);
             }
             case "resize-top-left" -> {
-                newW = Math.max(5, originalWidth - deltaX);
-                newH = Math.max(5, originalHeight - deltaY);
+                newW = Math.max(5, originalWidth - dx);
+                newH = Math.max(5, originalHeight - dy);
                 newX = originalX + (originalWidth - newW);
                 newY = originalY + (originalHeight - newH);
             }
             case "resize-top-right" -> {
-                newW = Math.max(5, originalWidth + deltaX);
-                newH = Math.max(5, originalHeight - deltaY);
+                newW = Math.max(5, originalWidth + dx);
+                newH = Math.max(5, originalHeight - dy);
                 newY = originalY + (originalHeight - newH);
             }
             case "resize-bottom-left" -> {
-                newW = Math.max(5, originalWidth - deltaX);
-                newH = Math.max(5, originalHeight + deltaY);
+                newW = Math.max(5, originalWidth - dx);
+                newH = Math.max(5, originalHeight + dy);
                 newX = originalX + (originalWidth - newW);
             }
         }
@@ -266,8 +274,8 @@ public class ResizeManager {
         selectionRect.setY(newY);
         selectionRect.setWidth(newW);
         selectionRect.setHeight(newH);
-
         updateHandlePositions();
+
         event.consume();
     }
 
