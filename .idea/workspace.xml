@@ -7,10 +7,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="UML Package Diagram">
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/PolygonShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/PolygonShape.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Strategy/PolygonStrategy.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Strategy/PolygonStrategy.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Strategy/TextStrategy.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Strategy/TextStrategy.java" afterDir="false" />
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Clean up codice">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingCommandTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingCommandTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -158,7 +157,7 @@
       <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Shape" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.DisegnoGeometrico">
+  <component name="RunManager">
     <configuration name="DisegnoGeometrico" type="Application" factoryName="Application">
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DisegnoGeometrico" />
       <module name="DisegnoGeometrico" />
@@ -197,6 +196,21 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration name="DrawingControllerTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="Group-12-AH-Software-Architecture-Design" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="DrawingControllerTest.testModificaDimensioneFontDialog" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="Group-12-AH-Software-Architecture-Design" />
       <extension name="coverage">
@@ -208,22 +222,6 @@
       <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
       <option name="METHOD_NAME" value="testModificaDimensioneFontDialog" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="DrawingControllerTest.testTextCreationAndFontResizeFromContextMenu" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="Group-12-AH-Software-Architecture-Design" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testTextCreationAndFontResizeFromContextMenu" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -247,11 +245,11 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.DrawingControllerTest" />
         <item itemvalue="JUnit.DrawingControllerTest$TextShapeTest.testUndoAfterFontResizeViaButton" />
         <item itemvalue="JUnit.DrawingControllerTest$TextShapeTest" />
         <item itemvalue="JUnit.DrawingControllerTest.testModificaDimensioneFontDialog" />
         <item itemvalue="JUnit.DrawingControllerTest.testTextFontResizeDialogWorksCorrectly" />
-        <item itemvalue="JUnit.DrawingControllerTest.testTextCreationAndFontResizeFromContextMenu" />
       </list>
     </recent_temporary>
   </component>
@@ -332,15 +330,7 @@
       <workItem from="1748938269597" duration="4049000" />
       <workItem from="1748951385742" duration="175000" />
       <workItem from="1748953647502" duration="20005000" />
-      <workItem from="1748983125412" duration="592000" />
-    </task>
-    <task id="LOCAL-00008" summary="Aggiornamento documentazione e test">
-      <option name="closed" value="true" />
-      <created>1747567887899</created>
-      <option name="number" value="00008" />
-      <option name="presentableId" value="LOCAL-00008" />
-      <option name="project" value="LOCAL" />
-      <updated>1747567887899</updated>
+      <workItem from="1748983125412" duration="1230000" />
     </task>
     <task id="LOCAL-00009" summary="Reformat del codice e modifica commenti">
       <option name="closed" value="true" />
@@ -726,7 +716,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748983240402</updated>
     </task>
-    <option name="localTasksCounter" value="57" />
+    <task id="LOCAL-00057" summary="Clean up codice">
+      <option name="closed" value="true" />
+      <created>1748983954836</created>
+      <option name="number" value="00057" />
+      <option name="presentableId" value="LOCAL-00057" />
+      <option name="project" value="LOCAL" />
+      <updated>1748983954837</updated>
+    </task>
+    <option name="localTasksCounter" value="58" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -771,7 +769,8 @@
     <MESSAGE value="Aggiunta metodi controller setCanvas() e aggiornamento newFile()" />
     <MESSAGE value="Aggiunta test testo e poligono, refactor DrawingControllerTest e aggiornamento Class Diagram" />
     <MESSAGE value="UML Package Diagram" />
-    <option name="LAST_COMMIT_MESSAGE" value="UML Package Diagram" />
+    <MESSAGE value="Clean up codice" />
+    <option name="LAST_COMMIT_MESSAGE" value="Clean up codice" />
   </component>
   <component name="XDebuggerManager">
     <watches-manager>
