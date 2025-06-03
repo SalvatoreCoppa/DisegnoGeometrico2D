@@ -1,0 +1,116 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam packageTitleAlignment center
+skinparam packageFontSize 14
+skinparam defaultTextAlignment center
+top to bottom direction
+
+' === LAYER 1: Controller ===
+package "Controller" {
+  class DrawingController
+  class DocumentFXML
+}
+
+' === LAYER 2: Manager e Model ===
+package "Manager" {
+  class DrawingManager
+  class FileOperationManager
+  class SelectionManager
+  class ResizeManager
+  class GridZoomManager
+}
+
+package "Model" {
+  class DrawingModel
+  class FileManager
+  class CommandHistory
+}
+
+' === LAYER 3: Strategy, Command, Creator ===
+together {
+  package "Strategy" {
+    interface DrawingStrategy
+    class EllipseStrategy
+    class LineStrategy
+    class PolygonStrategy
+    class RectStrategy
+    class TextStrategy
+  }
+
+  package "Command" {
+    interface DrawingCommand
+    class AddShapeCommand
+    class BringToBackCommand
+    class BringToFrontCommand
+    class SaveCommand
+    class LoadDrawingCommand
+    class DeleteShapeCommand
+    class ResizeLineCommand
+    class ResizeEllipseCommand
+    class ResizeRectangleCommand
+    class ResizePolygonCommand
+    class StretchTextCommand
+    class CutShapeCommand
+    class NewDrawingCommand
+    class PasteShapeCommand
+    class HorizontalFlipCommand
+    class VerticalFlipCommand
+    class CopyShapeCommand
+    class ChangeFillColorCommand
+    class ChangeStrokeColorCommand
+    class MoveShapeCommand
+  }
+
+  package "Creator" {
+    interface ShapeCreator
+    class RectCreator
+    class LineCreator
+    class EllipseCreator
+    class PolygonCreator
+    class TextCreator
+  }
+}
+
+' === LAYER 4: Shape ===
+package "Shape" {
+  interface ShapeInterface
+  interface SerializableShape
+  abstract class AbstractShape
+  class RectShape
+  class PolygonShape
+  class LineShape
+  class EllipseShape
+  class TextShape
+}
+
+' === LAYER 5: Adapter ===
+package "Adapter" {
+  interface TargetInterface
+  class AdapterJson
+  class Gson <<library>>
+}
+
+' === RELAZIONI TRA PACCHETTI (ordinate) ===
+"Controller" --> "Manager"
+"Controller" --> "Model"
+"Controller" --> "Command"
+"Controller" --> "Shape"
+
+"Manager" --> "Model"
+"Manager" --> "Command"
+"Manager" --> "Strategy"
+
+"Strategy" --> "Creator"
+"Strategy" --> "Shape"
+
+"Command" --> "Model"
+"Command" --> "Shape"
+
+"Creator" --> "Shape"
+
+"Adapter" --> "Model"
+"Adapter" --> "Shape"
+AdapterJson --> Gson
+
+"Model" --> "Shape"
+@enduml
