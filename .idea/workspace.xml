@@ -7,9 +7,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Merge branch 'main' of https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml&#10;#&#9;src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java">
-      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" afterDir="false" />
-    </list>
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Test review" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -125,7 +123,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "Merging main",
+    "git-widget-placeholder": "main",
     "last_opened_file_path": "C:/Users/utente/IdeaProjects/Group-12-AH-Software-Architecture-Design/src/main/java/group12ahsoftwarearchitecturedesign/Command",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -329,14 +327,6 @@
       <workItem from="1748897375513" duration="1949000" />
       <workItem from="1748899675452" duration="712000" />
       <workItem from="1748939215770" duration="7720000" />
-    </task>
-    <task id="LOCAL-00001" summary="US-01 implementata">
-      <option name="closed" value="true" />
-      <created>1747485516575</created>
-      <option name="number" value="00001" />
-      <option name="presentableId" value="LOCAL-00001" />
-      <option name="project" value="LOCAL" />
-      <updated>1747485516575</updated>
     </task>
     <task id="LOCAL-00002" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -722,7 +712,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748941892920</updated>
     </task>
-    <option name="localTasksCounter" value="50" />
+    <task id="LOCAL-00050" summary="Test review">
+      <option name="closed" value="true" />
+      <created>1748947727810</created>
+      <option name="number" value="00050" />
+      <option name="presentableId" value="LOCAL-00050" />
+      <option name="project" value="LOCAL" />
+      <updated>1748947727810</updated>
+    </task>
+    <option name="localTasksCounter" value="51" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -762,22 +760,10 @@
     <MESSAGE value="Refactor fxml" />
     <MESSAGE value="Review TestController" />
     <MESSAGE value="Review Test" />
-    <option name="LAST_COMMIT_MESSAGE" value="Review Test" />
+    <MESSAGE value="Test review" />
+    <option name="LAST_COMMIT_MESSAGE" value="Test review" />
   </component>
   <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <line-breakpoint enabled="true" type="java-method">
-          <url>file://$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java</url>
-          <line>1295</line>
-          <properties class="group12ahsoftwarearchitecturedesign.DrawingControllerTest.ContextMenuTests">
-            <option name="EMULATED" value="true" />
-            <option name="WATCH_EXIT" value="false" />
-          </properties>
-          <option name="timeStamp" value="8" />
-        </line-breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
     <watches-manager>
       <configuration name="Application">
         <watch expression="selectionManager" language="JAVA" />

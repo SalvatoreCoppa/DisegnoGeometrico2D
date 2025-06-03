@@ -48,9 +48,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * - MIN_DIMENSION: Minimum dimension requirement for created shapes.
  * - MIN_LENGTH: Minimum length requirement for line creation.
  * - controller: The {@code DrawingController} instance to interact with.
- * - model: Represents the data model associated with drawing operations.
- * - shape: Refers to the shapes drawn on the canvas.
- * - anchorPane: The graphical container or canvas where shapes are rendered.
  * <p>
  * The methods within this class validate diverse scenarios, such as initial state checks,
  * color assignment, undo operations, and file operations, to ensure the intended behavior of the application.
@@ -63,9 +60,6 @@ public class DrawingControllerTest extends ApplicationTest {
     private static final double MIN_DIMENSION = 1.0;
     private static final double MIN_LENGTH = 1.0;
     private DrawingController controller;
-    private DrawingModel model;
-    private ShapeInterface shape;
-    private double anchorPane;
 
     /**
      * Metodo chiamato da TestFX prima dell'esecuzione dei test.
@@ -940,8 +934,6 @@ public class DrawingControllerTest extends ApplicationTest {
         // 5. Salva dimensioni originali
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
-        double originalCenterX = ellipse.getCenterX();
-        double originalCenterY = ellipse.getCenterY();
 
         // 6. Trova la maniglia top-left
         Rectangle handle = controller.getAnchorPane().getChildren().stream()
@@ -996,8 +988,6 @@ public class DrawingControllerTest extends ApplicationTest {
         // 5. Salva dimensioni originali
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
-        double originalCenterX = ellipse.getCenterX();
-        double originalCenterY = ellipse.getCenterY();
 
         // 6. Trova la maniglia bottom-right
         Rectangle handle = controller.getAnchorPane().getChildren().stream()
