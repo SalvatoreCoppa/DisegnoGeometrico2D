@@ -31,60 +31,46 @@ public class DrawingController implements Initializable {
     private final int MAX_TEXT_SIZE = 72;
     private FileOperationManager fileOperationManager;
     private DrawingModel model;
-    private TextCreator textCreator; // Istanza specifica di TextCreator
-    private int currentTextSize = 16; // default
+    private TextCreator textCreator;
+    private int currentTextSize = 16;
     private boolean isGridOn = false;
-
     private Image gridOnIcon;
     private Image gridOffIcon;
-
+    private DrawingManager drawingManager;
+    private SelectionManager selectionManager;
+    private ResizeManager resizeManager;
+    private GridZoomManager gridZoomManager;
 
     @FXML
     private Button rotateArrowButton;
-
-
     @FXML
     private ColorPicker colorPickerFill;
-
     @FXML
     private ColorPicker colorPickerOutline;
-
     @FXML
     private AnchorPane anchorPane;
-
     @FXML
     private Label shapesLabel;
-
     @FXML
     private TextField textInputField;
-
     @FXML
     private Label rotateLabel;
-
     @FXML
     private TextField rotateInputField;
-
     @FXML
     private Button plusTextSizeButton;
-
     @FXML
     private Button minusTextSizeButton;
-
     @FXML
     private Label textSizeLabel;
-
     @FXML
     private Button gridButton;
-
     @FXML
     private ImageView gridImageView;
-
     @FXML
     private MenuButton menuShapes;
-
     @FXML
     private Slider gridSlider;
-
     @FXML
     private Button horizontalFlipButton;
     @FXML
@@ -93,25 +79,13 @@ public class DrawingController implements Initializable {
     private Button verticalFlipButton;
     @FXML
     private Label verticalFlipLabel;
-
     @FXML
     private Button rotateButton;
-
-    private DrawingManager drawingManager;
-
-    private SelectionManager selectionManager;
-
-    private ResizeManager resizeManager;
-
-    private GridZoomManager gridZoomManager;
-
     @FXML
     private Slider zoomSlider;
-
     @FXML
     private ScrollPane scrollPane;
 
-    // === Inizializzazione ===
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -124,12 +98,11 @@ public class DrawingController implements Initializable {
         gridZoomManager = new GridZoomManager(anchorPane, scrollPane, gridSlider, zoomSlider, model);
         drawingManager.setupDrawingListener();
         selectionManager.setupContextMenuHandler();
-        setupTextControls(); // Chiamata per inizializzare i controlli del testo
+        setupTextControls();
 
         gridOnIcon = new Image(getClass().getResource("/img/gridon.png").toExternalForm());
         gridOffIcon = new Image(getClass().getResource("/img/gridoff.png").toExternalForm());
 
-        // Imposta stato iniziale
         gridImageView.setImage(gridOffIcon);
         gridSlider.setVisible(false);
         gridSlider.setMin(3.0);
@@ -137,7 +110,7 @@ public class DrawingController implements Initializable {
         zoomSlider.setMin(1.0);
         zoomSlider.setMax(2.0);
         zoomSlider.setValue(1.0);
-        // Listener per il bottone
+
         gridButton.setOnAction(event -> toggleGrid());
 
         menuShapes.showingProperty().addListener((obs, wasShowing, isNowShowing) -> {
@@ -155,10 +128,8 @@ public class DrawingController implements Initializable {
         });
         toggleTextControls(false);
 
-        // Inizialmente nascondi i controlli flip
         toggleFlipControls(false);
 
-        // Listener per la selezione della forma nel SelectionManager
         selectionManager.selectedShapeProperty().addListener((obs, oldVal, newVal) -> {
             toggleFlipControls(newVal != null);
             toggleTextControls(newVal instanceof TextShape);
@@ -176,7 +147,7 @@ public class DrawingController implements Initializable {
 
                 if (drawingManager.getStrategy() instanceof TextStrategy) {
                     textInputField.clear();
-                    textCreator.setContent(""); // reset anche interno
+                    textCreator.setContent("");
                 }
             }
         });
@@ -241,8 +212,6 @@ public class DrawingController implements Initializable {
         anchorPane.setStyle("-fx-background-color: white; -fx-border-color: lightgray;");
     }
 
-    // === Getter ===
-
     public CommandHistory getCommandHistory() {
         return commandHistory;
     }
@@ -250,8 +219,6 @@ public class DrawingController implements Initializable {
     public AnchorPane getAnchorPane() {
         return anchorPane;
     }
-
-    // === Strategie di disegno ===
 
     @FXML
     public void createNewLine() {
@@ -299,8 +266,8 @@ public class DrawingController implements Initializable {
     @FXML
     public void activateSelectionMode() {
         shapesLabel.setText("Shapes");
-        drawingManager.setDrawingStrategy(null); // disattiva disegno
-        selectionManager.removeSelectionRectangle();  // pulizia eventuali selezioni
+        drawingManager.setDrawingStrategy(null);
+        selectionManager.removeSelectionRectangle();
         toggleTextControls(false);
     }
 
@@ -325,8 +292,6 @@ public class DrawingController implements Initializable {
 
     }
 
-    // === Gestione file ===
-
     @FXML
     public void saveDrawingToFile() {
         boolean success = fileOperationManager.saveDrawingToFile(anchorPane.getScene().getWindow());
@@ -334,7 +299,6 @@ public class DrawingController implements Initializable {
             showAlert(Alert.AlertType.ERROR, "Errore", "Nessuna forma da salvare o salvataggio annullato.");
         }
     }
-
 
     @FXML
     public void newFile() {
@@ -391,8 +355,6 @@ public class DrawingController implements Initializable {
         }
     }
 
-
-    // === Utility ===
     private void showAlert(Alert.AlertType type, String title, String content) {
         Alert alert = new Alert(type);
         alert.setTitle(title);
@@ -401,13 +363,9 @@ public class DrawingController implements Initializable {
         alert.showAndWait();
     }
 
-    // === Gestione controlli testo ===
     private void setupTextControls() {
-        // Listener per l'input del testo: aggiorna il TextCreator in tempo reale
         textInputField.textProperty().addListener((obs, oldText, newText) -> {
-            // Aggiorna il contenuto nel TextCreator
             textCreator.setContent(newText);
-            // Se la strategia corrente è TextStrategy e c'è un'anteprima, aggiorna il testo dell'anteprima
             if (drawingManager.getStrategy() instanceof TextStrategy) {
                 Node preview = drawingManager.getStrategy().getPreviewShape();
                 if (preview instanceof javafx.scene.text.Text) {
@@ -416,14 +374,11 @@ public class DrawingController implements Initializable {
             }
         });
 
-        // Listener per il bottone "+" (aumenta dimensione testo)
         plusTextSizeButton.setOnAction(e -> {
             if (currentTextSize < MAX_TEXT_SIZE) {
                 currentTextSize++;
                 textSizeLabel.setText(String.valueOf(currentTextSize));
-                // Aggiorna la dimensione nel TextCreator
                 textCreator.setFontSize(currentTextSize);
-                // Se la strategia corrente è TextStrategy e c'è un'anteprima, aggiorna la dimensione dell'anteprima
                 if (drawingManager.getStrategy() instanceof TextStrategy) {
                     Node preview = drawingManager.getStrategy().getPreviewShape();
                     if (preview instanceof javafx.scene.text.Text) {
@@ -433,14 +388,11 @@ public class DrawingController implements Initializable {
             }
         });
 
-        // Listener per il bottone "-" (diminuisce dimensione testo)
         minusTextSizeButton.setOnAction(e -> {
             if (currentTextSize > MIN_TEXT_SIZE) {
                 currentTextSize--;
                 textSizeLabel.setText(String.valueOf(currentTextSize));
-                // Aggiorna la dimensione nel TextCreator
                 textCreator.setFontSize(currentTextSize);
-                // Se la strategia corrente è TextStrategy e c'è un'anteprima, aggiorna la dimensione dell'anteprima
                 if (drawingManager.getStrategy() instanceof TextStrategy) {
                     Node preview = drawingManager.getStrategy().getPreviewShape();
                     if (preview instanceof javafx.scene.text.Text) {
@@ -450,11 +402,9 @@ public class DrawingController implements Initializable {
             }
         });
 
-        // Imposta il testo iniziale nel campo input e nell'etichetta
         textInputField.setText(textCreator.getContent());
         textSizeLabel.setText(String.valueOf(currentTextSize));
 
-        // Inizialmente disabilita i controlli del testo
         toggleTextControls(false);
     }
 
@@ -495,7 +445,6 @@ public class DrawingController implements Initializable {
     private void handleHorizontalFlip() {
         ShapeInterface selected = selectionManager.getSelectedShape();
         if (selected != null) {
-            // Assicurati che HorizontalFlipCommand prenda ShapeInterface come parametro
             DrawingCommand flipCommand = new HorizontalFlipCommand(selected);
             flipCommand.execute();
             commandHistory.push(flipCommand);
@@ -508,9 +457,8 @@ public class DrawingController implements Initializable {
     private void toggleRotateInput() {
         boolean visible = rotateInputField.isVisible();
         rotateInputField.setVisible(!visible);
-        rotateInputField.setManaged(!visible); // per layout automatici
+        rotateInputField.setManaged(!visible);
     }
-
 
     @FXML
     private void onRotateAngleChanged(KeyEvent event) {
@@ -536,7 +484,6 @@ public class DrawingController implements Initializable {
             }
 
         } catch (NumberFormatException ignored) {
-            // Ignorato: non è un numero valido (es. "4a")
         }
     }
 
@@ -553,7 +500,6 @@ public class DrawingController implements Initializable {
 
         rotateArrowButton.setVisible(visible);
         rotateArrowButton.setManaged(visible);
-        // Se la selezione scompare, nascondi anche il campo input dell'angolo
         if (!visible) {
             rotateInputField.setVisible(false);
         }
@@ -611,7 +557,9 @@ public class DrawingController implements Initializable {
         selectionManager.changeFillColor(color);
     }
 
-    public void changeStrokeColor(Color color) { selectionManager.changeStrokeColor(color); }
+    public void changeStrokeColor(Color color) {
+        selectionManager.changeStrokeColor(color);
+    }
 
     private void resetCanvas() {
         fileOperationManager.createNewFile();

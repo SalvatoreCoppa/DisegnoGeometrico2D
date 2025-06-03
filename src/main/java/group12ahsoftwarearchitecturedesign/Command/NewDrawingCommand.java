@@ -37,7 +37,6 @@ public class NewDrawingCommand implements DrawingCommand {
      */
     @Override
     public void undo() {
-        // Nessuna operazione
     }
 
 }

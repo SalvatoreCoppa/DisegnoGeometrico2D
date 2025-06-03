@@ -85,7 +85,7 @@ public class DrawingModel {
             lineShape.setX2(newX2);
             lineShape.setY2(newY2);
             lineShape.updateNodePosition();
-            lineShape.getNode(); // Assicura che il nodo grafico sia aggiornato
+            lineShape.getNode();
         }
     }
 
@@ -100,7 +100,7 @@ public class DrawingModel {
     public void changeRectangleSize(RectShape rectangleToModify, double newWidth, double newHeight) {
         rectangleToModify.setWidth(newWidth);
         rectangleToModify.setHeight(newHeight);
-        rectangleToModify.getNode(); // Assicura che il nodo grafico sia aggiornato
+        rectangleToModify.getNode();
     }
 
     /**
@@ -115,7 +115,7 @@ public class DrawingModel {
         ellipseToModify.setRadiusX(newRadiusX);
         ellipseToModify.setRadiusY(newRadiusY);
         ellipseToModify.updateNodePosition();
-        ellipseToModify.getNode(); // Assicura che il nodo grafico sia aggiornato
+        ellipseToModify.getNode();
     }
 
     /**

@@ -74,7 +74,7 @@ public class LineStrategy implements DrawingStrategy {
         previewLine.setStartY(y);
         previewLine.setEndX(x);
         previewLine.setEndY(y);
-        previewLine.setStroke(Color.GRAY); // colore fisso per la preview
+        previewLine.setStroke(Color.GRAY);
         previewLine.getStrokeDashArray().addAll(4.0, 4.0);
         previewLine.getStyleClass().add("preview-line");
     }

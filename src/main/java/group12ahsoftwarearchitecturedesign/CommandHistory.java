@@ -36,7 +36,7 @@ public class CommandHistory {
      * @return il comando più recente, o {@code null} se lo stack è vuoto
      */
     public DrawingCommand pop() {
-        return history.pollFirst(); // null-safe
+        return history.pollFirst();
     }
 
     /**

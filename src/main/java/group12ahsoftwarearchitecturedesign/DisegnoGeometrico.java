@@ -35,17 +35,14 @@ public class DisegnoGeometrico extends Application {
      */
     @Override
     public void start(Stage stage) throws Exception {
-        // Caricamento dell'FXML
         URL fxmlUrl = getClass().getResource("/FXMLDocument.fxml");
         if (fxmlUrl == null) {
             throw new RuntimeException("FXMLDocument.fxml non trovato!");
         }
         Parent root = FXMLLoader.load(fxmlUrl);
 
-        // Impostazione scena
         Scene scene = new Scene(root);
 
-        // Icona dell'applicazione
         InputStream iconStream = getClass().getResourceAsStream("/img/paint-icon.png");
         if (iconStream != null) {
             stage.getIcons().add(new Image(iconStream));
@@ -53,7 +50,6 @@ public class DisegnoGeometrico extends Application {
             System.err.println("Icona paint-icon.png non trovata!");
         }
 
-        // Titolo e visualizzazione
         stage.setTitle("Group 12 - DisegnoGeometrico");
         stage.setScene(scene);
         stage.show();

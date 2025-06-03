@@ -79,8 +79,8 @@ public class PolygonShape extends AbstractShape implements SerializableShape {
         double dy = centerY - this.y;
 
         for (int i = 0; i < points.size(); i += 2) {
-            points.set(i, points.get(i) + dx);         // aggiorna X
-            points.set(i + 1, points.get(i + 1) + dy); // aggiorna Y
+            points.set(i, points.get(i) + dx);
+            points.set(i + 1, points.get(i + 1) + dy);
         }
 
         polygon.getPoints().setAll(points); // aggiorna nodo grafico

@@ -32,10 +32,9 @@ public class ChangeStrokeColorCommand implements DrawingCommand {
     @Override
     public void execute() {
         if (shapeToModify != null) {
-            oldColor = shapeToModify.getStrokeColor(); // salva lo stato precedente
-            shapeToModify.setStrokeColor(newColor);    // aggiorna stato nel modello (se serve)
+            oldColor = shapeToModify.getStrokeColor();
+            shapeToModify.setStrokeColor(newColor);
 
-            // Aggiorna graficamente
             if (shapeToModify.getNode() instanceof javafx.scene.shape.Shape fxShape) {
                 fxShape.setStroke(newColor);
             }

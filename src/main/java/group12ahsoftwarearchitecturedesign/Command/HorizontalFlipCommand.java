@@ -26,7 +26,7 @@ public class HorizontalFlipCommand implements DrawingCommand {
      */
     public HorizontalFlipCommand(ShapeInterface shape) {
         this.shape = shape;
-        this.previousScaleX = shape.getScaleX(); // usa interfaccia
+        this.previousScaleX = shape.getScaleX();
     }
 
     /**

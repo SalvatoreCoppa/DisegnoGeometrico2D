@@ -182,7 +182,7 @@ public class LineShape extends AbstractShape implements SerializableShape {
         map.put("X2", getX2());
         map.put("Y2", getY2());
         map.put("strokeColor", getStrokeColor() != null ? getStrokeColor().toString() : "none");
-        map.put("fillColor", "none"); // Coerenza con altre forme
+        map.put("fillColor", "none");
         map.put("rotation", getNode().getRotate());
         map.put("scaleX", getNode().getScaleX());
         map.put("scaleY", getNode().getScaleY());

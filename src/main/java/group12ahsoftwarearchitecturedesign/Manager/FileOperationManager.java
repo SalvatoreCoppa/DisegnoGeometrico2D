@@ -50,7 +50,7 @@ public class FileOperationManager {
             saveCommand.execute();
             return true;
         }
-        return false; // file annullato o nessuna forma da salvare
+        return false;
     }
 
     /**
@@ -77,7 +77,7 @@ public class FileOperationManager {
 
         File selectedFile = fileChooser.showOpenDialog(window);
         if (selectedFile == null || !selectedFile.getName().toLowerCase().endsWith(".json")) {
-            return false; // fallimento, il controller mostrerà un alert
+            return false;
         }
 
         DrawingCommand openCommand = new LoadDrawingCommand(selectedFile, model.getShapes());

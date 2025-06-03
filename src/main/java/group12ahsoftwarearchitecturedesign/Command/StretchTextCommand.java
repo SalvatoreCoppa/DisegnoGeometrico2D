@@ -31,10 +31,11 @@ public class StretchTextCommand implements DrawingCommand {
         node.setScaleX(newScaleX);
         node.setScaleY(newScaleY);
     }
+
     @Override
     public void undo() {
         Node node = textShape.getNode();
-        node.setScaleX(oldScaleX); // ripristina lo stato originale
+        node.setScaleX(oldScaleX);
         node.setScaleY(oldScaleY);
     }
 }

@@ -58,7 +58,6 @@ public class PolygonStrategy implements DrawingStrategy {
      */
     @Override
     public void onMousePressed(double x, double y) {
-        // Non utilizzato per questa strategia
     }
 
     /**

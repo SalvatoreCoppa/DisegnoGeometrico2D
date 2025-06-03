@@ -30,10 +30,9 @@ public class ChangeFillColorCommand implements DrawingCommand {
     @Override
     public void execute() {
         if (shapeToModify != null) {
-            oldColor = shapeToModify.getFillColor(); // salva lo stato precedente
-            shapeToModify.setFillColor(newColor);    // aggiorna stato nel modello (se serve)
+            oldColor = shapeToModify.getFillColor();
+            shapeToModify.setFillColor(newColor);
 
-            // Aggiorna graficamente
             if (shapeToModify.getNode() instanceof javafx.scene.shape.Shape fxShape) {
                 fxShape.setFill(newColor);
             }

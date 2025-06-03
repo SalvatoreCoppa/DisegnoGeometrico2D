@@ -57,7 +57,6 @@ public class SaveCommand implements DrawingCommand {
      */
     @Override
     public void undo() {
-        // Nessuna operazione
     }
 
 }
