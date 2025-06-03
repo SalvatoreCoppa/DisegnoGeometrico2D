@@ -12,6 +12,7 @@ import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
 import javafx.scene.Cursor;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -94,7 +95,7 @@ public class SelectionManager {
                 if (shapeObj != null) {
                     showSelectionRectangle(shapeObj.getNode());
                 } else {
-                    removeSelectionRectangle();
+                    removeSelectionGroup();
                 }
             }
         });
@@ -290,51 +291,13 @@ public class SelectionManager {
     }
 
 
-    /**
-     * Rimuove il rettangolo di selezione e le maniglie di ridimensionamento.
-     */
-    public void removeSelectionRectangle() {
-        anchorPane.getChildren().removeIf(node ->
-                node.getId() != null && (
-                        node.getId().equals("selection-rectangle") ||
-                                node.getId().startsWith("resize-")
-                )
-        );
+    public void removeSelectionGroup() {
+        Node group = anchorPane.lookup("#selection-group");
+        if (group != null) {
+            anchorPane.getChildren().remove(group);
+        }
     }
 
-    /**
-     * Aggiunge le maniglie di ridimensionamento basandosi sul nodo selezionato.
-     *
-     * @param shape nodo grafico selezionato
-     */
-    private void addResizeHandlesFromShape(Node shape) {
-        Bounds bounds = shape.getBoundsInParent();
-        addResizeHandles(bounds.getMinX(), bounds.getMinY(), bounds.getMaxX(), bounds.getMaxY());
-    }
-
-    /**
-     * Aggiunge le maniglie di ridimensionamento a una posizione specifica.
-     *
-     * @param minX x minima
-     * @param minY y minima
-     * @param maxX x massima
-     * @param maxY y massima
-     */
-    private void addResizeHandles(double minX, double minY, double maxX, double maxY) {
-        double centerX = (minX + maxX) / 2;
-        double centerY = (minY + maxY) / 2;
-
-        anchorPane.getChildren().addAll(
-                createHandle(minX, minY, "resize-top-left"),
-                createHandle(centerX, minY, "resize-top"),
-                createHandle(maxX, minY, "resize-top-right"),
-                createHandle(maxX, centerY, "resize-right"),
-                createHandle(maxX, maxY, "resize-bottom-right"),
-                createHandle(centerX, maxY, "resize-bottom"),
-                createHandle(minX, maxY, "resize-bottom-left"),
-                createHandle(minX, centerY, "resize-left")
-        );
-    }
 
     /**
      * Mostra il rettangolo di selezione intorno alla forma attualmente selezionata.
@@ -342,26 +305,61 @@ public class SelectionManager {
      * @param shape nodo della forma selezionata
      */
     private void showSelectionRectangle(Node shape) {
-        Bounds bounds = shape.getBoundsInParent();
+        // Rimuove eventuali precedenti
+        anchorPane.getChildren().removeIf(n -> "selection-group".equals(n.getId()));
 
-        // Rimuovi vecchie selezioni e maniglie
-        anchorPane.getChildren().removeIf(node ->
-                node.getId() != null && (node.getId().equals("selection-rectangle") || node.getId().startsWith("resize-"))
-        );
+        Bounds bounds = shape.getBoundsInLocal();
 
-        // Crea nuovo rettangolo di selezione
-        Rectangle selectionRect = new Rectangle(bounds.getMinX(), bounds.getMinY(), bounds.getWidth(), bounds.getHeight());
+        // Crea il rettangolo di selezione
+        Rectangle selectionRect = new Rectangle(bounds.getMinX(), bounds.getMinY(),
+                bounds.getWidth(), bounds.getHeight());
+        selectionRect.setId("selection-rectangle");
         selectionRect.setStroke(Color.BLACK);
         selectionRect.setStrokeWidth(1.5);
         selectionRect.getStrokeDashArray().addAll(8.0, 4.0);
         selectionRect.setFill(Color.TRANSPARENT);
         selectionRect.setMouseTransparent(true);
-        selectionRect.setId("selection-rectangle");
-        anchorPane.getChildren().add(selectionRect);
 
-        addResizeHandlesFromShape(selectionRect);
+        // Crea il gruppo contenente rettangolo e (forse) maniglie
+        Group selectionGroup = new Group();
+        selectionGroup.setId("selection-group");
+        selectionGroup.getChildren().add(selectionRect);
 
-        resizeManager.enableResizeHandles(selectionRect);
+        // Calcolo dei punti per le maniglie (in coordinate locali)
+        double minX = bounds.getMinX();
+        double minY = bounds.getMinY();
+        double maxX = bounds.getMaxX();
+        double maxY = bounds.getMaxY();
+        double centerX = (minX + maxX) / 2;
+        double centerY = (minY + maxY) / 2;
+
+        // ✅ Verifica se l'angolo è multiplo di 90
+        double angle = shape.getRotate() % 360;
+        boolean allowResize = angle == 0 || angle == 90 || angle == 180 || angle == 270 || angle == 360;
+
+        if (allowResize) {
+            selectionGroup.getChildren().addAll(
+                    createHandle(minX, minY, "resize-top-left"),
+                    createHandle(centerX, minY, "resize-top"),
+                    createHandle(maxX, minY, "resize-top-right"),
+                    createHandle(maxX, centerY, "resize-right"),
+                    createHandle(maxX, maxY, "resize-bottom-right"),
+                    createHandle(centerX, maxY, "resize-bottom"),
+                    createHandle(minX, maxY, "resize-bottom-left"),
+                    createHandle(minX, centerY, "resize-left")
+            );
+        }
+
+        // Applica la stessa rotazione della figura
+        selectionGroup.setRotate(shape.getRotate());
+
+        // Aggiunge il gruppo all'AnchorPane
+        anchorPane.getChildren().add(selectionGroup);
+
+        // Attiva resize solo se le maniglie sono presenti
+        if (allowResize) {
+            resizeManager.enableResizeHandles(selectionRect);
+        }
     }
 
     /**
@@ -401,6 +399,11 @@ public class SelectionManager {
      *
      * @param shape nodo grafico della forma
      */
+    /**
+     * Abilita il trascinamento di una forma selezionata tramite il mouse.
+     *
+     * @param shape nodo grafico della forma
+     */
     public void enableDrag(Node shape) {
         final double[] lastMouseX = new double[1];
         final double[] lastMouseY = new double[1];
@@ -417,24 +420,19 @@ public class SelectionManager {
                 double deltaX = event.getSceneX() - lastMouseX[0];
                 double deltaY = event.getSceneY() - lastMouseY[0];
 
+                // Sposta la forma
                 shape.setTranslateX(shape.getTranslateX() + deltaX);
                 shape.setTranslateY(shape.getTranslateY() + deltaY);
 
-                lastMouseX[0] = event.getSceneX();
-                lastMouseY[0] = event.getSceneY();
-
-
-                Rectangle rect = (Rectangle) anchorPane.lookup("#selection-rectangle");
-                if (rect != null) {
-                    Bounds bounds = shape.getBoundsInParent();
-                    rect.setX(bounds.getMinX());
-                    rect.setY(bounds.getMinY());
-                    rect.setWidth(bounds.getWidth());
-                    rect.setHeight(bounds.getHeight());
+                // Sposta anche il gruppo di selezione, se presente
+                Node selectionGroup = anchorPane.lookup("#selection-group");
+                if (selectionGroup != null) {
+                    selectionGroup.setTranslateX(selectionGroup.getTranslateX() + deltaX);
+                    selectionGroup.setTranslateY(selectionGroup.getTranslateY() + deltaY);
                 }
 
-                anchorPane.getChildren().removeIf(n ->
-                        n.getId() != null && n.getId().startsWith("resize-"));
+                lastMouseX[0] = event.getSceneX();
+                lastMouseY[0] = event.getSceneY();
             }
         });
 
@@ -455,12 +453,18 @@ public class SelectionManager {
                         commandHistory.push(moveCommand);
                     }
 
+                    // Ripristina posizione base
                     shape.setTranslateX(0);
                     shape.setTranslateY(0);
+
+                    // Rimuove il gruppo di selezione (rettangolo + maniglie)
+                    removeSelectionGroup();
                 }
             }
         });
     }
+
+
 
     /**
      * Mostra un selettore di colore in popup per cambiare un colore.
@@ -516,7 +520,7 @@ public class SelectionManager {
         if (shape != null) {
             updateSelectionRectangle();
         } else {
-            removeSelectionRectangle();
+            removeSelectionGroup();
         }
     }
 

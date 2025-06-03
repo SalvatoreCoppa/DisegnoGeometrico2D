@@ -267,8 +267,7 @@ public class DrawingController implements Initializable {
     public void activateSelectionMode() {
         shapesLabel.setText("Shapes");
         drawingManager.setDrawingStrategy(null);
-        selectionManager.removeSelectionRectangle();
-        toggleTextControls(false);
+        selectionManager.removeSelectionGroup();
     }
 
     private void setupModelListener() {
@@ -346,7 +345,7 @@ public class DrawingController implements Initializable {
         var selected = selectionManager.getSelectedShape();
 
         if (selected == null || !model.getShapes().contains(selected)) {
-            selectionManager.removeSelectionRectangle();
+            selectionManager.removeSelectionGroup();
             selectionManager.setSelectedShape(null);
             rotateInputField.setText("");
         } else {
