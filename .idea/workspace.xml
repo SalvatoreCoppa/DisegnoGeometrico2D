@@ -7,7 +7,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Commentati in javadoc alcuni test" />
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -146,7 +148,7 @@
       <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Shape" />
     </key>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Application.DisegnoGeometrico">
     <configuration name="DisegnoGeometrico" type="Application" factoryName="Application">
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DisegnoGeometrico" />
       <module name="DisegnoGeometrico" />
@@ -323,15 +325,7 @@
       <workItem from="1748897375513" duration="1949000" />
       <workItem from="1748899675452" duration="712000" />
       <workItem from="1748939215770" duration="2589000" />
-      <workItem from="1748942508667" duration="6699000" />
-    </task>
-    <task id="LOCAL-00003" summary="US-01 implementata">
-      <option name="closed" value="true" />
-      <created>1747488073089</created>
-      <option name="number" value="00003" />
-      <option name="presentableId" value="LOCAL-00003" />
-      <option name="project" value="LOCAL" />
-      <updated>1747488073089</updated>
+      <workItem from="1748942508667" duration="6873000" />
     </task>
     <task id="LOCAL-00004" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -717,7 +711,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748949227369</updated>
     </task>
-    <option name="localTasksCounter" value="52" />
+    <task id="LOCAL-00052" summary="Modifiche al workspace">
+      <option name="closed" value="true" />
+      <created>1748949344742</created>
+      <option name="number" value="00052" />
+      <option name="presentableId" value="LOCAL-00052" />
+      <option name="project" value="LOCAL" />
+      <updated>1748949344743</updated>
+    </task>
+    <option name="localTasksCounter" value="53" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -757,9 +759,9 @@
     <MESSAGE value="Refactor fxml" />
     <MESSAGE value="Review TestController" />
     <MESSAGE value="Aggiunta javadoc ad alcuni test" />
-    <MESSAGE value="Modifiche al workspace" />
     <MESSAGE value="Commentati in javadoc alcuni test" />
-    <option name="LAST_COMMIT_MESSAGE" value="Commentati in javadoc alcuni test" />
+    <MESSAGE value="Modifiche al workspace" />
+    <option name="LAST_COMMIT_MESSAGE" value="Modifiche al workspace" />
   </component>
   <component name="XDebuggerManager">
     <watches-manager>
