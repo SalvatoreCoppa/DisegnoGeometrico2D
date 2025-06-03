@@ -1,9 +1,11 @@
 @startuml
+
 skinparam packageStyle rectangle
 skinparam packageTitleAlignment center
 skinparam packageFontSize 14
 skinparam defaultTextAlignment center
-top to bottom direction
+skinparam linetype ortho
+left to right direction
 
 ' === LAYER 1: Controller ===
 package "Controller" {
@@ -11,7 +13,7 @@ package "Controller" {
   class DocumentFXML
 }
 
-' === LAYER 2: Manager e Model ===
+' === LAYER 2: Manager ===
 package "Manager" {
   class DrawingManager
   class FileOperationManager
@@ -20,58 +22,34 @@ package "Manager" {
   class GridZoomManager
 }
 
+' === LAYER 3: Model ===
 package "Model" {
   class DrawingModel
   class FileManager
   class CommandHistory
 }
 
-' === LAYER 3: Strategy, Command, Creator ===
-together {
-  package "Strategy" {
-    interface DrawingStrategy
-    class EllipseStrategy
-    class LineStrategy
-    class PolygonStrategy
-    class RectStrategy
-    class TextStrategy
-  }
-
-  package "Command" {
-    interface DrawingCommand
-    class AddShapeCommand
-    class BringToBackCommand
-    class BringToFrontCommand
-    class SaveCommand
-    class LoadDrawingCommand
-    class DeleteShapeCommand
-    class ResizeLineCommand
-    class ResizeEllipseCommand
-    class ResizeRectangleCommand
-    class ResizePolygonCommand
-    class StretchTextCommand
-    class CutShapeCommand
-    class NewDrawingCommand
-    class PasteShapeCommand
-    class HorizontalFlipCommand
-    class VerticalFlipCommand
-    class CopyShapeCommand
-    class ChangeFillColorCommand
-    class ChangeStrokeColorCommand
-    class MoveShapeCommand
-  }
-
-  package "Creator" {
-    interface ShapeCreator
-    class RectCreator
-    class LineCreator
-    class EllipseCreator
-    class PolygonCreator
-    class TextCreator
-  }
+' === LAYER 4A: Strategy ===
+package "Strategy" {
+  interface DrawingStrategy
+  class EllipseStrategy
+  class LineStrategy
+  class PolygonStrategy
+  class RectStrategy
+  class TextStrategy
 }
 
-' === LAYER 4: Shape ===
+' === LAYER 4B: Creator ===
+package "Creator" {
+  interface ShapeCreator
+  class RectCreator
+  class LineCreator
+  class EllipseCreator
+  class PolygonCreator
+  class TextCreator
+}
+
+' === LAYER 5: Shape ===
 package "Shape" {
   interface ShapeInterface
   interface SerializableShape
@@ -83,34 +61,64 @@ package "Shape" {
   class TextShape
 }
 
-' === LAYER 5: Adapter ===
+' === LAYER 6: Adapter ===
 package "Adapter" {
   interface TargetInterface
   class AdapterJson
   class Gson <<library>>
 }
 
-' === RELAZIONI TRA PACCHETTI (ordinate) ===
-"Controller" --> "Manager"
-"Controller" --> "Model"
-"Controller" --> "Command"
-"Controller" --> "Shape"
+' === LAYER 7 (BOTTOM): Command ===
+package "Command" {
+  interface DrawingCommand
+  class AddShapeCommand
+  class BringToBackCommand
+  class BringToFrontCommand
+  class SaveCommand
+  class LoadDrawingCommand
+  class DeleteShapeCommand
+  class ResizeLineCommand
+  class ResizeEllipseCommand
+  class ResizeRectangleCommand
+  class ResizePolygonCommand
+  class StretchTextCommand
+  class CutShapeCommand
+  class NewDrawingCommand
+  class PasteShapeCommand
+  class HorizontalFlipCommand
+  class VerticalFlipCommand
+  class CopyShapeCommand
+  class ChangeFillColorCommand
+  class ChangeStrokeColorCommand
+  class MoveShapeCommand
+}
 
-"Manager" --> "Model"
-"Manager" --> "Command"
-"Manager" --> "Strategy"
+' === RELAZIONI ORDINATE ===
 
-"Strategy" --> "Creator"
-"Strategy" --> "Shape"
+DrawingController --> DrawingManager
+DrawingController --> DrawingModel
+DrawingController --> DrawingCommand
+DrawingController --> GridZoomManager
 
-"Command" --> "Model"
-"Command" --> "Shape"
+DrawingManager --> DrawingModel
+DrawingManager --> DrawingCommand
+DrawingManager --> DrawingStrategy
 
-"Creator" --> "Shape"
+DrawingStrategy --> ShapeCreator
+DrawingStrategy --> ShapeInterface
 
-"Adapter" --> "Model"
-"Adapter" --> "Shape"
+DrawingCommand --> DrawingModel
+DrawingCommand --> ShapeInterface
+
+ShapeCreator --> ShapeInterface
+
+AdapterJson --> DrawingModel
+AdapterJson --> ShapeInterface
 AdapterJson --> Gson
 
-"Model" --> "Shape"
+CommandHistory --> DrawingCommand
+FileManager --> TargetInterface
+
+DrawingModel --> ShapeInterface
+
 @enduml
