@@ -38,20 +38,24 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Test class for verifying the functionality of the DrawingController component.
- * This class uses TestFX to simulate user interactions with the graphical interface
- * and JUnit5 for validating the expected outcomes of these interactions.
- * The tests are focused on ensuring correctness in drawing operations, command history management,
- * coloring operations, and file input/output functionality.
+ * Classe di test per verificare la funzionalità del componente DrawingController.
+ * Questa classe utilizza TestFX per simulare le interazioni dell'utente con l'interfaccia grafica
+ * e JUnit5 per convalidare i risultati attesi di tali interazioni.
+ * I test sono focalizzati sull'assicurare la correttezza nelle operazioni di disegno, nella gestione
+ * della cronologia dei comandi, nelle operazioni di colorazione e nella funzionalità di input/output dei file.
  * <p>
- * Fields:
- * - MIN_DIMENSION: Minimum dimension requirement for created shapes.
- * - MIN_LENGTH: Minimum length requirement for line creation.
- * - controller: The {@code DrawingController} instance to interact with.
+ * Campi:
+ * - MIN_DIMENSION: Requisito di dimensione minima per le forme create.
+ * - MIN_LENGTH: Requisito di lunghezza minima per la creazione di linee.
+ * - controller: L'istanza di {@code DrawingController} con cui interagire.
+ * - model: Rappresenta il modello di dati associato alle operazioni di disegno.
+ * - shape: Si riferisce alle forme disegnate sulla tela.
+ * - anchorPane: Il contenitore grafico o la tela dove le forme vengono renderizzate.
  * <p>
- * The methods within this class validate diverse scenarios, such as initial state checks,
- * color assignment, undo operations, and file operations, to ensure the intended behavior of the application.
- * This class extends {@code org.testfx.framework.junit5.ApplicationTest}.
+ * I metodi all'interno di questa classe convalidano diversi scenari, come i controlli dello stato iniziale,
+ * l'assegnazione del colore, le operazioni di annullamento e le operazioni sui file,
+ * per garantire il comportamento previsto dell'applicazione.
+ * Questa classe estende {@code org.testfx.framework.junit5.ApplicationTest}.
  */
 
 @ExtendWith(ApplicationExtension.class)
@@ -583,21 +587,24 @@ public class DrawingControllerTest extends ApplicationTest {
 
     }
 
-    //TEST FLIP VERTICALE
+    /**
+     * Testa la funzionalità di flip verticale e il conseguente undo.
+     * Il test crea una linea, la seleziona, applica un flip verticale
+     * utilizzando il pulsante dedicato, verifica che la proprietà `scaleY` sia -1.0,
+     * quindi esegue un'operazione di undo per ripristinare il flip e verifica
+     * che `scaleY` ritorni a 1.0.
+     */
     @Test
     @DisplayName("Flip verticale e undo funzionano correttamente")
     void testVerticalFlipAndUndo() {
 
         interact(() -> controller.createNewLine());
 
-        // Simula il trascinamento del mouse per creare la linea
         moveTo("#anchorPane").press(MouseButton.PRIMARY);
         moveBy(80, 50).release(MouseButton.PRIMARY);
         sleep(200);
 
-        // Attiva la modalità di selezione e seleziona la linea
         interact(() -> lookup("#selectButton").queryButton().fire());
-        // Trova la linea "reale" (senza id e senza tratteggio)
         Line realLine = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Line)
                 .map(n -> (Line) n)
@@ -606,22 +613,17 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(realLine, "Linea non trovata.");
 
-        // Clicca esattamente sulla linea
         clickOn(realLine);
-        sleep(300); // tempo per far apparire i bottoni
+        sleep(300);
 
-        // Clicca sul pulsante di flip orizzontale
         clickOn("#verticalFlipButton");
         sleep(500);
 
-        // Verifica che scaleX sia diventato -1
         assertEquals(-1.0, realLine.getScaleY(), 0.01, "Il flip verticale non è stato applicato sulla linea.");
 
-        // Undo
         interact(() -> controller.undoAction());
         sleep(300);
 
-        // Trova di nuovo la linea "reale"
         Line lastRealLine = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Line)
                 .map(n -> (Line) n)
@@ -630,7 +632,6 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(lastRealLine, "Linea non trovata dopo undo.");
 
-        // Verifica che scaleX sia tornato a 1
         assertEquals(1.0, lastRealLine.getScaleY(), 0.01, "Dopo undo il valore di scaleY dovrebbe tornare a 1.");
 
     }
@@ -678,7 +679,13 @@ public class DrawingControllerTest extends ApplicationTest {
         assertEquals(0.0, restoredAngle, 0.01, "Dopo due undo, l'angolo di rotazione dovrebbe essere 0.");
     }
 
-    //RUOTA DI UN ANGOLO NEGATIVO
+    /**
+     * Testa la rotazione di una figura di un angolo negativo e il conseguente undo.
+     * Il test crea un rettangolo, lo seleziona, inserisce un angolo di rotazione negativo (-73.8 gradi)
+     * nel campo di input e verifica che la rotazione sia stata applicata correttamente.
+     * Successivamente, esegue tre operazioni di undo per assicurarsi che la rotazione
+     * venga completamente annullata e la figura torni all'orientamento originale (0 gradi).
+     */
     @Test
     @DisplayName("Ruota di un angolo negativo e undo funzionano correttamente")
     void testNegativeRotateAndUndo() {
@@ -687,9 +694,8 @@ public class DrawingControllerTest extends ApplicationTest {
         moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(90, 30).release(MouseButton.PRIMARY);
         sleep(150);
 
-        // Attiva la modalità di selezione e seleziona la linea
         interact(() -> lookup("#selectButton").queryButton().fire());
-        // Trova la linea "reale" (senza id e senza tratteggio)
+
         Rectangle rect = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
@@ -698,34 +704,35 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(rect, "Rettangolo non trovato.");
 
-        // Clicca esattamente sulla linea
         clickOn(rect);
-        sleep(300); // tempo per far apparire i bottoni
+        sleep(300);
 
-        clickOn("#rotateArrowButton"); // Mostra il campo input
-        clickOn("#rotateInputField").write("-73.8").type(KeyCode.ENTER); // Inserisce 45°
+        clickOn("#rotateArrowButton");
+        clickOn("#rotateInputField").write("-73.8").type(KeyCode.ENTER);
         sleep(500);
-        // Verifica che scaleX sia diventato -1
         double angle = rect.getRotate();
         assertEquals(-73.8, angle, 0.01, "La rotazione non è stata applicata correttamente.");
 
-// Undo primo comando (es. da 45 a 4)
-        interact(() -> controller.undoAction());
-        sleep(300);
-
-// Undo secondo comando (da 4 a 0)
         interact(() -> controller.undoAction());
         sleep(300);
 
         interact(() -> controller.undoAction());
         sleep(300);
 
-// Verifica che la rotazione sia tornata a 0
+        interact(() -> controller.undoAction());
+        sleep(300);
+
         double restoredAngle = rect.getRotate();
         assertEquals(0.0, restoredAngle, 0.01, "Dopo tre undo, l'angolo di rotazione dovrebbe essere 0.");
     }
 
-    //FLIP VERTICALE E RUOTA
+    /**
+     * Testa la funzionalità di flip verticale e rotazione, e i conseguenti annullamenti (undo).
+     * Il test crea una linea, la seleziona, applica un flip verticale, verifica la proprietà `scaleY`.
+     * Successivamente, applica una rotazione con un angolo negativo, verifica la proprietà `rotate`.
+     * Infine, esegue più operazioni di undo per accertarsi che sia il flip verticale che la rotazione
+     * vengano annullati correttamente, ripristinando la linea al suo stato originale (scaleY=1.0, rotate=0.0).
+     */
     @Test
     @DisplayName("Flip verticale, ruota e undo funzionano correttamente")
     void testVerticalFlipAndRotateAndUndo() {
@@ -736,9 +743,7 @@ public class DrawingControllerTest extends ApplicationTest {
         moveBy(80, 50).release(MouseButton.PRIMARY);
         sleep(200);
 
-        // Attiva la modalità di selezione e seleziona la linea
         interact(() -> lookup("#selectButton").queryButton().fire());
-        // Trova la linea "reale" (senza id e senza tratteggio)
         Line realLine = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Line)
                 .map(n -> (Line) n)
@@ -747,32 +752,23 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(realLine, "Linea non trovata.");
 
-        // Clicca esattamente sulla linea
         clickOn(realLine);
-        sleep(300); // tempo per far apparire i bottoni
+        sleep(300);
 
-        // Clicca sul pulsante di flip orizzontale
         clickOn("#verticalFlipButton");
         sleep(500);
 
-        // Verifica che scaleX sia diventato -1
         assertEquals(-1.0, realLine.getScaleY(), 0.01, "Il flip verticale non è stato applicato sulla linea.");
 
         clickOn(realLine);
-        sleep(300); // tempo per far apparire i bottoni
+        sleep(300);
 
-        clickOn("#rotateArrowButton"); // Mostra il campo input
-        clickOn("#rotateInputField").write("-57.3").type(KeyCode.ENTER); // Inserisce 45°
+        clickOn("#rotateArrowButton");
+        clickOn("#rotateInputField").write("-57.3").type(KeyCode.ENTER);
         sleep(500);
-        // Verifica che scaleX sia diventato -1
         double angle = realLine.getRotate();
         assertEquals(-57.3, angle, 0.01, "La rotazione non è stata applicata correttamente.");
 
-// Undo primo comando (es. da 45 a 4)
-        interact(() -> controller.undoAction());
-        sleep(300);
-
-// Undo secondo comando (da 4 a 0)
         interact(() -> controller.undoAction());
         sleep(300);
 
@@ -782,15 +778,22 @@ public class DrawingControllerTest extends ApplicationTest {
         interact(() -> controller.undoAction());
         sleep(300);
 
-        // Verifica che scaleX sia tornato a 1
+        interact(() -> controller.undoAction());
+        sleep(300);
+
         assertEquals(1.0, realLine.getScaleY(), 0.01, "Dopo undo il valore di scaleY dovrebbe tornare a 1.");
 
-// Verifica che la rotazione sia tornata a 0
         double restoredAngle = realLine.getRotate();
         assertEquals(0.0, restoredAngle, 0.01, "Dopo tre undo, l'angolo di rotazione dovrebbe essere 0.");
     }
 
-    //FLIP ORIZZONTALE E RUOTA
+    /**
+     * Testa la funzionalità di flip orizzontale e rotazione, e i conseguenti annullamenti (undo).
+     * Il test crea una linea, la seleziona, applica un flip orizzontale, verificando la proprietà `scaleX`.
+     * Successivamente, applica una rotazione con un angolo positivo, verificando la proprietà `rotate`.
+     * Infine, esegue più operazioni di undo per accertarsi che sia il flip orizzontale che la rotazione
+     * vengano annullati correttamente, ripristinando la linea al suo stato originale (scaleX=1.0, rotate=0.0).
+     */
     @Test
     @DisplayName("Flip orizzontale, ruota e undo funzionano correttamente")
     void testhHorizontalFlipAndRotateAndUndo() {
@@ -801,9 +804,7 @@ public class DrawingControllerTest extends ApplicationTest {
         moveBy(80, 50).release(MouseButton.PRIMARY);
         sleep(200);
 
-        // Attiva la modalità di selezione e seleziona la linea
         interact(() -> lookup("#selectButton").queryButton().fire());
-        // Trova la linea "reale" (senza id e senza tratteggio)
         Line realLine = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Line)
                 .map(n -> (Line) n)
@@ -812,32 +813,26 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(realLine, "Linea non trovata.");
 
-        // Clicca esattamente sulla linea
         clickOn(realLine);
-        sleep(300); // tempo per far apparire i bottoni
+        sleep(300);
 
-        // Clicca sul pulsante di flip orizzontale
         clickOn("#horizontalFlipButton");
         sleep(500);
 
-        // Verifica che scaleX sia diventato -1
         assertEquals(-1.0, realLine.getScaleX(), 0.01, "Il flip orizzontale non è stato applicato sulla linea.");
 
         clickOn(realLine);
-        sleep(300); // tempo per far apparire i bottoni
+        sleep(300);
 
-        clickOn("#rotateArrowButton"); // Mostra il campo input
-        clickOn("#rotateInputField").write("87.2").type(KeyCode.ENTER); // Inserisce 45°
+        clickOn("#rotateArrowButton");
+        clickOn("#rotateInputField").write("87.2").type(KeyCode.ENTER);
         sleep(500);
-        // Verifica che scaleX sia diventato -1
         double angle = realLine.getRotate();
         assertEquals(87.2, angle, 0.01, "La rotazione non è stata applicata correttamente.");
 
-// Undo primo comando (es. da 45 a 4)
         interact(() -> controller.undoAction());
         sleep(300);
 
-// Undo secondo comando (da 4 a 0)
         interact(() -> controller.undoAction());
         sleep(300);
 
@@ -853,18 +848,19 @@ public class DrawingControllerTest extends ApplicationTest {
         assertEquals(0.0, restoredAngle, 0.01, "Dopo tre undo, l'angolo di rotazione dovrebbe essere 0.");
     }
 
+    /**
+     * Testa la funzionalità di ridimensionamento di un'ellisse tramite la maniglia inferiore-destra
+     * e la corretta operazione di undo.
+     */
     @Test
     @DisplayName("Resize di un'ellisse tramite maniglia bottom-right e undo funzionano correttamente")
     void testEllipseResizeBottomRightAndUndo() {
-        // 1. Crea un'ellisse
         interact(() -> controller.createNewEllipse());
         moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(100, 40).release(MouseButton.PRIMARY);
         sleep(150);
 
-        // 2. Attiva la modalità selezione
         interact(() -> lookup("#selectButton").queryButton().fire());
 
-        // 3. Trova l'ellisse "reale" (senza id e senza tratteggio)
         Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Ellipse)
                 .map(n -> (Ellipse) n)
@@ -873,15 +869,12 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(ellipse, "Ellisse non trovata.");
 
-        // 4. Clicca sull'ellisse per selezionarla
         clickOn(ellipse);
-        sleep(300); // tempo per far apparire il tratteggio e le maniglie
+        sleep(300);
 
-        // 5. Salva dimensioni originali
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
 
-        // 6. Trova la maniglia bottom-right
         Rectangle handle = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
@@ -890,35 +883,32 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(handle, "Maniglia resize-bottom-right non trovata.");
 
-        // 7. Simula il drag della maniglia in basso a destra
         moveTo(handle).press(MouseButton.PRIMARY).moveBy(40, 30).release(MouseButton.PRIMARY);
         sleep(400);
 
-        // 8. Verifica che i raggi siano aumentati
         assertTrue(ellipse.getRadiusX() > originalRx, "Il raggio X dell'ellisse non è aumentato.");
         assertTrue(ellipse.getRadiusY() > originalRy, "Il raggio Y dell'ellisse non è aumentato.");
 
-        // 9. Undo del resize
         interact(() -> controller.undoAction());
         sleep(300);
 
-        // 10. Verifica che i raggi siano tornati esattamente come prima
         assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
         assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
     }
 
+    /**
+     * Testa la funzionalità di ridimensionamento di un'ellisse tramite la maniglia superiore-sinistra
+     * e la corretta operazione di undo.
+     */
     @Test
     @DisplayName("Resize di un'ellisse tramite maniglia top-left e undo funzionano correttamente")
     void testEllipseResizeTopLeftAndUndo() {
-        // 1. Crea un'ellisse
         interact(() -> controller.createNewEllipse());
         moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(100, 40).release(MouseButton.PRIMARY);
         sleep(150);
 
-        // 2. Attiva la modalità selezione
         interact(() -> lookup("#selectButton").queryButton().fire());
 
-        // 3. Trova l'ellisse "reale" (senza id e senza tratteggio)
         Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Ellipse)
                 .map(n -> (Ellipse) n)
@@ -927,15 +917,12 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(ellipse, "Ellisse non trovata.");
 
-        // 4. Clicca sull'ellisse per selezionarla
         clickOn(ellipse);
-        sleep(300); // tempo per far apparire il tratteggio e le maniglie
+        sleep(300);
 
-        // 5. Salva dimensioni originali
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
 
-        // 6. Trova la maniglia top-left
         Rectangle handle = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
@@ -944,35 +931,32 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(handle, "Maniglia resize-top-left non trovata.");
 
-        // 7. Simula il drag della maniglia verso l'alto a sinistra (riduce e sposta)
         moveTo(handle).press(MouseButton.PRIMARY).moveBy(-30, -20).release(MouseButton.PRIMARY);
         sleep(400);
 
-        // 8. Verifica che i raggi siano aumentati (perché si allarga verso sinistra/sopra)
         assertTrue(ellipse.getRadiusX() > originalRx, "Il raggio X non è aumentato come atteso.");
         assertTrue(ellipse.getRadiusY() > originalRy, "Il raggio Y non è aumentato come atteso.");
 
-        // 10. Undo del resize
         interact(() -> controller.undoAction());
         sleep(300);
 
-        // 11. Verifica che i raggi e il centro siano tornati esattamente come prima
         assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
         assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
     }
 
+    /**
+     * Testa la funzionalità di ridimensionamento di un'ellisse tramite la maniglia inferiore-destra
+     * per rimpicciolirla, e la corretta operazione di undo.
+     */
     @Test
     @DisplayName("Resize di un'ellisse tramite maniglia bottom-right per rimpicciolire e undo funzionano correttamente")
     void testEllipseResizeBottomRightShrinkAndUndo() {
-        // 1. Crea un'ellisse
         interact(() -> controller.createNewEllipse());
         moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(150, 60).release(MouseButton.PRIMARY);
         sleep(150);
 
-        // 2. Attiva la modalità selezione
         interact(() -> lookup("#selectButton").queryButton().fire());
 
-        // 3. Trova l'ellisse reale
         Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Ellipse)
                 .map(n -> (Ellipse) n)
@@ -981,15 +965,12 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(ellipse, "Ellisse non trovata.");
 
-        // 4. Clicca sull'ellisse per selezionarla
         clickOn(ellipse);
         sleep(300);
 
-        // 5. Salva dimensioni originali
         double originalRx = ellipse.getRadiusX();
         double originalRy = ellipse.getRadiusY();
 
-        // 6. Trova la maniglia bottom-right
         Rectangle handle = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
@@ -998,19 +979,15 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(handle, "Maniglia resize-bottom-right non trovata.");
 
-        // 7. Trascina la maniglia verso l'alto a sinistra (rimpicciolisce)
         moveTo(handle).press(MouseButton.PRIMARY).moveBy(-30, -20).release(MouseButton.PRIMARY);
         sleep(400);
 
-        // 8. Verifica che i raggi siano diminuiti
         assertTrue(ellipse.getRadiusX() < originalRx, "Il raggio X non è diminuito come atteso.");
         assertTrue(ellipse.getRadiusY() < originalRy, "Il raggio Y non è diminuito come atteso.");
 
-        // 10. Undo
         interact(() -> controller.undoAction());
         sleep(300);
 
-        // 11. Verifica che tutto sia tornato com’era
         assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
         assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
     }
@@ -1753,6 +1730,181 @@ public class DrawingControllerTest extends ApplicationTest {
 
     }
 
+    /**
+     * Classe che racchiude i test relativi alla griglia e allo zoom sull'area di disegno.
+     * Verifica la corretta attivazione/disattivazione della griglia, il cambiamento della sua spaziatura,
+     * il mantenimento dell'ordine Z della griglia rispetto alle forme e la funzionalità dello zoom.
+     */
+    @Nested
+    @DisplayName("Tests per la griglia e lo zoom")
+    class GridZoomTests {
+        private Button gridButton;
+        private Slider gridSlider;
+        private Slider zoomSlider;
+        private AnchorPane drawingAnchorPane;
+
+        /**
+         * Assicura che la griglia e lo zoom siano in uno stato iniziale conosciuto prima di ogni test.
+         * Disattiva la griglia se attiva e resetta lo slider dello zoom al valore predefinito (1.0).
+         */
+        @BeforeEach
+        void setupGridAndZoom() {
+            gridButton = lookup("#gridButton").queryButton();
+            gridSlider = lookup("#gridSlider").query();
+            zoomSlider = lookup("#zoomSlider").query();
+            drawingAnchorPane = controller.getAnchorPane();
+
+            interact(() -> {
+
+                if (gridSlider.isVisible()) {
+                    gridButton.fire();
+                    sleep(100);
+                }
+                zoomSlider.setValue(1.0);
+            });
+            sleep(200);
+        }
+
+        /**
+         * Verifica che cliccando il pulsante della griglia essa si attivi e disattivi correttamente,
+         * mostrandosi o nascondendosi, e che lo slider associato segua lo stesso comportamento.
+         */
+        @Test
+        @DisplayName("La griglia si attiva e disattiva correttamente")
+        void testToggleGridShowsAndHidesGrid() {
+            interact(() -> gridButton.fire());
+            sleep(300);
+            assertTrue(lookup("#gridImageView").queryAs(ImageView.class).getImage().getUrl().contains("gridon.png"), "L'icona della griglia dovrebbe essere 'gridon.png'");
+            assertTrue(gridSlider.isVisible(), "Lo slider della griglia dovrebbe essere visibile quando la griglia è attiva.");
+            assertInstanceOf(Pane.class, drawingAnchorPane.getChildren().get(0), "Il primo figlio dovrebbe essere il gridPane.");
+            assertTrue(drawingAnchorPane.getChildren().get(0).isVisible(), "Il pannello della griglia dovrebbe essere visibile.");
+            assertTrue(((Pane) drawingAnchorPane.getChildren().get(0)).getChildren().size() > 0, "Il pannello della griglia dovrebbe contenere linee della griglia.");
+
+            interact(() -> gridButton.fire());
+            sleep(300);
+
+            assertFalse(lookup("#gridImageView").queryAs(ImageView.class).getImage().getUrl().contains("gridon.png"), "L'icona della griglia dovrebbe essere 'gridoff.png'");
+            assertFalse(gridSlider.isVisible(), "Lo slider della griglia dovrebbe essere invisibile quando la griglia è disattivata.");
+            assertFalse(drawingAnchorPane.getChildren().get(0).isVisible(), "Il pannello della griglia dovrebbe essere invisibile.");
+            assertEquals(0, ((Pane) drawingAnchorPane.getChildren().get(0)).getChildren().size(), "Il pannello della griglia non dovrebbe contenere linee della griglia quando disattivato.");
+        }
+
+        /**
+         * Verifica che la spaziatura delle linee della griglia cambi correttamente
+         * in base al valore dello slider della griglia, risultando in un numero diverso di linee.
+         */
+        @Test
+        @DisplayName("La spaziatura della griglia cambia con lo slider")
+        void testGridSpacingChangesWithSlider() {
+            interact(() -> gridButton.fire());
+            sleep(300);
+
+            Pane gridPane = (Pane) drawingAnchorPane.getChildren().get(0);
+            int initialLineCount = gridPane.getChildren().size();
+            assertTrue(initialLineCount > 0, "La griglia iniziale dovrebbe avere linee.");
+
+            interact(() -> gridSlider.setValue(gridSlider.getMax()));
+            sleep(300);
+            int largeSpacingLineCount = gridPane.getChildren().size();
+            assertTrue(largeSpacingLineCount < initialLineCount, "Una spaziatura maggiore dovrebbe risultare in meno linee della griglia.");
+
+            interact(() -> gridSlider.setValue(gridSlider.getMin()));
+            sleep(300);
+            int smallSpacingLineCount = gridPane.getChildren().size();
+            assertTrue(smallSpacingLineCount > largeSpacingLineCount, "Una spaziatura minore dovrebbe risultare in più linee della griglia.");
+        }
+
+        /**
+         * Assicura che l'elemento visivo della griglia mantenga il suo ordine Z corretto,
+         * apparendo sempre dietro a qualsiasi forma disegnata.
+         */
+        @Test
+        @DisplayName("La griglia rimane dietro le forme disegnate")
+        void testGridStaysBehindShapes() {
+            interact(() -> gridButton.fire());
+            sleep(200);
+            interact(() -> controller.createNewRectangle());
+            moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(50, 50).release(MouseButton.PRIMARY);
+            sleep(200);
+
+            javafx.scene.Node gridPaneNode = drawingAnchorPane.getChildren().get(0);
+            assertInstanceOf(Pane.class, gridPaneNode, "Il primo figlio dovrebbe essere il pannello della griglia.");
+            assertTrue(gridPaneNode.isVisible(), "Il pannello della griglia dovrebbe essere visibile.");
+
+            boolean shapeFoundAfterGrid = false;
+            for (int i = 1; i < drawingAnchorPane.getChildren().size(); i++) {
+                javafx.scene.Node node = drawingAnchorPane.getChildren().get(i);
+                if (node instanceof Rectangle && node.getStyleClass().isEmpty()) {
+                    shapeFoundAfterGrid = true;
+                    break;
+                }
+            }
+            assertTrue(shapeFoundAfterGrid, "La forma disegnata dovrebbe essere sopra la griglia (a un indice di ordine Z superiore).");
+        }
+
+
+        /**
+         * Conferma che il canvas (AnchorPane) inizia con un livello di zoom predefinito di 1.0 (100%).
+         */
+        @Test
+        @DisplayName("Il livello di zoom iniziale è 1.0")
+        void testInitialZoomLevelIsOne() {
+            assertEquals(1.0, drawingAnchorPane.getScaleX(), 0.001, "La scala X iniziale dovrebbe essere 1.0");
+            assertEquals(1.0, drawingAnchorPane.getScaleY(), 0.001, "La scala Y iniziale dovrebbe essere 1.0");
+        }
+
+        /**
+         * Verifica che manipolando lo slider dello zoom per aumentare il livello di zoom
+         * si scali correttamente l'anchorPane.
+         */
+        @Test
+        @DisplayName("Lo zoom in aumenta la scala del canvas")
+        void testZoomInIncreasesCanvasScale() {
+            interact(() -> zoomSlider.setValue(1.5));
+            sleep(300);
+
+            assertEquals(1.5, drawingAnchorPane.getScaleX(), 0.001, "La scala X dovrebbe essere 1.5 dopo lo zoom in");
+            assertEquals(1.5, drawingAnchorPane.getScaleY(), 0.001, "La scala Y dovrebbe essere 1.5 dopo lo zoom in");
+        }
+
+        /**
+         * Verifica che manipolando lo slider dello zoom per diminuire il livello di zoom
+         * si scali correttamente l'anchorPane.
+         */
+        @Test
+        @DisplayName("Lo zoom out diminuisce la scala del canvas")
+        void testZoomOutDecreasesCanvasScale() {
+            interact(() -> zoomSlider.setValue(1.8));
+            sleep(100);
+            interact(() -> zoomSlider.setValue(1.2));
+            sleep(300);
+
+            assertEquals(1.2, drawingAnchorPane.getScaleX(), 0.001, "La scala X dovrebbe essere 1.2 dopo lo zoom out");
+            assertEquals(1.2, drawingAnchorPane.getScaleY(), 0.001, "La scala Y dovrebbe essere 1.2 dopo lo zoom out");
+        }
+
+        /**
+         * Verifica che la griglia rimanga visibile e corretta dopo un cambiamento del livello di zoom.
+         */
+        @Test
+        @DisplayName("La griglia rimane visibile e corretta dopo lo zoom")
+        void testGridRemainsCorrectAfterZoom() {
+            Button gridButton = lookup("#gridButton").queryButton();
+            Slider zoomSlider = lookup("#zoomSlider").query();
+
+            interact(gridButton::fire);
+            sleep(100);
+            int lineCountBeforeZoom = controller.getAnchorPane().getChildren().get(0).lookupAll(".line").size();
+
+            interact(() -> zoomSlider.setValue(1.8));
+            sleep(300);
+
+            int lineCountAfterZoom = controller.getAnchorPane().getChildren().get(0).lookupAll(".line").size();
+            assertEquals(lineCountBeforeZoom, lineCountAfterZoom, "Il numero di linee della griglia dovrebbe restare coerente dopo lo zoom.");
+        }
+    }
+
+
     @Test
     @DisplayName("Allungamento in altezza di un'ellisse tramite maniglia bottom e undo funzionano correttamente")
     void testEllipseStretchHeightBottomAndUndo() {
@@ -1967,180 +2119,6 @@ public class DrawingControllerTest extends ApplicationTest {
         // 10. Verifica ripristino
         assertEquals(originalRx, ellipse.getRadiusX(), 0.1);
         assertEquals(originalRy, ellipse.getRadiusY(), 0.1);
-    }
-
-    /**
-     * Classe che racchiude i test relativi alla griglia e allo zoom sull'area di disegno.
-     * Verifica la corretta attivazione/disattivazione della griglia, il cambiamento della sua spaziatura,
-     * il mantenimento dell'ordine Z della griglia rispetto alle forme e la funzionalità dello zoom.
-     */
-    @Nested
-    @DisplayName("Tests per la griglia e lo zoom")
-    class GridZoomTests {
-        private Button gridButton;
-        private Slider gridSlider;
-        private Slider zoomSlider;
-        private AnchorPane drawingAnchorPane;
-
-        /**
-         * Assicura che la griglia e lo zoom siano in uno stato iniziale conosciuto prima di ogni test.
-         * Disattiva la griglia se attiva e resetta lo slider dello zoom al valore predefinito (1.0).
-         */
-        @BeforeEach
-        void setupGridAndZoom() {
-            gridButton = lookup("#gridButton").queryButton();
-            gridSlider = lookup("#gridSlider").query();
-            zoomSlider = lookup("#zoomSlider").query();
-            drawingAnchorPane = controller.getAnchorPane();
-
-            interact(() -> {
-
-                if (gridSlider.isVisible()) {
-                    gridButton.fire();
-                    sleep(100);
-                }
-                zoomSlider.setValue(1.0);
-            });
-            sleep(200);
-        }
-
-        /**
-         * Verifica che cliccando il pulsante della griglia essa si attivi e disattivi correttamente,
-         * mostrandosi o nascondendosi, e che lo slider associato segua lo stesso comportamento.
-         */
-        @Test
-        @DisplayName("La griglia si attiva e disattiva correttamente")
-        void testToggleGridShowsAndHidesGrid() {
-            interact(() -> gridButton.fire());
-            sleep(300);
-            assertTrue(lookup("#gridImageView").queryAs(ImageView.class).getImage().getUrl().contains("gridon.png"), "L'icona della griglia dovrebbe essere 'gridon.png'");
-            assertTrue(gridSlider.isVisible(), "Lo slider della griglia dovrebbe essere visibile quando la griglia è attiva.");
-            assertInstanceOf(Pane.class, drawingAnchorPane.getChildren().get(0), "Il primo figlio dovrebbe essere il gridPane.");
-            assertTrue(drawingAnchorPane.getChildren().get(0).isVisible(), "Il pannello della griglia dovrebbe essere visibile.");
-            assertTrue(((Pane) drawingAnchorPane.getChildren().get(0)).getChildren().size() > 0, "Il pannello della griglia dovrebbe contenere linee della griglia.");
-
-            interact(() -> gridButton.fire());
-            sleep(300);
-
-            assertFalse(lookup("#gridImageView").queryAs(ImageView.class).getImage().getUrl().contains("gridon.png"), "L'icona della griglia dovrebbe essere 'gridoff.png'");
-            assertFalse(gridSlider.isVisible(), "Lo slider della griglia dovrebbe essere invisibile quando la griglia è disattivata.");
-            assertFalse(drawingAnchorPane.getChildren().get(0).isVisible(), "Il pannello della griglia dovrebbe essere invisibile.");
-            assertEquals(0, ((Pane) drawingAnchorPane.getChildren().get(0)).getChildren().size(), "Il pannello della griglia non dovrebbe contenere linee della griglia quando disattivato.");
-        }
-
-        /**
-         * Verifica che la spaziatura delle linee della griglia cambi correttamente
-         * in base al valore dello slider della griglia, risultando in un numero diverso di linee.
-         */
-        @Test
-        @DisplayName("La spaziatura della griglia cambia con lo slider")
-        void testGridSpacingChangesWithSlider() {
-            interact(() -> gridButton.fire());
-            sleep(300);
-
-            Pane gridPane = (Pane) drawingAnchorPane.getChildren().get(0);
-            int initialLineCount = gridPane.getChildren().size();
-            assertTrue(initialLineCount > 0, "La griglia iniziale dovrebbe avere linee.");
-
-            interact(() -> gridSlider.setValue(gridSlider.getMax()));
-            sleep(300);
-            int largeSpacingLineCount = gridPane.getChildren().size();
-            assertTrue(largeSpacingLineCount < initialLineCount, "Una spaziatura maggiore dovrebbe risultare in meno linee della griglia.");
-
-            interact(() -> gridSlider.setValue(gridSlider.getMin()));
-            sleep(300);
-            int smallSpacingLineCount = gridPane.getChildren().size();
-            assertTrue(smallSpacingLineCount > largeSpacingLineCount, "Una spaziatura minore dovrebbe risultare in più linee della griglia.");
-        }
-
-        /**
-         * Assicura che l'elemento visivo della griglia mantenga il suo ordine Z corretto,
-         * apparendo sempre dietro a qualsiasi forma disegnata.
-         */
-        @Test
-        @DisplayName("La griglia rimane dietro le forme disegnate")
-        void testGridStaysBehindShapes() {
-            interact(() -> gridButton.fire());
-            sleep(200);
-            interact(() -> controller.createNewRectangle());
-            moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(50, 50).release(MouseButton.PRIMARY);
-            sleep(200);
-
-            javafx.scene.Node gridPaneNode = drawingAnchorPane.getChildren().get(0);
-            assertInstanceOf(Pane.class, gridPaneNode, "Il primo figlio dovrebbe essere il pannello della griglia.");
-            assertTrue(gridPaneNode.isVisible(), "Il pannello della griglia dovrebbe essere visibile.");
-
-            boolean shapeFoundAfterGrid = false;
-            for (int i = 1; i < drawingAnchorPane.getChildren().size(); i++) {
-                javafx.scene.Node node = drawingAnchorPane.getChildren().get(i);
-                if (node instanceof Rectangle && node.getStyleClass().isEmpty()) {
-                    shapeFoundAfterGrid = true;
-                    break;
-                }
-            }
-            assertTrue(shapeFoundAfterGrid, "La forma disegnata dovrebbe essere sopra la griglia (a un indice di ordine Z superiore).");
-        }
-
-
-        /**
-         * Conferma che il canvas (AnchorPane) inizia con un livello di zoom predefinito di 1.0 (100%).
-         */
-        @Test
-        @DisplayName("Il livello di zoom iniziale è 1.0")
-        void testInitialZoomLevelIsOne() {
-            assertEquals(1.0, drawingAnchorPane.getScaleX(), 0.001, "La scala X iniziale dovrebbe essere 1.0");
-            assertEquals(1.0, drawingAnchorPane.getScaleY(), 0.001, "La scala Y iniziale dovrebbe essere 1.0");
-        }
-
-        /**
-         * Verifica che manipolando lo slider dello zoom per aumentare il livello di zoom
-         * si scali correttamente l'anchorPane.
-         */
-        @Test
-        @DisplayName("Lo zoom in aumenta la scala del canvas")
-        void testZoomInIncreasesCanvasScale() {
-            interact(() -> zoomSlider.setValue(1.5));
-            sleep(300);
-
-            assertEquals(1.5, drawingAnchorPane.getScaleX(), 0.001, "La scala X dovrebbe essere 1.5 dopo lo zoom in");
-            assertEquals(1.5, drawingAnchorPane.getScaleY(), 0.001, "La scala Y dovrebbe essere 1.5 dopo lo zoom in");
-        }
-
-        /**
-         * Verifica che manipolando lo slider dello zoom per diminuire il livello di zoom
-         * si scali correttamente l'anchorPane.
-         */
-        @Test
-        @DisplayName("Lo zoom out diminuisce la scala del canvas")
-        void testZoomOutDecreasesCanvasScale() {
-            interact(() -> zoomSlider.setValue(1.8));
-            sleep(100);
-            interact(() -> zoomSlider.setValue(1.2));
-            sleep(300);
-
-            assertEquals(1.2, drawingAnchorPane.getScaleX(), 0.001, "La scala X dovrebbe essere 1.2 dopo lo zoom out");
-            assertEquals(1.2, drawingAnchorPane.getScaleY(), 0.001, "La scala Y dovrebbe essere 1.2 dopo lo zoom out");
-        }
-
-        /**
-         * Verifica che la griglia rimanga visibile e corretta dopo un cambiamento del livello di zoom.
-         */
-        @Test
-        @DisplayName("La griglia rimane visibile e corretta dopo lo zoom")
-        void testGridRemainsCorrectAfterZoom() {
-            Button gridButton = lookup("#gridButton").queryButton();
-            Slider zoomSlider = lookup("#zoomSlider").query();
-
-            interact(gridButton::fire);
-            sleep(100);
-            int lineCountBeforeZoom = controller.getAnchorPane().getChildren().get(0).lookupAll(".line").size();
-
-            interact(() -> zoomSlider.setValue(1.8));
-            sleep(300);
-
-            int lineCountAfterZoom = controller.getAnchorPane().getChildren().get(0).lookupAll(".line").size();
-            assertEquals(lineCountBeforeZoom, lineCountAfterZoom, "Il numero di linee della griglia dovrebbe restare coerente dopo lo zoom.");
-        }
     }
 
 
