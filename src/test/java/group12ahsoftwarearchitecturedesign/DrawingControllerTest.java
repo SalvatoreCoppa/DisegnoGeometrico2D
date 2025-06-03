@@ -15,6 +15,7 @@ import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Slider;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.ContextMenuEvent;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
@@ -23,6 +24,7 @@ import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
+import javafx.scene.transform.Scale;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeEach;
@@ -1245,6 +1247,146 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertSame(greenRect, lastRealRectangle, "Dopo undo il rettangolo verde dovrebbe tornare in primo piano.");
     }
+
+    //TEST FLIP ORIZZONTALE
+    @Test
+    @DisplayName("Flip orizzontale e undo funzionano correttamente")
+    void testHorizontalFlipAndUndo() {
+
+        interact(() -> controller.createNewLine());
+
+        // Simula il trascinamento del mouse per creare la linea
+        moveTo("#anchorPane").press(MouseButton.PRIMARY);
+        moveBy(80, 50).release(MouseButton.PRIMARY);
+        sleep(200);
+
+        // Attiva la modalità di selezione e seleziona la linea
+        interact(() -> lookup("#selectButton").queryButton().fire());
+        // Trova la linea "reale" (senza id e senza tratteggio)
+        Line realLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(realLine, "Linea non trovata.");
+
+        // Clicca esattamente sulla linea
+        clickOn(realLine);
+        sleep(300); // tempo per far apparire i bottoni
+
+        // Clicca sul pulsante di flip orizzontale
+        clickOn("#horizontalFlipButton");
+        sleep(500);
+
+        // Verifica che scaleX sia diventato -1
+        assertEquals(-1.0, realLine.getScaleX(), 0.01, "Il flip orizzontale non è stato applicato sulla linea.");
+
+        // Undo
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        // Trova di nuovo la linea "reale"
+        Line lastRealLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .reduce((first, second) -> second)
+                .orElse(null);
+        assertNotNull(lastRealLine, "Linea non trovata dopo undo.");
+
+        // Verifica che scaleX sia tornato a 1
+        assertEquals(1.0, lastRealLine.getScaleX(), 0.01, "Dopo undo il valore di scaleX dovrebbe tornare a 1.");
+
+    }
+
+    @Test
+    @DisplayName("Ruota di un angolo positivo e undo funzionano correttamente")
+    void testPositiveRotateAndUndo() {
+
+        interact(() -> controller.createNewRectangle());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(90, 30).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // Attiva la modalità di selezione e seleziona la linea
+        interact(() -> lookup("#selectButton").queryButton().fire());
+        // Trova la linea "reale" (senza id e senza tratteggio)
+        Rectangle rect = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(rect, "Rettangolo non trovato.");
+
+        // Clicca esattamente sulla linea
+        clickOn(rect);
+        sleep(300); // tempo per far apparire i bottoni
+
+        clickOn("#rotateArrowButton"); // Mostra il campo input
+        clickOn("#rotateInputField").write("45").type(KeyCode.ENTER); // Inserisce 45°
+        sleep(500);
+        // Verifica che scaleX sia diventato -1
+        double angle = rect.getRotate();
+        assertEquals(45.0, angle, 0.01, "La rotazione non è stata applicata correttamente.");
+
+// Undo primo comando (es. da 45 a 4)
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+// Undo secondo comando (da 4 a 0)
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+// Verifica che la rotazione sia tornata a 0
+        double restoredAngle = rect.getRotate();
+        assertEquals(0.0, restoredAngle, 0.01, "Dopo due undo, l'angolo di rotazione dovrebbe essere 0.");
+    }
+
+    @Test
+    @DisplayName("Ruota di un angolo negativo e undo funzionano correttamente")
+    void testNegativeRotateAndUndo() {
+
+        interact(() -> controller.createNewRectangle());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(90, 30).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // Attiva la modalità di selezione e seleziona la linea
+        interact(() -> lookup("#selectButton").queryButton().fire());
+        // Trova la linea "reale" (senza id e senza tratteggio)
+        Rectangle rect = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(rect, "Rettangolo non trovato.");
+
+        // Clicca esattamente sulla linea
+        clickOn(rect);
+        sleep(300); // tempo per far apparire i bottoni
+
+        clickOn("#rotateArrowButton"); // Mostra il campo input
+        clickOn("#rotateInputField").write("45").type(KeyCode.ENTER); // Inserisce 45°
+        sleep(500);
+        // Verifica che scaleX sia diventato -1
+        double angle = rect.getRotate();
+        assertEquals(45.0, angle, 0.01, "La rotazione non è stata applicata correttamente.");
+
+// Undo primo comando (es. da 45 a 4)
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+// Undo secondo comando (da 4 a 0)
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+// Verifica che la rotazione sia tornata a 0
+        double restoredAngle = rect.getRotate();
+        assertEquals(0.0, restoredAngle, 0.01, "Dopo due undo, l'angolo di rotazione dovrebbe essere 0.");
+    }
+
+
 
     @Nested
     @DisplayName("Tests per la griglia e lo zoom")

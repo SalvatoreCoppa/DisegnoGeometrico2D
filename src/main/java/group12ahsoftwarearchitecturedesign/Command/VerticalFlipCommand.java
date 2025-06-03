@@ -19,7 +19,7 @@ public class VerticalFlipCommand implements DrawingCommand {
     /**
      * Il valore originale di scala orizzontale, usato per annullare l'operazione.
      */
-    private final double previousScaleX;
+    private final double previousScaleY;
 
     /**
      * Costruisce un nuovo comando per ribaltare verticalmente una forma.
@@ -28,7 +28,7 @@ public class VerticalFlipCommand implements DrawingCommand {
      */
     public VerticalFlipCommand(ShapeInterface shape) {
         this.shape = shape;
-        this.previousScaleX = shape.getScaleX();
+        this.previousScaleY = shape.getScaleY();
     }
 
     /**
@@ -44,6 +44,6 @@ public class VerticalFlipCommand implements DrawingCommand {
      */
     @Override
     public void undo() {
-        shape.setScaleX(previousScaleX);
+        shape.setScaleY(previousScaleY);
     }
 }
