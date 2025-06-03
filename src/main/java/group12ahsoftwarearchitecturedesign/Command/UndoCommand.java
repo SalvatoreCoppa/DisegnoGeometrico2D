@@ -37,7 +37,6 @@ public class UndoCommand implements DrawingCommand {
     public void execute() {
         DrawingCommand lastCommand = history.pop();
         if (lastCommand != null) {
-            System.out.println("➡️ Undoing: " + lastCommand.getClass().getSimpleName());
             lastCommand.undo();
         }
     }

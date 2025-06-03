@@ -25,21 +25,7 @@ left to right direction
 ' === CORE CLASSES ===
 DrawingController --> DocumentFXML
 
-' === COMMANDS ===
-DrawingCommand <|.. CopyShapeCommand
-CopyShapeCommand --> ShapeInterface
 
-DrawingCommand <|.. ChangeFillColorCommand
-ChangeFillColorCommand --> DrawingModel
-ChangeFillColorCommand --> ShapeInterface
-
-DrawingCommand <|.. ChangeStrokeColorCommand
-ChangeStrokeColorCommand --> DrawingModel
-ChangeStrokeColorCommand --> ShapeInterface
-
-DrawingCommand <|.. MoveShapeCommand
-MoveShapeCommand --> DrawingModel
-MoveShapeCommand --> ShapeInterface
 
 ' Eventuale controller-fxml
 class DocumentFXML
@@ -90,6 +76,8 @@ class DrawingController {
     + newFile(): void
     + openDrawingFromFile(): void
     + undoAction(): void
+    + changeStrokeColor:void
+    + changeFillColor void
     - setupModelListener(): void
     - clearModelAndView(): void
     - showAlert(type: Alert.AlertType, title: String, content: String): void
@@ -101,6 +89,7 @@ class DrawingController {
     - handleRotate(): void
     - toggleFlipControls(visible: boolean): void
     - setupPolygonRightClickHandler(): void
+    - resetCanvas: void
 }
 
 class DrawingModel {
@@ -305,6 +294,39 @@ package "Manager" <<Rectangle>> {
         - onMouseDragged(MouseEvent): void
         - onMouseReleased(MouseEvent): void
     }
+
+class GridZoomManager {
+            -BASE_GRID_SPACING : double = 5.0
+            -CANVAS_EXTENSION_PADDING : double = 100.0
+            -anchorPane : AnchorPane
+            -scrollPane : ScrollPane
+            -gridSlider : Slider
+            -zoomSlider : Slider
+            -model : DrawingModel
+            -currentZoomLevel : DoubleProperty
+            -gridPane : Pane
+            -canvasLogicalWidth : double
+            -canvasLogicalHeight : double
+
+            +GridZoomManager(anchorPane: AnchorPane, scrollPane: ScrollPane, gridSlider: Slider, zoomSlider: Slider, model: DrawingModel)
+            -setupGridPane() : void
+            -setupListeners() : void
+            -setupModelListener() : void
+            +updateCanvasSize() : void
+            -calculateCombinedShapesBounds() : Bounds
+            -union(b1: Bounds, b2: Bounds) : Bounds
+            +toggleGrid(isGridOn: boolean) : void
+            -drawGrid(spacingMultiplier: double) : void
+            -clearGrid() : void
+            +updateAnchorPaneScaleAndScroll() : void
+            -updateAnchorPaneProperties() : void
+            +setZoomLevel(zoomFactor: double) : void
+            -updateZoom(scaleFactor: double) : void
+            -clamp(value: double) : double
+            +getGridPane() : Pane
+        }
+
+
 }
 
 package "Creator" <<Rectangle>> {
@@ -346,7 +368,7 @@ package "Creator" <<Rectangle>> {
     ShapeCreator <|.. PolygonCreator
     ShapeCreator <|.. TextCreator
 }
-
+'Pakage Shape
 package "Shape" <<Rectangle>> {
     interface ShapeInterface {
         + getNode(): Node
@@ -489,7 +511,7 @@ package "Shape" <<Rectangle>> {
     SerializableShape <|.. TextShape
     AbstractShape <|-- TextShape
 }
-
+'Package Command
 package "Command" <<Rectangle>> {
     interface DrawingCommand {
         + execute(): void
@@ -553,7 +575,6 @@ package "Command" <<Rectangle>> {
     }
 
     class ResizeLineCommand {
-        - model: DrawingModel
         - line: LineShape
         - newX1: double
         - newY1: double
@@ -564,36 +585,56 @@ package "Command" <<Rectangle>> {
         - oldX2: double
         - oldY2: double
         --
-        + ResizeLineCommand(model: DrawingModel, line: LineShape, newX1: double, newY1: double, newX2: double, newY2: double)
+        + ResizeLineCommand( line: LineShape, newX1: double, newY1: double, newX2: double, newY2: double)
         + execute(): void
         + undo(): void
     }
 
     class ResizeEllipseCommand {
-        - model: DrawingModel
         - EllipseToModify: EllipseShape
         - newRadiusX: double
         - newRadiusY: double
         - oldRadiusX: double
         - oldRadiusY: double
         --
-        + ResizeEllipseCommand(model: DrawingModel, shapeToModify: EllipseShape, newRadiusX: double, newRadiusY: double)
+        + ResizeEllipseCommand( shapeToModify: EllipseShape, newRadiusX: double, newRadiusY: double)
         + execute(): void
         + undo(): void
     }
 
     class ResizeRectangleCommand {
-        - model: DrawingModel
         - RectangleToModify: RectShape
         - newWidth: double
         - newHeight: double
         - oldWidth: double
         - oldHeight: double
         --
-        + ResizeRectangleCommand(model: DrawingModel, shapeToModify: RectShape, newWidth: double, newHeight: double)
+        + ResizeRectangleCommand( shapeToModify: RectShape, newWidth: double, newHeight: double)
         + execute(): void
         + undo(): void
     }
+
+     class ResizePolygonCommand {
+            -polygon : PolygonShape
+            -newPoints : List~Double~
+            -oldPoints : List~Double~
+
+            +ResizePolygonCommand(polygon: PolygonShape, newPoints: List~Double~)
+            +execute() : void
+            +undo() : void
+        }
+
+     class StretchTextCommand{
+        -textShape : TextShape
+        -newScaleX : double
+        -newScaleY : double
+        -oldScaleX : double
+        -oldScaleY : double
+
+        +StretchTextCommand(shape: TextShape, newScaleX: double, newScaleY: double)
+        +execute() : void
+        +undo() : void
+     }
 
     class CutShapeCommand {
         - model: DrawingModel
@@ -652,36 +693,33 @@ package "Command" <<Rectangle>> {
     }
 
     class ChangeFillColorCommand {
-        - model: DrawingModel
         - shapeToModify: ShapeInterface
         - newColor: Color
         - oldColor: Color
         --
-        + ChangeFillColorCommand(model: DrawingModel, shape: ShapeInterface, newColor: Color)
+        + ChangeFillColorCommand(shape: ShapeInterface, newColor: Color)
         + execute(): void
         + undo(): void
     }
 
     class ChangeStrokeColorCommand {
-        - model: DrawingModel
         - shapeToModify: ShapeInterface
         - newColor: Color
         - oldColor: Color
         --
-        + ChangeStrokeColorCommand(model: DrawingModel, shapeToModify: ShapeInterface, newColor: Color)
+        + ChangeStrokeColorCommand( shapeToModify: ShapeInterface, newColor: Color)
         + execute(): void
         + undo(): void
     }
 
     class MoveShapeCommand {
-        - model: DrawingModel
         - shapeToMove: ShapeInterface
         - dx: double
         - dy: double
         - oldX: double
         - oldY: double
         --
-        + MoveShapeCommand(model: DrawingModel, shapeToMove: ShapeInterface, dx: double, dy: double)
+        + MoveShapeCommand(shapeToMove: ShapeInterface, dx: double, dy: double)
         + execute(): void
         + undo(): void
     }
@@ -704,8 +742,10 @@ package "Command" <<Rectangle>> {
     DrawingCommand <|.. ChangeFillColorCommand
     DrawingCommand <|.. ChangeStrokeColorCommand
     DrawingCommand <|.. MoveShapeCommand
+    DrawingCommand <|.. ResizePolygonCommand
+    DrawingCommand <|.. StretchTextCommand
 }
-
+'Package Adapter
 package "Adapter" <<Rectangle>> {
     interface TargetInterface {
         + Serialize(data: List<Map<String, Object>>): String
@@ -748,6 +788,8 @@ FileManager --> Adapter.TargetInterface
 Command.ResizeLineCommand --> Shape.LineShape
 Command.ResizeEllipseCommand --> Shape.EllipseShape
 Command.ResizeRectangleCommand --> Shape.RectShape
+Command.ResizePolygonCommand --> Shape.PolygonShape
+Command.StretchTextCommand --> Shape.TextShape
 Command.CutShapeCommand --> Shape.ShapeInterface
 Command.NewDrawingCommand --> DrawingModel
 Command.PasteShapeCommand --> DrawingModel
@@ -758,5 +800,9 @@ Command.LoadDrawingCommand --> FileManager
 Command.DeleteShapeCommand --> DrawingModel
 Command.CutShapeCommand --> DrawingModel
 DrawingController o--> Command.DrawingCommand
-
+DrawingController --> Manager.GridZoomManager
+Manager.DrawingManager --> Command.DrawingCommand
+Manager.ResizeManager --> Command.DrawingCommand
+Manager.SelectionManager --> Command.DrawingCommand
+Manager.GridZoomManager --> DrawingModel
 @enduml
