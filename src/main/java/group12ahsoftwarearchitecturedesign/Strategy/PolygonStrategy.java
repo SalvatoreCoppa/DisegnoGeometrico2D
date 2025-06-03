@@ -24,21 +24,24 @@ import java.util.Optional;
  * Implementa l'interfaccia {@link DrawingStrategy} e segue il pattern Strategy
  * per la gestione dinamica di diverse modalità di disegno.
  * </p>
- *
- * @author
  */
 public class PolygonStrategy implements DrawingStrategy {
 
-    /** Lista dei punti (x, y) del poligono */
+    /**
+     * Lista dei punti (x, y) del poligono
+     */
     private final List<Double> points = new ArrayList<>();
-
-    /** Poligono usato per mostrare l'anteprima durante il disegno */
-    private Polygon previewPolygon;
-
-    /** Creatore per istanziare forme concrete */
+    /**
+     * Creatore per istanziare forme concrete
+     */
     private final ShapeCreator creator;
-
-    /** Flag per indicare se si è in fase di disegno */
+    /**
+     * Poligono usato per mostrare l'anteprima durante il disegno
+     */
+    private Polygon previewPolygon;
+    /**
+     * Flag per indicare se si è in fase di disegno
+     */
     private boolean isDrawing = false;
 
     /**
@@ -73,10 +76,10 @@ public class PolygonStrategy implements DrawingStrategy {
     /**
      * Metodo non utilizzato per il disegno dei poligoni: tutta la logica è gestita da {@link #handleMouseClick}.
      *
-     * @param x coordinata X del mouse
-     * @param y coordinata Y del mouse
+     * @param x           coordinata X del mouse
+     * @param y           coordinata Y del mouse
      * @param strokeColor colore del bordo
-     * @param fillColor colore di riempimento
+     * @param fillColor   colore di riempimento
      * @return sempre {@code Optional.empty()}
      */
     @Override
@@ -91,11 +94,11 @@ public class PolygonStrategy implements DrawingStrategy {
      *     <li>Con click destro, chiude il poligono se ci sono almeno 3 punti, e restituisce la forma definitiva.</li>
      * </ul>
      *
-     * @param x coordinata X del click
-     * @param y coordinata Y del click
-     * @param button tipo di pulsante premuto (PRIMARY o SECONDARY)
+     * @param x           coordinata X del click
+     * @param y           coordinata Y del click
+     * @param button      tipo di pulsante premuto (PRIMARY o SECONDARY)
      * @param strokeColor colore del bordo
-     * @param fillColor colore di riempimento
+     * @param fillColor   colore di riempimento
      * @return {@code Optional} contenente la forma definitiva se completata, oppure {@code Optional.empty()}
      */
     public Optional<ShapeInterface> handleMouseClick(double x, double y, MouseButton button, Color strokeColor, Color fillColor) {
@@ -139,15 +142,6 @@ public class PolygonStrategy implements DrawingStrategy {
     @Override
     public Node getPreviewShape() {
         return previewPolygon;
-    }
-
-    /**
-     * Indica se l'utente è attualmente in fase di disegno del poligono.
-     *
-     * @return {@code true} se almeno un punto è stato inserito, altrimenti {@code false}
-     */
-    public boolean isDrawing() {
-        return isDrawing;
     }
 
     /**
