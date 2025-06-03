@@ -1,12 +1,8 @@
 package group12ahsoftwarearchitecturedesign;
 
-
-import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
-import javafx.application.Platform;
-import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
+import group12ahsoftwarearchitecturedesign.Command.DrawingCommand;
+import group12ahsoftwarearchitecturedesign.Command.ResizeEllipseCommand;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -14,7 +10,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Slider;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
@@ -24,8 +19,6 @@ import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
-import javafx.scene.transform.Scale;
-import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -35,15 +28,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
 
-import java.io.File;
-import java.util.Timer;
-import java.util.TimerTask;
-import java.util.concurrent.CountDownLatch;
-
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * Test class for verifying the functionality of the DrawingController component.
@@ -70,9 +55,6 @@ public class DrawingControllerTest extends ApplicationTest {
     private static final double MIN_DIMENSION = 1.0;
     private static final double MIN_LENGTH = 1.0;
     private DrawingController controller;
-    private DrawingModel model;
-    private ShapeInterface shape;
-    private double anchorPane;
 
     /**
      * Metodo chiamato da TestFX prima dell'esecuzione dei test.
@@ -1300,6 +1282,59 @@ public class DrawingControllerTest extends ApplicationTest {
 
     }
 
+    //TEST FLIP VERTICALE
+    @Test
+    @DisplayName("Flip verticale e undo funzionano correttamente")
+    void testVerticalFlipAndUndo() {
+
+        interact(() -> controller.createNewLine());
+
+        // Simula il trascinamento del mouse per creare la linea
+        moveTo("#anchorPane").press(MouseButton.PRIMARY);
+        moveBy(80, 50).release(MouseButton.PRIMARY);
+        sleep(200);
+
+        // Attiva la modalità di selezione e seleziona la linea
+        interact(() -> lookup("#selectButton").queryButton().fire());
+        // Trova la linea "reale" (senza id e senza tratteggio)
+        Line realLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(realLine, "Linea non trovata.");
+
+        // Clicca esattamente sulla linea
+        clickOn(realLine);
+        sleep(300); // tempo per far apparire i bottoni
+
+        // Clicca sul pulsante di flip orizzontale
+        clickOn("#verticalFlipButton");
+        sleep(500);
+
+        // Verifica che scaleX sia diventato -1
+        assertEquals(-1.0, realLine.getScaleY(), 0.01, "Il flip verticale non è stato applicato sulla linea.");
+
+        // Undo
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        // Trova di nuovo la linea "reale"
+        Line lastRealLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .reduce((first, second) -> second)
+                .orElse(null);
+        assertNotNull(lastRealLine, "Linea non trovata dopo undo.");
+
+        // Verifica che scaleX sia tornato a 1
+        assertEquals(1.0, lastRealLine.getScaleY(), 0.01, "Dopo undo il valore di scaleY dovrebbe tornare a 1.");
+
+    }
+
+    //RUOTA DI UN ANGOLO POSITIVO
     @Test
     @DisplayName("Ruota di un angolo positivo e undo funzionano correttamente")
     void testPositiveRotateAndUndo() {
@@ -1343,6 +1378,7 @@ public class DrawingControllerTest extends ApplicationTest {
         assertEquals(0.0, restoredAngle, 0.01, "Dopo due undo, l'angolo di rotazione dovrebbe essere 0.");
     }
 
+    //RUOTA DI UN ANGOLO NEGATIVO
     @Test
     @DisplayName("Ruota di un angolo negativo e undo funzionano correttamente")
     void testNegativeRotateAndUndo() {
@@ -1367,11 +1403,11 @@ public class DrawingControllerTest extends ApplicationTest {
         sleep(300); // tempo per far apparire i bottoni
 
         clickOn("#rotateArrowButton"); // Mostra il campo input
-        clickOn("#rotateInputField").write("45").type(KeyCode.ENTER); // Inserisce 45°
+        clickOn("#rotateInputField").write("-73.8").type(KeyCode.ENTER); // Inserisce 45°
         sleep(500);
         // Verifica che scaleX sia diventato -1
         double angle = rect.getRotate();
-        assertEquals(45.0, angle, 0.01, "La rotazione non è stata applicata correttamente.");
+        assertEquals(-73.8, angle, 0.01, "La rotazione non è stata applicata correttamente.");
 
 // Undo primo comando (es. da 45 a 4)
         interact(() -> controller.undoAction());
@@ -1381,9 +1417,308 @@ public class DrawingControllerTest extends ApplicationTest {
         interact(() -> controller.undoAction());
         sleep(300);
 
+        interact(() -> controller.undoAction());
+        sleep(300);
+
 // Verifica che la rotazione sia tornata a 0
         double restoredAngle = rect.getRotate();
-        assertEquals(0.0, restoredAngle, 0.01, "Dopo due undo, l'angolo di rotazione dovrebbe essere 0.");
+        assertEquals(0.0, restoredAngle, 0.01, "Dopo tre undo, l'angolo di rotazione dovrebbe essere 0.");
+    }
+
+    //FLIP VERTICALE E RUOTA
+    @Test
+    @DisplayName("Flip verticale, ruota e undo funzionano correttamente")
+    void testVerticalFlipAndRotateAndUndo() {
+
+        interact(() -> controller.createNewLine());
+
+        moveTo("#anchorPane").press(MouseButton.PRIMARY);
+        moveBy(80, 50).release(MouseButton.PRIMARY);
+        sleep(200);
+
+        // Attiva la modalità di selezione e seleziona la linea
+        interact(() -> lookup("#selectButton").queryButton().fire());
+        // Trova la linea "reale" (senza id e senza tratteggio)
+        Line realLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(realLine, "Linea non trovata.");
+
+        // Clicca esattamente sulla linea
+        clickOn(realLine);
+        sleep(300); // tempo per far apparire i bottoni
+
+        // Clicca sul pulsante di flip orizzontale
+        clickOn("#verticalFlipButton");
+        sleep(500);
+
+        // Verifica che scaleX sia diventato -1
+        assertEquals(-1.0, realLine.getScaleY(), 0.01, "Il flip verticale non è stato applicato sulla linea.");
+
+        clickOn(realLine);
+        sleep(300); // tempo per far apparire i bottoni
+
+        clickOn("#rotateArrowButton"); // Mostra il campo input
+        clickOn("#rotateInputField").write("-57.3").type(KeyCode.ENTER); // Inserisce 45°
+        sleep(500);
+        // Verifica che scaleX sia diventato -1
+        double angle = realLine.getRotate();
+        assertEquals(-57.3, angle, 0.01, "La rotazione non è stata applicata correttamente.");
+
+// Undo primo comando (es. da 45 a 4)
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+// Undo secondo comando (da 4 a 0)
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        // Verifica che scaleX sia tornato a 1
+        assertEquals(1.0, realLine.getScaleY(), 0.01, "Dopo undo il valore di scaleY dovrebbe tornare a 1.");
+
+// Verifica che la rotazione sia tornata a 0
+        double restoredAngle = realLine.getRotate();
+        assertEquals(0.0, restoredAngle, 0.01, "Dopo tre undo, l'angolo di rotazione dovrebbe essere 0.");
+    }
+
+    //FLIP ORIZZONTALE E RUOTA
+    @Test
+    @DisplayName("Flip orizzontale, ruota e undo funzionano correttamente")
+    void testhHorizontalFlipAndRotateAndUndo() {
+
+        interact(() -> controller.createNewLine());
+
+        moveTo("#anchorPane").press(MouseButton.PRIMARY);
+        moveBy(80, 50).release(MouseButton.PRIMARY);
+        sleep(200);
+
+        // Attiva la modalità di selezione e seleziona la linea
+        interact(() -> lookup("#selectButton").queryButton().fire());
+        // Trova la linea "reale" (senza id e senza tratteggio)
+        Line realLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(realLine, "Linea non trovata.");
+
+        // Clicca esattamente sulla linea
+        clickOn(realLine);
+        sleep(300); // tempo per far apparire i bottoni
+
+        // Clicca sul pulsante di flip orizzontale
+        clickOn("#horizontalFlipButton");
+        sleep(500);
+
+        // Verifica che scaleX sia diventato -1
+        assertEquals(-1.0, realLine.getScaleX(), 0.01, "Il flip orizzontale non è stato applicato sulla linea.");
+
+        clickOn(realLine);
+        sleep(300); // tempo per far apparire i bottoni
+
+        clickOn("#rotateArrowButton"); // Mostra il campo input
+        clickOn("#rotateInputField").write("87.2").type(KeyCode.ENTER); // Inserisce 45°
+        sleep(500);
+        // Verifica che scaleX sia diventato -1
+        double angle = realLine.getRotate();
+        assertEquals(87.2, angle, 0.01, "La rotazione non è stata applicata correttamente.");
+
+// Undo primo comando (es. da 45 a 4)
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+// Undo secondo comando (da 4 a 0)
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        assertEquals(1.0, realLine.getScaleX(), 0.01, "Dopo undo il valore di scaleY dovrebbe tornare a 1.");
+
+        double restoredAngle = realLine.getRotate();
+        assertEquals(0.0, restoredAngle, 0.01, "Dopo tre undo, l'angolo di rotazione dovrebbe essere 0.");
+    }
+
+
+    @Test
+    @DisplayName("Resize di un'ellisse tramite maniglia bottom-right e undo funzionano correttamente")
+    void testEllipseResizeBottomRightAndUndo() {
+        // 1. Crea un'ellisse
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(100, 40).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // 2. Attiva la modalità selezione
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        // 3. Trova l'ellisse "reale" (senza id e senza tratteggio)
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> (e.getId() == null || e.getId().isBlank()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        // 4. Clicca sull'ellisse per selezionarla
+        clickOn(ellipse);
+        sleep(300); // tempo per far apparire il tratteggio e le maniglie
+
+        // 5. Salva dimensioni originali
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        // 6. Trova la maniglia bottom-right
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-bottom-right".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-bottom-right non trovata.");
+
+        // 7. Simula il drag della maniglia in basso a destra
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(40, 30).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        // 8. Verifica che i raggi siano aumentati
+        assertTrue(ellipse.getRadiusX() > originalRx, "Il raggio X dell'ellisse non è aumentato.");
+        assertTrue(ellipse.getRadiusY() > originalRy, "Il raggio Y dell'ellisse non è aumentato.");
+
+        // 9. Undo del resize
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        // 10. Verifica che i raggi siano tornati esattamente come prima
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
+    }
+
+
+    @Test
+    @DisplayName("Resize di un'ellisse tramite maniglia top-left e undo funzionano correttamente")
+    void testEllipseResizeTopLeftAndUndo() {
+        // 1. Crea un'ellisse
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(100, 40).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // 2. Attiva la modalità selezione
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        // 3. Trova l'ellisse "reale" (senza id e senza tratteggio)
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> (e.getId() == null || e.getId().isBlank()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        // 4. Clicca sull'ellisse per selezionarla
+        clickOn(ellipse);
+        sleep(300); // tempo per far apparire il tratteggio e le maniglie
+
+        // 5. Salva dimensioni originali
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+        double originalCenterX = ellipse.getCenterX();
+        double originalCenterY = ellipse.getCenterY();
+
+        // 6. Trova la maniglia top-left
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-top-left".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-top-left non trovata.");
+
+        // 7. Simula il drag della maniglia verso l'alto a sinistra (riduce e sposta)
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(-30, -20).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        // 8. Verifica che i raggi siano aumentati (perché si allarga verso sinistra/sopra)
+        assertTrue(ellipse.getRadiusX() > originalRx, "Il raggio X non è aumentato come atteso.");
+        assertTrue(ellipse.getRadiusY() > originalRy, "Il raggio Y non è aumentato come atteso.");
+
+        // 10. Undo del resize
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        // 11. Verifica che i raggi e il centro siano tornati esattamente come prima
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
+    }
+
+    @Test
+    @DisplayName("Resize di un'ellisse tramite maniglia bottom-right per rimpicciolire e undo funzionano correttamente")
+    void testEllipseResizeBottomRightShrinkAndUndo() {
+        // 1. Crea un'ellisse
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(150, 60).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        // 2. Attiva la modalità selezione
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        // 3. Trova l'ellisse reale
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> e.getId() == null || e.getId().isBlank())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        // 4. Clicca sull'ellisse per selezionarla
+        clickOn(ellipse);
+        sleep(300);
+
+        // 5. Salva dimensioni originali
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+        double originalCenterX = ellipse.getCenterX();
+        double originalCenterY = ellipse.getCenterY();
+
+        // 6. Trova la maniglia bottom-right
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-bottom-right".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-bottom-right non trovata.");
+
+        // 7. Trascina la maniglia verso l'alto a sinistra (rimpicciolisce)
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(-30, -20).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        // 8. Verifica che i raggi siano diminuiti
+        assertTrue(ellipse.getRadiusX() < originalRx, "Il raggio X non è diminuito come atteso.");
+        assertTrue(ellipse.getRadiusY() < originalRy, "Il raggio Y non è diminuito come atteso.");
+
+        // 10. Undo
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        // 11. Verifica che tutto sia tornato com’era
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
     }
 
 

@@ -7,11 +7,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Review TestController">
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Review Test">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/HorizontalFlipCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/HorizontalFlipCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/VerticalFlipCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/VerticalFlipCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/AbstractShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/AbstractShape.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -106,17 +103,23 @@
     "JUnit.DrawingControllerTest.testDrawnWithCorrectFillColor.executor": "Run",
     "JUnit.DrawingControllerTest.testDrawnWithCorrectStrokeAndFillColor.executor": "Run",
     "JUnit.DrawingControllerTest.testDrawnWithCorrectStrokeColor.executor": "Run",
+    "JUnit.DrawingControllerTest.testEllipseResizeBottomRightAndUndo.executor": "Run",
+    "JUnit.DrawingControllerTest.testEllipseResizeBottomRightShrinkAndUndo.executor": "Run",
+    "JUnit.DrawingControllerTest.testEllipseResizeTopLeftAndUndo.executor": "Run",
     "JUnit.DrawingControllerTest.testHorizontalFlipAndUndo.executor": "Run",
     "JUnit.DrawingControllerTest.testInitialDrawingAreaIsEmpty.executor": "Run",
     "JUnit.DrawingControllerTest.testManualResizeLineWithUndo.executor": "Run",
     "JUnit.DrawingControllerTest.testMultipleUndoRemovesAllShapesInOrder.executor": "Run",
+    "JUnit.DrawingControllerTest.testNegativeRotateAndUndo.executor": "Run",
     "JUnit.DrawingControllerTest.testOpenDrawingFromFile.executor": "Run",
     "JUnit.DrawingControllerTest.testPartialUndoRemovesLastShapeOnly.executor": "Run",
     "JUnit.DrawingControllerTest.testRectangleEllipseLineCreatedInSequence.executor": "Run",
     "JUnit.DrawingControllerTest.testSaveDrawingToFile_MockFileChooser.executor": "Run",
     "JUnit.DrawingControllerTest.testSelezioneFiguraConClick.executor": "Run",
     "JUnit.DrawingControllerTest.testSingleUndoRemovesLastShape.executor": "Run",
+    "JUnit.DrawingControllerTest.testVerticalFlipAndRotateAndUndo.executor": "Run",
     "JUnit.DrawingControllerTest.testVerticalFlipAndUndo.executor": "Run",
+    "JUnit.DrawingControllerTest.testhHorizontalFlipAndRotateAndUndo.executor": "Run",
     "JUnit.DrawingManagerTest$LineTests.testPreviewIsVisibleDashedAndNotSavedDuringDrag.executor": "Run",
     "JUnit.DrawingManagerTest.testPreviewIsVisibleDashedAndNotSavedDuringDrag.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
@@ -150,7 +153,7 @@
       <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Shape" />
     </key>
   </component>
-  <component name="RunManager" selected="JUnit.DrawingControllerTest.testVerticalFlipAndUndo">
+  <component name="RunManager" selected="JUnit.DrawingControllerTest.testEllipseResizeBottomRightShrinkAndUndo">
     <configuration name="DisegnoGeometrico" type="Application" factoryName="Application">
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DisegnoGeometrico" />
       <module name="DisegnoGeometrico" />
@@ -158,7 +161,7 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest.testHorizontalFlipAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest.testEllipseResizeBottomRightAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -168,13 +171,13 @@
       </extension>
       <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testHorizontalFlipAndUndo" />
+      <option name="METHOD_NAME" value="testEllipseResizeBottomRightAndUndo" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest.testOpenDrawingFromFile" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest.testEllipseResizeBottomRightShrinkAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -184,13 +187,13 @@
       </extension>
       <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testOpenDrawingFromFile" />
+      <option name="METHOD_NAME" value="testEllipseResizeBottomRightShrinkAndUndo" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest.testPartialUndoRemovesLastShapeOnly" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest.testEllipseResizeTopLeftAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -200,13 +203,13 @@
       </extension>
       <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testPartialUndoRemovesLastShapeOnly" />
+      <option name="METHOD_NAME" value="testEllipseResizeTopLeftAndUndo" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest.testSaveDrawingToFile_MockFileChooser" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest.testVerticalFlipAndRotateAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -216,13 +219,13 @@
       </extension>
       <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testSaveDrawingToFile_MockFileChooser" />
+      <option name="METHOD_NAME" value="testVerticalFlipAndRotateAndUndo" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest.testVerticalFlipAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest.testhHorizontalFlipAndRotateAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -232,7 +235,7 @@
       </extension>
       <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testVerticalFlipAndUndo" />
+      <option name="METHOD_NAME" value="testhHorizontalFlipAndRotateAndUndo" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -240,11 +243,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.DrawingControllerTest.testVerticalFlipAndUndo" />
-        <item itemvalue="JUnit.DrawingControllerTest.testHorizontalFlipAndUndo" />
-        <item itemvalue="JUnit.DrawingControllerTest.testSaveDrawingToFile_MockFileChooser" />
-        <item itemvalue="JUnit.DrawingControllerTest.testOpenDrawingFromFile" />
-        <item itemvalue="JUnit.DrawingControllerTest.testPartialUndoRemovesLastShapeOnly" />
+        <item itemvalue="JUnit.DrawingControllerTest.testEllipseResizeBottomRightShrinkAndUndo" />
+        <item itemvalue="JUnit.DrawingControllerTest.testEllipseResizeTopLeftAndUndo" />
+        <item itemvalue="JUnit.DrawingControllerTest.testEllipseResizeBottomRightAndUndo" />
+        <item itemvalue="JUnit.DrawingControllerTest.testhHorizontalFlipAndRotateAndUndo" />
+        <item itemvalue="JUnit.DrawingControllerTest.testVerticalFlipAndRotateAndUndo" />
       </list>
     </recent_temporary>
   </component>
@@ -326,7 +329,7 @@
       <workItem from="1748896746822" duration="568000" />
       <workItem from="1748897375513" duration="1949000" />
       <workItem from="1748899675452" duration="712000" />
-      <workItem from="1748939215770" duration="2589000" />
+      <workItem from="1748939215770" duration="7720000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -712,7 +715,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748897476517</updated>
     </task>
-    <option name="localTasksCounter" value="49" />
+    <task id="LOCAL-00049" summary="Review Test">
+      <option name="closed" value="true" />
+      <created>1748941892920</created>
+      <option name="number" value="00049" />
+      <option name="presentableId" value="LOCAL-00049" />
+      <option name="project" value="LOCAL" />
+      <updated>1748941892920</updated>
+    </task>
+    <option name="localTasksCounter" value="50" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -751,18 +762,28 @@
     <MESSAGE value="Test command e clean up codice" />
     <MESSAGE value="Refactor fxml" />
     <MESSAGE value="Review TestController" />
-    <option name="LAST_COMMIT_MESSAGE" value="Review TestController" />
+    <MESSAGE value="Review Test" />
+    <option name="LAST_COMMIT_MESSAGE" value="Review Test" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java</url>
-          <line>1127</line>
+          <line>1109</line>
           <properties>
             <option name="lambda-ordinal" value="-1" />
           </properties>
           <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-method">
+          <url>file://$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java</url>
+          <line>1287</line>
+          <properties class="group12ahsoftwarearchitecturedesign.DrawingControllerTest" method="testVerticalFlipAndUndo">
+            <option name="EMULATED" value="true" />
+            <option name="WATCH_EXIT" value="false" />
+          </properties>
+          <option name="timeStamp" value="8" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
