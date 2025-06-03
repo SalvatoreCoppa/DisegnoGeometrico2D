@@ -964,9 +964,8 @@ public class DrawingControllerTest extends ApplicationTest {
     }
 
     /**
-     * Classe che racchiude i test relativi alla strategia di disegno delle ellissi.
-     * Verifica il comportamento della preview durante il drag, la creazione della figura
-     * definitiva, e i casi limite legati a clic o trascinamenti troppo brevi.
+     * Classe che racchiude i test relativi alle operazioni sui file.
+     * Verifica il comportamento delle operazioni di salvataggio e ripristino di un disegno.
      */
     @Nested
     @DisplayName("Tests per le operazioni su file")
