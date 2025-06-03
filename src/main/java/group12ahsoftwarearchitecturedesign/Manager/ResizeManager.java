@@ -4,6 +4,8 @@ import group12ahsoftwarearchitecturedesign.Command.*;
 import group12ahsoftwarearchitecturedesign.CommandHistory;
 import group12ahsoftwarearchitecturedesign.Shape.*;
 import javafx.geometry.Bounds;
+import javafx.geometry.Point2D;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
@@ -32,6 +34,8 @@ public class ResizeManager {
     private double originalX, originalY, originalWidth, originalHeight;
     private double oldScaleX, oldScaleY;
     private StretchTextCommand currentStretchCommand;
+    private boolean resizeBlockedDueToRotation = false;
+
 
     /**
      * Costruttore del {@code ResizeManager}.
@@ -54,8 +58,11 @@ public class ResizeManager {
     public void enableResizeHandles(Rectangle selectionRect) {
         this.selectionRect = selectionRect;
 
-        for (Node node : anchorPane.getChildren()) {
-            if (node.getId() != null && node.getId().startsWith("resize-") && node instanceof Rectangle handle) {
+        Group selectionGroup = (Group) anchorPane.lookup("#selection-group");
+        if (selectionGroup == null) return;
+
+        for (Node node : selectionGroup.getChildren()) {
+            if (node instanceof Rectangle handle && handle.getId() != null && handle.getId().startsWith("resize-")) {
                 handle.setOnMousePressed(this::onMousePressed);
                 handle.setOnMouseDragged(this::onMouseDragged);
                 handle.setOnMouseReleased(this::onMouseReleased);
@@ -63,11 +70,18 @@ public class ResizeManager {
         }
     }
 
+
     /**
      * Aggiorna la posizione delle maniglie (handle) di ridimensionamento in base alle dimensioni attuali del rettangolo di selezione.
      */
     private void updateHandlePositions() {
-        for (Node node : anchorPane.getChildren()) {
+        Group selectionGroup = (Group) anchorPane.lookup("#selection-group");
+        if (selectionGroup == null) return;
+
+        Rectangle selectionRect = (Rectangle) selectionGroup.lookup("#selection-rectangle");
+        if (selectionRect == null) return;
+
+        for (Node node : selectionGroup.getChildren()) {
             if (node instanceof Rectangle handle && handle.getId() != null && handle.getId().startsWith("resize-")) {
                 double x = selectionRect.getX();
                 double y = selectionRect.getY();
@@ -112,6 +126,7 @@ public class ResizeManager {
         }
     }
 
+
     /**
      * Gestisce l'evento di pressione del mouse su una maniglia, salvando lo stato iniziale.
      *
@@ -127,22 +142,45 @@ public class ResizeManager {
         originalWidth = selectionRect.getWidth();
         originalHeight = selectionRect.getHeight();
 
-        if (selectionManager.getSelectedShape() instanceof TextShape textShape) {
+        resizeBlockedDueToRotation = false;
+
+        ShapeInterface shape = selectionManager.getSelectedShape();
+        if (shape instanceof TextShape textShape) {
             Node node = textShape.getNode();
             oldScaleX = node.getScaleX();
             oldScaleY = node.getScaleY();
         }
 
+        if (shape != null) {
+            double angle = shape.getNode().getRotate() % 360;
+            if (angle != 0 && angle != 90 && angle != 180 && angle != 270 && angle != 360) {
+                resizeBlockedDueToRotation = true;
+            }
+        }
+
         event.consume();
     }
 
+
     /**
-     * Gestisce il trascinamento del mouse da una maniglia per ridimensionare la forma selezionata.
+     * Gestisce l'evento di trascinamento del mouse su una maniglia, aggiornando il rettangolo di selezione.
      *
      * @param event evento del mouse
      */
     private void onMouseDragged(MouseEvent event) {
+        if (resizeBlockedDueToRotation) {
+            event.consume();
+            return;
+        }
+
         ShapeInterface shape = selectionManager.getSelectedShape();
+        if (shape == null) return;
+
+        double rotation = shape.getNode().getRotate() % 360;
+        if (rotation != 0 && rotation != 90 && rotation != 180 && rotation != 270 && rotation != 360) {
+            event.consume();
+            return;
+        }
 
         if (shape instanceof TextShape textShape) {
             boolean horizontal = handleId.contains("left") || handleId.contains("right");
@@ -247,12 +285,25 @@ public class ResizeManager {
      * @param event evento del mouse
      */
     private void onMouseReleased(MouseEvent event) {
+        if (resizeBlockedDueToRotation) {
+            event.consume();
+            return;
+        }
+
         ShapeInterface shape = selectionManager.getSelectedShape();
-        if (shape != null) {
-            double x = selectionRect.getX();
-            double y = selectionRect.getY();
-            double w = selectionRect.getWidth();
-            double h = selectionRect.getHeight();
+        Group selectionGroup = (Group) anchorPane.lookup("#selection-group");
+        Rectangle selectionRect = (Rectangle) selectionGroup.lookup("#selection-rectangle");
+
+        if (shape != null && selectionGroup != null && selectionRect != null) {
+            // ✅ Trasforma bounds del rect nel sistema di coordinate dell'AnchorPane
+            Bounds localBounds = selectionRect.getBoundsInLocal();
+            Bounds sceneBounds = selectionRect.localToScene(localBounds);
+            Bounds paneBounds = anchorPane.sceneToLocal(sceneBounds);
+
+            double x = paneBounds.getMinX();
+            double y = paneBounds.getMinY();
+            double w = paneBounds.getWidth();
+            double h = paneBounds.getHeight();
 
             if (shape instanceof RectShape rect) {
                 ResizeRectangleCommand cmd = new ResizeRectangleCommand(rect, x, y, w, h);
@@ -339,8 +390,9 @@ public class ResizeManager {
                 currentStretchCommand = null;
             }
 
-            selectionManager.removeSelectionRectangle();
+            selectionManager.removeSelectionGroup();
             event.consume();
         }
     }
+
 }

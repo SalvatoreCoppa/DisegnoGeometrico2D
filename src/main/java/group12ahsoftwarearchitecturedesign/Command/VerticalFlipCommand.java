@@ -40,7 +40,7 @@ public class VerticalFlipCommand implements DrawingCommand {
     }
 
     /**
-     * Annulla il ribaltamento verticale ripristinando il valore originale di scala X.
+     * Annulla il ribaltamento verticale ripristinando il valore originale di scala Y.
      */
     @Override
     public void undo() {
