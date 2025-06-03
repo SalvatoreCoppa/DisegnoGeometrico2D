@@ -799,6 +799,7 @@ Command.LoadDrawingCommand --> Shape.ShapeInterface
 Command.LoadDrawingCommand --> FileManager
 Command.DeleteShapeCommand --> DrawingModel
 Command.CutShapeCommand --> DrawingModel
+Command.CopyShapeCommand --> Shape.ShapeInterface
 DrawingController o--> Command.DrawingCommand
 DrawingController --> Manager.GridZoomManager
 Manager.DrawingManager --> Command.DrawingCommand

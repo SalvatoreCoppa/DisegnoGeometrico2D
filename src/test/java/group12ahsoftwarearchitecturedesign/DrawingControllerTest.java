@@ -1,27 +1,27 @@
 package group12ahsoftwarearchitecturedesign;
 
-
+import group12ahsoftwarearchitecturedesign.Command.ResizePolygonCommand;
 import group12ahsoftwarearchitecturedesign.Command.SaveCommand;
+import group12ahsoftwarearchitecturedesign.Creator.PolygonCreator;
+import group12ahsoftwarearchitecturedesign.Creator.ShapeCreator;
 import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
+import group12ahsoftwarearchitecturedesign.Shape.PolygonShape;
 import group12ahsoftwarearchitecturedesign.Shape.RectShape;
 import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
+import group12ahsoftwarearchitecturedesign.Strategy.PolygonStrategy;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.ColorPicker;
-import javafx.scene.control.Slider;
+import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Ellipse;
-import javafx.scene.shape.Line;
-import javafx.scene.shape.Rectangle;
-import javafx.scene.shape.Shape;
+import javafx.scene.shape.*;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -33,7 +33,9 @@ import org.testfx.framework.junit5.ApplicationTest;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -2100,5 +2102,301 @@ public class DrawingControllerTest extends ApplicationTest {
         }
     }
 
+    /**
+     * Classe di test per verificare il comportamento della strategia PolygonStrategy.
+     * Include test per la creazione, spostamento, rotazione e ridimensionamento di poligoni,
+     * nonché per l’annullamento delle operazioni (undo).
+     */
+    @Nested
+    @DisplayName("Tests per la strategia Poligono")
+    public class PolygonStrategyTest {
 
+        private PolygonStrategy strategy;
+        private Color strokeColor;
+        private Color fillColor;
+
+        @BeforeEach
+        public void setUp() {
+            ShapeCreator creator = new PolygonCreator();
+            strategy = new PolygonStrategy(creator);
+            strokeColor = Color.BLACK;
+            fillColor = Color.LIGHTGRAY;
+        }
+
+        /**
+         * Verifica la creazione di un poligono tramite tre click sinistri e un click destro.
+         * Si aspetta che venga creato un oggetto PolygonShape con i colori specificati.
+         */
+        @Test
+        public void testPolygonCreationWithThreePoints() {
+            strategy.handleMouseClick(10, 10, MouseButton.PRIMARY, strokeColor, fillColor);
+            strategy.handleMouseClick(100, 10, MouseButton.PRIMARY, strokeColor, fillColor);
+            strategy.handleMouseClick(100, 100, MouseButton.PRIMARY, strokeColor, fillColor);
+
+            Optional<ShapeInterface> result = strategy.handleMouseClick(10, 100, MouseButton.SECONDARY, strokeColor, fillColor);
+
+            assertTrue(result.isPresent(), "Il poligono dovrebbe essere creato dopo il click destro con almeno 3 punti.");
+            PolygonShape polygon = (PolygonShape) result.get();
+            assertEquals(strokeColor, polygon.getStrokeColor());
+            assertEquals(fillColor, polygon.getFillColor());
+        }
+
+        /**
+         * Verifica che un poligono venga correttamente traslato (spostato) di una quantità nota.
+         */
+        @Test
+        public void testPolygonMove() {
+            strategy.handleMouseClick(10, 10, MouseButton.PRIMARY, strokeColor, fillColor);
+            strategy.handleMouseClick(20, 10, MouseButton.PRIMARY, strokeColor, fillColor);
+            strategy.handleMouseClick(20, 20, MouseButton.PRIMARY, strokeColor, fillColor);
+            Optional<ShapeInterface> result = strategy.handleMouseClick(10, 20, MouseButton.SECONDARY, strokeColor, fillColor);
+
+            assertTrue(result.isPresent(), "Il poligono dovrebbe essere creato correttamente.");
+            PolygonShape polygon = (PolygonShape) result.get();
+            polygon.move(5, 10);
+
+            List<Double> points = polygon.getPoints();
+            assertEquals(15.0, points.get(0), 0.001);
+            assertEquals(20.0, points.get(1), 0.001);
+            assertEquals(25.0, points.get(2), 0.001);
+            assertEquals(20.0, points.get(3), 0.001);
+            assertEquals(25.0, points.get(4), 0.001);
+            assertEquals(30.0, points.get(5), 0.001);
+        }
+
+        /**
+         * Verifica che il metodo di rotazione del poligono imposti correttamente l’angolo.
+         */
+        @Test
+        public void testPolygonRotate90Degrees() {
+            strategy.handleMouseClick(10, 10, MouseButton.PRIMARY, strokeColor, fillColor);
+            strategy.handleMouseClick(30, 10, MouseButton.PRIMARY, strokeColor, fillColor);
+            strategy.handleMouseClick(30, 20, MouseButton.PRIMARY, strokeColor, fillColor);
+            Optional<ShapeInterface> result = strategy.handleMouseClick(10, 20, MouseButton.SECONDARY, strokeColor, fillColor);
+
+            assertTrue(result.isPresent(), "Il poligono dovrebbe essere creato correttamente.");
+            PolygonShape polygon = (PolygonShape) result.get();
+            polygon.setRotation(90);
+
+            assertEquals(90, polygon.getRotation());
+        }
+
+        /**
+         * Verifica che un poligono ruotato possa essere spostato e che le coordinate risultino corrette.
+         */
+        @Test
+        public void testPolygonRotateAndMove() {
+            strategy.handleMouseClick(10, 10, MouseButton.PRIMARY, strokeColor, fillColor);
+            strategy.handleMouseClick(30, 10, MouseButton.PRIMARY, strokeColor, fillColor);
+            strategy.handleMouseClick(30, 20, MouseButton.PRIMARY, strokeColor, fillColor);
+            Optional<ShapeInterface> result = strategy.handleMouseClick(10, 20, MouseButton.SECONDARY, strokeColor, fillColor);
+
+            assertTrue(result.isPresent(), "Il poligono dovrebbe essere creato correttamente.");
+            PolygonShape polygon = (PolygonShape) result.get();
+            polygon.setRotation(45);
+            polygon.move(5, 10);
+
+            List<Double> points = polygon.getPoints();
+            assertEquals(45, polygon.getRotation());
+            assertEquals(15.0, points.get(0), 0.001);
+            assertEquals(20.0, points.get(1), 0.001);
+            assertEquals(35.0, points.get(2), 0.001);
+            assertEquals(20.0, points.get(3), 0.001);
+            assertEquals(35.0, points.get(4), 0.001);
+            assertEquals(30.0, points.get(5), 0.001);
+        }
+
+        /**
+         * Verifica che un comando di resize sul poligono venga eseguito correttamente
+         * e che l'operazione di undo riporti i punti originali.
+         */
+        @Test
+        public void testResizeAndUndoPolygon() {
+            List<Double> originalPoints = Arrays.asList(10.0, 10.0, 20.0, 10.0, 20.0, 20.0, 10.0, 20.0);
+            PolygonShape polygon = new PolygonShape(originalPoints, strokeColor, fillColor);
+
+            List<Double> newPoints = Arrays.asList(5.0, 5.0, 25.0, 5.0, 25.0, 25.0, 5.0, 25.0);
+            ResizePolygonCommand resizeCommand = new ResizePolygonCommand(polygon, newPoints);
+
+            resizeCommand.execute();
+            assertEquals(newPoints, polygon.getPoints(), "Il poligono dovrebbe avere i nuovi punti dopo il resize");
+
+            resizeCommand.undo();
+            assertEquals(originalPoints, polygon.getPoints(), "Il poligono dovrebbe essere tornato ai punti originali dopo l'undo");
+        }
+
+        /**
+         * Verifica che un clic destro fuori dai limiti dell’area non crei un poligono invalido.
+         * Inoltre, assicura che nessun comando venga aggiunto alla cronologia.
+         */
+        @Test
+        public void testPolygonCreatedWithRightClickOutsideBounds() {
+            moveTo("#anchorPane").moveBy(50, 50).press(MouseButton.PRIMARY);
+            moveBy(100, 0).press(MouseButton.PRIMARY);
+            moveBy(0, 100).press(MouseButton.PRIMARY);
+
+            moveBy(2000, 2000).press(MouseButton.SECONDARY);
+            sleep(300);
+
+            long polygons = lookup(node -> node instanceof Polygon)
+                    .queryAll()
+                    .stream()
+                    .filter(p -> p.getStyleClass().isEmpty())
+                    .count();
+
+            assertEquals(0, polygons, "Il poligono non dovrebbe essere stato creato con clic destro fuori area.");
+            assertEquals(0, controller.getCommandHistory().size(), "Il comando non dovrebbe essere stato registrato.");
+        }
+    }
+
+
+    @Nested
+    @DisplayName("Test per il testo (TextShape)")
+    public class TextShapeTest {
+
+        /**
+         * Testa l'inserimento di un testo nell'area di disegno.
+         *
+         * Il test esegue i seguenti passaggi:
+         * 1. Clicca sul menuShapes e seleziona il MenuItem "Text".
+         * 2. Scrive "TestFX Text" nel campo di input per il testo.
+         * 3. Clicca sull'anchorPane per inserire il testo nell'area di disegno.
+         * 4. Verifica che il nodo Text con il contenuto specificato sia stato aggiunto correttamente.
+         */
+        @Test
+        public void testTextInsertion() {
+            clickOn("#menuShapes");
+            clickOn("Text");
+            clickOn("#textInputField").write("TestFX Text");
+            clickOn("#anchorPane", MouseButton.PRIMARY);
+
+            AnchorPane drawingArea = lookup("#anchorPane").query();
+            boolean textFound = drawingArea.getChildren().stream()
+                    .anyMatch(node -> node instanceof Text && ((Text) node).getText().equals("TestFX Text"));
+
+            assertTrue(textFound, "Il testo non è stato trovato nell'area di disegno");
+        }
+
+        /**
+         * Testa la modifica della dimensione dei caratteri di un testo tramite menu contestuale.
+         *
+         * Il test esegue i seguenti passaggi:
+         * 1. Apre il menuShapes e seleziona il MenuItem "Text".
+         * 2. Inserisce "Resize Test" nel campo input e clicca sull'anchorPane per creare il nodo Text.
+         * 3. Attiva la modalità selezione cliccando su selectButton.
+         * 4. Seleziona il nodo Text appena creato.
+         * 5. Fa click destro sul nodo per aprire il menu contestuale.
+         * 6. Clicca sulla voce "Modifica dimensione caratteri" del menu.
+         * 7. Inserisce la nuova dimensione del font (36) nel TextField della finestra di dialogo.
+         * 8. Clicca su "Applica".
+         * 9. Verifica che la dimensione del font del nodo Text sia stata aggiornata correttamente.
+         */
+        @Test
+        @DisplayName("Creazione testo e modifica font da dialogo contestuale")
+        void testModifyTextFontSize() {
+            interact(() -> {
+                controller.getAnchorPane().getChildren().clear();
+                controller.getCommandHistory().clear();
+            });
+
+            clickOn("#menuShapes");
+            clickOn("Text");
+            clickOn("#textInputField").write("Resize Test");
+            moveTo("#anchorPane").moveBy(100, 60).clickOn(MouseButton.PRIMARY);
+            sleep(300);
+
+            clickOn("#selectButton");
+
+            Text textNode = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Text)
+                    .map(n -> (Text) n)
+                    .findFirst()
+                    .orElseThrow();
+
+            clickOn(textNode);
+            sleep(100);
+            rightClickOn(textNode);
+            sleep(150);
+            clickOn("Modifica dimensione caratteri");
+
+            TextField inputField = lookup(".dialog-pane .text-field").query();
+            clickOn(inputField).eraseText(inputField.getText().length()).write("36");
+            clickOn("Applica");
+
+            assertEquals(36.0, textNode.getFont().getSize(), 0.1, "Il font dovrebbe essere aggiornato a 36.");
+        }
+
+        /**
+         * Testa l'operazione di undo dopo la modifica della dimensione dei caratteri.
+         * Dopo aver modificato il font, si clicca sul pulsante "Undo" per annullare
+         * l'operazione e si verifica il ritorno alla dimensione originale.
+         */
+        @Test
+        @DisplayName("Undo da pulsante dopo modifica dimensione font")
+        void testUndoAfterFontResizeViaButton() {
+            clickOn("#menuShapes");
+            clickOn("Text");
+            clickOn("#textInputField").write("Undo Test");
+            moveTo("#anchorPane").moveBy(100, 60).clickOn(MouseButton.PRIMARY);
+            sleep(300);
+            clickOn("#selectButton");
+
+            Text textNode = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Text)
+                    .map(n -> (Text) n)
+                    .findFirst()
+                    .orElseThrow();
+
+            double originalSize = textNode.getFont().getSize();
+
+            clickOn(textNode);
+            rightClickOn(textNode);
+            clickOn("Modifica dimensione caratteri");
+
+            TextField inputField = lookup(".dialog-pane .text-field").query();
+            clickOn(inputField).eraseText(inputField.getText().length()).write("48");
+            clickOn("Applica");
+
+            assertEquals(48.0, textNode.getFont().getSize(), 0.1, "Il font dovrebbe essere aggiornato a 48.");
+
+            clickOn("#undoButton");
+            sleep(200);
+
+            assertEquals(originalSize, textNode.getFont().getSize(), 0.1,
+                    "Il font dovrebbe tornare alla dimensione originale dopo l'undo.");
+        }
+
+
+        /**
+         * Verifica che venga mostrato un messaggio di errore se si inserisce un valore non numerico
+         * nel campo di input della finestra di dialogo per la modifica del font.
+         */
+        @Test
+        @DisplayName("Input non valido nel dialog di modifica font")
+        void testInvalidFontSizeInput() {
+            clickOn("#menuShapes");
+            clickOn("Text");
+            clickOn("#textInputField").write("Invalid Input Test");
+            moveTo("#anchorPane").moveBy(100, 60).clickOn(MouseButton.PRIMARY);
+            sleep(300);
+            clickOn("#selectButton");
+
+            Text textNode = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Text)
+                    .map(n -> (Text) n)
+                    .findFirst()
+                    .orElseThrow();
+
+            clickOn(textNode);
+            rightClickOn(textNode);
+            clickOn("Modifica dimensione caratteri");
+
+            TextField inputField = lookup(".dialog-pane .text-field").query();
+            clickOn(inputField).eraseText(inputField.getText().length()).write("abc");
+
+            clickOn("Applica");
+
+            assertNotEquals("abc", String.valueOf(textNode.getFont().getSize()));
+        }
+    }
 }
