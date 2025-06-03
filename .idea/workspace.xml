@@ -7,8 +7,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="">
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Modifiche al workspace">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -326,14 +327,7 @@
       <workItem from="1748899675452" duration="712000" />
       <workItem from="1748939215770" duration="2589000" />
       <workItem from="1748942508667" duration="6873000" />
-    </task>
-    <task id="LOCAL-00004" summary="US-01 implementata">
-      <option name="closed" value="true" />
-      <created>1747490116957</created>
-      <option name="number" value="00004" />
-      <option name="presentableId" value="LOCAL-00004" />
-      <option name="project" value="LOCAL" />
-      <updated>1747490116957</updated>
+      <workItem from="1748952380953" duration="889000" />
     </task>
     <task id="LOCAL-00005" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -719,7 +713,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748949344743</updated>
     </task>
-    <option name="localTasksCounter" value="53" />
+    <task id="LOCAL-00053" summary="Modifiche al workspace">
+      <option name="closed" value="true" />
+      <created>1748952440816</created>
+      <option name="number" value="00053" />
+      <option name="presentableId" value="LOCAL-00053" />
+      <option name="project" value="LOCAL" />
+      <updated>1748952440816</updated>
+    </task>
+    <option name="localTasksCounter" value="54" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
