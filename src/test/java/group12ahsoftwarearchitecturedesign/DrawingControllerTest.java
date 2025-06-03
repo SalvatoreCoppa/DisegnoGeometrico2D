@@ -1,5 +1,6 @@
 package group12ahsoftwarearchitecturedesign;
 
+
 import group12ahsoftwarearchitecturedesign.Command.SaveCommand;
 import group12ahsoftwarearchitecturedesign.Shape.EllipseShape;
 import group12ahsoftwarearchitecturedesign.Shape.RectShape;
@@ -12,6 +13,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Slider;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
@@ -36,24 +38,26 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Test class for verifying the functionality of the DrawingController component.
- * This class uses TestFX to simulate user interactions with the graphical interface
- * and JUnit5 for validating the expected outcomes of these interactions.
- * The tests are focused on ensuring correctness in drawing operations, command history management,
- * coloring operations, and file input/output functionality.
+ * Classe di test per verificare la funzionalità del componente DrawingController.
+ * Questa classe utilizza TestFX per simulare le interazioni dell'utente con l'interfaccia grafica
+ * e JUnit5 per convalidare i risultati attesi di tali interazioni.
+ * I test sono focalizzati sull'assicurare la correttezza nelle operazioni di disegno, nella gestione
+ * della cronologia dei comandi, nelle operazioni di colorazione e nella funzionalità di input/output dei file.
  * <p>
- * Fields:
- * - MIN_DIMENSION: Minimum dimension requirement for created shapes.
- * - MIN_LENGTH: Minimum length requirement for line creation.
- * - controller: The {@code DrawingController} instance to interact with.
- * - model: Represents the data model associated with drawing operations.
- * - shape: Refers to the shapes drawn on the canvas.
- * - anchorPane: The graphical container or canvas where shapes are rendered.
+ * Campi:
+ * - MIN_DIMENSION: Requisito di dimensione minima per le forme create.
+ * - MIN_LENGTH: Requisito di lunghezza minima per la creazione di linee.
+ * - controller: L'istanza di {@code DrawingController} con cui interagire.
+ * - model: Rappresenta il modello di dati associato alle operazioni di disegno.
+ * - shape: Si riferisce alle forme disegnate sulla tela.
+ * - anchorPane: Il contenitore grafico o la tela dove le forme vengono renderizzate.
  * <p>
- * The methods within this class validate diverse scenarios, such as initial state checks,
- * color assignment, undo operations, and file operations, to ensure the intended behavior of the application.
- * This class extends {@code org.testfx.framework.junit5.ApplicationTest}.
+ * I metodi all'interno di questa classe convalidano diversi scenari, come i controlli dello stato iniziale,
+ * l'assegnazione del colore, le operazioni di annullamento e le operazioni sui file,
+ * per garantire il comportamento previsto dell'applicazione.
+ * Questa classe estende {@code org.testfx.framework.junit5.ApplicationTest}.
  */
+
 @ExtendWith(ApplicationExtension.class)
 public class DrawingControllerTest extends ApplicationTest {
 
@@ -289,7 +293,7 @@ public class DrawingControllerTest extends ApplicationTest {
         assertEquals(1, countBefore, "Dovrebbe esserci 1 rettangolo prima dell'annullamento.");
         assertEquals(1, controller.getCommandHistory().size(), "Lo storico deve contenere una voce.");
 
-        Button undoButton = lookup("#undoButton").queryButton(); // Assicurati che abbia fx:id="undoButton"
+        Button undoButton = lookup("#undoButton").queryButton();
         interact(undoButton::fire);
         sleep(300);
 
@@ -407,29 +411,88 @@ public class DrawingControllerTest extends ApplicationTest {
         assertEquals(2, controller.getCommandHistory().size(), "Dovrebbero rimanere 2 comandi nello storico.");
     }
 
-
-    // SECONDO UNDO
-
+    /**
+     * Testa la funzionalità di "Manda sullo sfondo" (Bring To Back) e il conseguente undo.
+     * Il test crea due rettangoli sovrapposti, seleziona quello in primo piano e lo sposta
+     * sullo sfondo tramite il menu contestuale. Infine, esegue un'operazione di undo
+     * per verificare che la figura ritorni nella sua posizione originale (in primo piano).
+     */
     @Test
-    @DisplayName("Porta in primo piano e undo funzionano correttamente")
-    void testBringToFrontAndUndo() {
+    @DisplayName("Manda sullo sfondo e undo funzionano correttamente")
+    void testBringToBackAndUndo() {
 
-        // Crea il primo rettangolo
         interact(() -> controller.createNewRectangle());
-        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(130, 100).release(MouseButton.PRIMARY);
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(70, 40).release(MouseButton.PRIMARY);
         sleep(150);
 
-        // Crea il secondo rettangolo che sarà davanti
         interact(() -> controller.createNewRectangle());
         moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(90, 30).release(MouseButton.PRIMARY);
         sleep(150);
 
-        // Attiva la modalità di selezione e seleziona il primo rettangolo (dietro)
         interact(() -> lookup("#selectButton").queryButton().fire());
         moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
         sleep(50);
 
-        // Apri il menu contestuale e cambia il colore riempimento (per riconoscere il rettangolo)
+        moveBy(0, 0).clickOn(MouseButton.SECONDARY);
+        sleep(100);
+
+        clickOn("Cambia colore riempimento");
+        interact(() -> controller.changeFillColor(Color.BLUE));
+        sleep(1000);
+
+        Rectangle blueRect = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> r.getFill().equals(Color.BLUE))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(blueRect, "Nessun rettangolo ha il riempimento blue dopo il cambio.");
+
+        moveBy(3, 3).clickOn(MouseButton.SECONDARY);
+        sleep(100);
+        rightClickOn(blueRect);
+        clickOn("Manda sullo sfondo");
+        sleep(5000);
+
+        Node lastNode = controller.getAnchorPane().getChildren()
+                .get(controller.getAnchorPane().getChildren().size() - 1);
+        assertNotSame(blueRect, lastNode, "Il rettangolo blu non dovrebbe essere più in primo piano.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        Rectangle lastRealRectangle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty())
+                .reduce((first, second) -> second)
+                .orElse(null);
+
+        assertSame(blueRect, lastRealRectangle, "Dopo undo il rettangolo blu dovrebbe tornare in primo piano.");
+    }
+
+    /**
+     * Testa la funzionalità di "Porta in primo piano" (Bring To Front) e il conseguente undo.
+     * Il test crea due rettangoli sovrapposti, seleziona quello in secondo piano e lo sposta
+     * in primo piano tramite il menu contestuale. Infine, esegue un'operazione di undo
+     * per verificare che la figura ritorni nella sua posizione originale (in secondo piano).
+     */
+    @Test
+    @DisplayName("Porta in primo piano e undo funzionano correttamente")
+    void testBringToFrontAndUndo() {
+
+        interact(() -> controller.createNewRectangle());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(130, 100).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        interact(() -> controller.createNewRectangle());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(90, 30).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+        moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
+        sleep(50);
+
         moveBy(0, 0).clickOn(MouseButton.SECONDARY);
         sleep(100);
 
@@ -453,7 +516,6 @@ public class DrawingControllerTest extends ApplicationTest {
                 .orElse(null);
         assertNotNull(otherRect, "Non è stato trovato il secondo rettangolo.");
 
-        // Click destro sul rettangolo verde e portalo in primo piano
         moveBy(3, 3).clickOn(MouseButton.SECONDARY);
         sleep(100);
         rightClickOn(otherRect);
@@ -464,7 +526,6 @@ public class DrawingControllerTest extends ApplicationTest {
                 .get(controller.getAnchorPane().getChildren().size() - 1);
         assertSame(otherRect, lastNode, "Il rettangolo verde dovrebbe essere ora in primo piano.");
 
-        // Undo e verifica che NON sia più in primo piano
         interact(() -> controller.undoAction());
         sleep(300);
 
@@ -472,68 +533,659 @@ public class DrawingControllerTest extends ApplicationTest {
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
                 .filter(r -> (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty())
-                .reduce((first, second) -> second) // prende l'ultimo "reale"
+                .reduce((first, second) -> second)
                 .orElse(null);
         assertSame(greenRect, lastRealRectangle, "Dopo undo il rettangolo verde dovrebbe tornare in primo piano.");
     }
 
+    /**
+     * Testa la funzionalità di flip orizzontale e il conseguente undo.
+     * Il test crea una linea, la seleziona, applica un flip orizzontale
+     * utilizzando il pulsante dedicato, verifica che la proprietà `scaleX` sia -1.0,
+     * quindi esegue un'operazione di undo per ripristinare il flip e verifica
+     * che `scaleX` ritorni a 1.0.
+     */
     @Test
-    @DisplayName("Manda sullo sfondo e undo funzionano correttamente")
-    void testBringToBackAndUndo() {
+    @DisplayName("Flip orizzontale e undo funzionano correttamente")
+    void testHorizontalFlipAndUndo() {
 
-        interact(() -> controller.createNewRectangle());
-        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(70, 40).release(MouseButton.PRIMARY);
-        sleep(150);
+        interact(() -> controller.createNewLine());
+
+        moveTo("#anchorPane").press(MouseButton.PRIMARY);
+        moveBy(80, 50).release(MouseButton.PRIMARY);
+        sleep(200);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+        Line realLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(realLine, "Linea non trovata.");
+
+        clickOn(realLine);
+        sleep(300);
+
+        clickOn("#horizontalFlipButton");
+        sleep(500);
+
+        assertEquals(-1.0, realLine.getScaleX(), 0.01, "Il flip orizzontale non è stato applicato sulla linea.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        Line lastRealLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .reduce((first, second) -> second)
+                .orElse(null);
+        assertNotNull(lastRealLine, "Linea non trovata dopo undo.");
+
+        assertEquals(1.0, lastRealLine.getScaleX(), 0.01, "Dopo undo il valore di scaleX dovrebbe tornare a 1.");
+
+    }
+
+    /**
+     * Testa la funzionalità di flip verticale e il conseguente undo.
+     * Il test crea una linea, la seleziona, applica un flip verticale
+     * utilizzando il pulsante dedicato, verifica che la proprietà `scaleY` sia -1.0,
+     * quindi esegue un'operazione di undo per ripristinare il flip e verifica
+     * che `scaleY` ritorni a 1.0.
+     */
+    @Test
+    @DisplayName("Flip verticale e undo funzionano correttamente")
+    void testVerticalFlipAndUndo() {
+
+        interact(() -> controller.createNewLine());
+
+        moveTo("#anchorPane").press(MouseButton.PRIMARY);
+        moveBy(80, 50).release(MouseButton.PRIMARY);
+        sleep(200);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+        Line realLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(realLine, "Linea non trovata.");
+
+        clickOn(realLine);
+        sleep(300);
+
+        clickOn("#verticalFlipButton");
+        sleep(500);
+
+        assertEquals(-1.0, realLine.getScaleY(), 0.01, "Il flip verticale non è stato applicato sulla linea.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        Line lastRealLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .reduce((first, second) -> second)
+                .orElse(null);
+        assertNotNull(lastRealLine, "Linea non trovata dopo undo.");
+
+        assertEquals(1.0, lastRealLine.getScaleY(), 0.01, "Dopo undo il valore di scaleY dovrebbe tornare a 1.");
+
+    }
+
+    /**
+     * Testa la rotazione di una figura (rettangolo) di un angolo positivo e il conseguente undo.
+     * Il test crea un rettangolo, lo seleziona, inserisce un angolo di rotazione di 45 gradi
+     * nel campo di input e verifica che la rotazione sia stata applicata correttamente.
+     * Successivamente, esegue due operazioni di undo per assicurarsi che la rotazione
+     * venga completamente annullata e la figura torni all'orientamento originale (0 gradi).
+     */
+    @Test
+    @DisplayName("Ruota di un angolo positivo e undo funzionano correttamente")
+    void testPositiveRotateAndUndo() {
 
         interact(() -> controller.createNewRectangle());
         moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(90, 30).release(MouseButton.PRIMARY);
         sleep(150);
 
-        // Attiva la modalità di selezione
         interact(() -> lookup("#selectButton").queryButton().fire());
-        moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
-        sleep(50);
-
-        // Apri il menu contestuale
-        moveBy(0, 0).clickOn(MouseButton.SECONDARY);
-        sleep(100);
-
-        clickOn("Cambia colore riempimento");
-        interact(() -> controller.changeFillColor(Color.BLUE));
-        sleep(1000);
-
-        Rectangle blueRect = controller.getAnchorPane().getChildren().stream()
-                .filter(n -> n instanceof Rectangle)
-                .map(n -> (Rectangle) n)
-                .filter(r -> r.getFill().equals(Color.BLUE))
-                .findFirst()
-                .orElse(null);
-        assertNotNull(blueRect, "Nessun rettangolo ha il riempimento blue dopo il cambio.");
-
-        moveBy(3, 3).clickOn(MouseButton.SECONDARY);
-        sleep(100);
-        //Riclicca sulla figura
-        rightClickOn(blueRect);
-        // Cambia colore riempimento
-        clickOn("Manda sullo sfondo");
-        sleep(5000);
-
-        Node lastNode = controller.getAnchorPane().getChildren()
-                .get(controller.getAnchorPane().getChildren().size() - 1);
-        assertNotSame(blueRect, lastNode, "Il rettangolo blu non dovrebbe essere più in primo piano.");
-
-        // Undo e verifica che torni davanti
-        interact(() -> controller.undoAction());
-        sleep(300);
-
-        Rectangle lastRealRectangle = controller.getAnchorPane().getChildren().stream()
+        Rectangle rect = controller.getAnchorPane().getChildren().stream()
                 .filter(n -> n instanceof Rectangle)
                 .map(n -> (Rectangle) n)
                 .filter(r -> (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty())
-                .reduce((first, second) -> second) // prende l'ultimo "reale"
+                .findFirst()
                 .orElse(null);
+        assertNotNull(rect, "Rettangolo non trovato.");
 
-        assertSame(blueRect, lastRealRectangle, "Dopo undo il rettangolo blu dovrebbe tornare in primo piano.");
+        clickOn(rect);
+        sleep(300);
+
+        clickOn("#rotateArrowButton");
+        clickOn("#rotateInputField").write("45").type(KeyCode.ENTER);
+        sleep(500);
+        double angle = rect.getRotate();
+        assertEquals(45.0, angle, 0.01, "La rotazione non è stata applicata correttamente.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        double restoredAngle = rect.getRotate();
+        assertEquals(0.0, restoredAngle, 0.01, "Dopo due undo, l'angolo di rotazione dovrebbe essere 0.");
+    }
+
+    /**
+     * Testa la rotazione di una figura di un angolo negativo e il conseguente undo.
+     * Il test crea un rettangolo, lo seleziona, inserisce un angolo di rotazione negativo (-73.8 gradi)
+     * nel campo di input e verifica che la rotazione sia stata applicata correttamente.
+     * Successivamente, esegue tre operazioni di undo per assicurarsi che la rotazione
+     * venga completamente annullata e la figura torni all'orientamento originale (0 gradi).
+     */
+    @Test
+    @DisplayName("Ruota di un angolo negativo e undo funzionano correttamente")
+    void testNegativeRotateAndUndo() {
+
+        interact(() -> controller.createNewRectangle());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(90, 30).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        Rectangle rect = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(rect, "Rettangolo non trovato.");
+
+        clickOn(rect);
+        sleep(300);
+
+        clickOn("#rotateArrowButton");
+        clickOn("#rotateInputField").write("-73.8").type(KeyCode.ENTER);
+        sleep(500);
+        double angle = rect.getRotate();
+        assertEquals(-73.8, angle, 0.01, "La rotazione non è stata applicata correttamente.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        double restoredAngle = rect.getRotate();
+        assertEquals(0.0, restoredAngle, 0.01, "Dopo tre undo, l'angolo di rotazione dovrebbe essere 0.");
+    }
+
+    /**
+     * Testa la funzionalità di flip verticale e rotazione, e i conseguenti annullamenti (undo).
+     * Il test crea una linea, la seleziona, applica un flip verticale, verifica la proprietà `scaleY`.
+     * Successivamente, applica una rotazione con un angolo negativo, verifica la proprietà `rotate`.
+     * Infine, esegue più operazioni di undo per accertarsi che sia il flip verticale che la rotazione
+     * vengano annullati correttamente, ripristinando la linea al suo stato originale (scaleY=1.0, rotate=0.0).
+     */
+    @Test
+    @DisplayName("Flip verticale, ruota e undo funzionano correttamente")
+    void testVerticalFlipAndRotateAndUndo() {
+
+        interact(() -> controller.createNewLine());
+
+        moveTo("#anchorPane").press(MouseButton.PRIMARY);
+        moveBy(80, 50).release(MouseButton.PRIMARY);
+        sleep(200);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+        Line realLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(realLine, "Linea non trovata.");
+
+        clickOn(realLine);
+        sleep(300);
+
+        clickOn("#verticalFlipButton");
+        sleep(500);
+
+        assertEquals(-1.0, realLine.getScaleY(), 0.01, "Il flip verticale non è stato applicato sulla linea.");
+
+        clickOn(realLine);
+        sleep(300);
+
+        clickOn("#rotateArrowButton");
+        clickOn("#rotateInputField").write("-57.3").type(KeyCode.ENTER);
+        sleep(500);
+        double angle = realLine.getRotate();
+        assertEquals(-57.3, angle, 0.01, "La rotazione non è stata applicata correttamente.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        assertEquals(1.0, realLine.getScaleY(), 0.01, "Dopo undo il valore di scaleY dovrebbe tornare a 1.");
+
+        double restoredAngle = realLine.getRotate();
+        assertEquals(0.0, restoredAngle, 0.01, "Dopo tre undo, l'angolo di rotazione dovrebbe essere 0.");
+    }
+
+    /**
+     * Testa la funzionalità di flip orizzontale e rotazione, e i conseguenti annullamenti (undo).
+     * Il test crea una linea, la seleziona, applica un flip orizzontale, verificando la proprietà `scaleX`.
+     * Successivamente, applica una rotazione con un angolo positivo, verificando la proprietà `rotate`.
+     * Infine, esegue più operazioni di undo per accertarsi che sia il flip orizzontale che la rotazione
+     * vengano annullati correttamente, ripristinando la linea al suo stato originale (scaleX=1.0, rotate=0.0).
+     */
+    @Test
+    @DisplayName("Flip orizzontale, ruota e undo funzionano correttamente")
+    void testhHorizontalFlipAndRotateAndUndo() {
+
+        interact(() -> controller.createNewLine());
+
+        moveTo("#anchorPane").press(MouseButton.PRIMARY);
+        moveBy(80, 50).release(MouseButton.PRIMARY);
+        sleep(200);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+        Line realLine = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Line)
+                .map(n -> (Line) n)
+                .filter(l -> (l.getId() == null || l.getId().isBlank()) && l.getStrokeDashArray().isEmpty())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(realLine, "Linea non trovata.");
+
+        clickOn(realLine);
+        sleep(300);
+
+        clickOn("#horizontalFlipButton");
+        sleep(500);
+
+        assertEquals(-1.0, realLine.getScaleX(), 0.01, "Il flip orizzontale non è stato applicato sulla linea.");
+
+        clickOn(realLine);
+        sleep(300);
+
+        clickOn("#rotateArrowButton");
+        clickOn("#rotateInputField").write("87.2").type(KeyCode.ENTER);
+        sleep(500);
+        double angle = realLine.getRotate();
+        assertEquals(87.2, angle, 0.01, "La rotazione non è stata applicata correttamente.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        assertEquals(1.0, realLine.getScaleX(), 0.01, "Dopo undo il valore di scaleY dovrebbe tornare a 1.");
+
+        double restoredAngle = realLine.getRotate();
+        assertEquals(0.0, restoredAngle, 0.01, "Dopo tre undo, l'angolo di rotazione dovrebbe essere 0.");
+    }
+
+    /**
+     * Testa la funzionalità di ridimensionamento di un'ellisse tramite la maniglia inferiore-destra
+     * e la corretta operazione di undo.
+     */
+    @Test
+    @DisplayName("Resize di un'ellisse tramite maniglia bottom-right e undo funzionano correttamente")
+    void testEllipseResizeBottomRightAndUndo() {
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(100, 40).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> (e.getId() == null || e.getId().isBlank()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        clickOn(ellipse);
+        sleep(300);
+
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-bottom-right".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-bottom-right non trovata.");
+
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(40, 30).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        assertTrue(ellipse.getRadiusX() > originalRx, "Il raggio X dell'ellisse non è aumentato.");
+        assertTrue(ellipse.getRadiusY() > originalRy, "Il raggio Y dell'ellisse non è aumentato.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
+    }
+
+    /**
+     * Testa la funzionalità di ridimensionamento di un'ellisse tramite la maniglia superiore-sinistra
+     * e la corretta operazione di undo.
+     */
+    @Test
+    @DisplayName("Resize di un'ellisse tramite maniglia top-left e undo funzionano correttamente")
+    void testEllipseResizeTopLeftAndUndo() {
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(100, 40).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> (e.getId() == null || e.getId().isBlank()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        clickOn(ellipse);
+        sleep(300);
+
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-top-left".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-top-left non trovata.");
+
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(-30, -20).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        assertTrue(ellipse.getRadiusX() > originalRx, "Il raggio X non è aumentato come atteso.");
+        assertTrue(ellipse.getRadiusY() > originalRy, "Il raggio Y non è aumentato come atteso.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
+    }
+
+    /**
+     * Testa la funzionalità di ridimensionamento di un'ellisse tramite la maniglia inferiore-destra
+     * per rimpicciolirla, e la corretta operazione di undo.
+     */
+    @Test
+    @DisplayName("Resize di un'ellisse tramite maniglia bottom-right per rimpicciolire e undo funzionano correttamente")
+    void testEllipseResizeBottomRightShrinkAndUndo() {
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(150, 60).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> e.getId() == null || e.getId().isBlank())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        clickOn(ellipse);
+        sleep(300);
+
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-bottom-right".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-bottom-right non trovata.");
+
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(-30, -20).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        assertTrue(ellipse.getRadiusX() < originalRx, "Il raggio X non è diminuito come atteso.");
+        assertTrue(ellipse.getRadiusY() < originalRy, "Il raggio Y non è diminuito come atteso.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
+    }
+
+    /**
+     * Testa l'allungamento in altezza di un'ellisse tramite la maniglia inferiore e la successiva operazione di undo.
+     * Verifica che solo il raggio Y dell'ellisse cambi durante l'allungamento
+     * e che entrambe le dimensioni tornino ai valori originali dopo l'undo.
+     */
+    @Test
+    @DisplayName("Allungamento in altezza di un'ellisse tramite maniglia bottom e undo funzionano correttamente")
+    void testEllipseStretchHeightBottomAndUndo() {
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(150, 60).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> e.getId() == null || e.getId().isBlank())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        clickOn(ellipse);
+        sleep(300);
+
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-bottom".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-bottom non trovata.");
+
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(0, 30).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Il raggio X non dovrebbe cambiare.");
+        assertTrue(ellipse.getRadiusY() > originalRy, "Il raggio Y non è aumentato come atteso.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
+    }
+
+    /**
+     * Testa la compressione in altezza di un'ellisse tramite la maniglia superiore e la successiva operazione di undo.
+     * Verifica che solo il raggio Y dell'ellisse cambi durante la compressione
+     * e che entrambe le dimensioni tornino ai valori originali dopo l'undo.
+     */
+    @Test
+    @DisplayName("Compressione in altezza di un'ellisse tramite maniglia top e undo funzionano correttamente")
+    void testEllipseCompressHeightTopAndUndo() {
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(150, 60).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> e.getId() == null || e.getId().isBlank())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        clickOn(ellipse);
+        sleep(300);
+
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-top".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-top non trovata.");
+
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(0, 30).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Il raggio X non dovrebbe cambiare.");
+        assertTrue(ellipse.getRadiusY() < originalRy, "Il raggio Y non è diminuito come atteso.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1, "Dopo undo, il raggio X deve tornare al valore iniziale.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Dopo undo, il raggio Y deve tornare al valore iniziale.");
+    }
+
+    /**
+     * Testa l'allungamento in larghezza di un'ellisse tramite la maniglia destra e la successiva operazione di undo.
+     * Verifica che solo il raggio X dell'ellisse cambi durante l'allungamento
+     * e che entrambe le dimensioni tornino ai valori originali dopo l'undo.
+     */
+    @Test
+    @DisplayName("Allungamento in larghezza di un'ellisse tramite maniglia right e undo funzionano correttamente")
+    void testEllipseStretchWidthRightAndUndo() {
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(150, 60).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> e.getId() == null || e.getId().isBlank())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        clickOn(ellipse);
+        sleep(300);
+
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-right".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-right non trovata.");
+
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(30, 0).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        assertTrue(ellipse.getRadiusX() > originalRx, "Il raggio X non è aumentato come atteso.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Il raggio Y non dovrebbe cambiare.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1);
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1);
+    }
+
+    /**
+     * Verifica che la compressione in larghezza di un'ellisse mediante trascinamento
+     * della maniglia sinistra e l'operazione di annullamento
+     * funzionino correttamente.
+     */
+    @Test
+    @DisplayName("Compressione in larghezza di un'ellisse tramite maniglia left e undo funzionano correttamente")
+    void testEllipseCompressWidthLeftAndUndo() {
+        interact(() -> controller.createNewEllipse());
+        moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(150, 60).release(MouseButton.PRIMARY);
+        sleep(150);
+
+        interact(() -> lookup("#selectButton").queryButton().fire());
+
+        Ellipse ellipse = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Ellipse)
+                .map(n -> (Ellipse) n)
+                .filter(e -> e.getId() == null || e.getId().isBlank())
+                .findFirst()
+                .orElse(null);
+        assertNotNull(ellipse, "Ellisse non trovata.");
+
+        clickOn(ellipse);
+        sleep(300);
+
+        double originalRx = ellipse.getRadiusX();
+        double originalRy = ellipse.getRadiusY();
+
+        Rectangle handle = controller.getAnchorPane().getChildren().stream()
+                .filter(n -> n instanceof Rectangle)
+                .map(n -> (Rectangle) n)
+                .filter(r -> "resize-left".equals(r.getId()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(handle, "Maniglia resize-left non trovata.");
+
+        moveTo(handle).press(MouseButton.PRIMARY).moveBy(30, 0).release(MouseButton.PRIMARY);
+        sleep(400);
+
+        assertTrue(ellipse.getRadiusX() < originalRx, "Il raggio X non è diminuito come atteso.");
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1, "Il raggio Y non dovrebbe cambiare.");
+
+        interact(() -> controller.undoAction());
+        sleep(300);
+
+        assertEquals(originalRx, ellipse.getRadiusX(), 0.1);
+        assertEquals(originalRy, ellipse.getRadiusY(), 0.1);
     }
 
     /**
@@ -560,14 +1212,11 @@ public class DrawingControllerTest extends ApplicationTest {
          */
         @Test
         public void testPreviewIsVisibleDashedAndNotSavedDuringDrag() {
-            // Attiva la modalità linea
             interact(() -> controller.createNewLine());
 
-            // Simula il trascinamento del mouse sull'AnchorPane
             moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            moveBy(2, 2.9);  // sposta leggermente il mouse
+            moveBy(2, 2.9);
 
-            // Verifica che esista una linea di anteprima visibile e con coordinate > 0
             boolean previewVisible = lookup(".preview-line")
                     .queryAll()
                     .stream()
@@ -575,7 +1224,6 @@ public class DrawingControllerTest extends ApplicationTest {
                     .anyMatch(l -> l.getStartX() > 0 && l.getStartY() > 0);
             assertTrue(previewVisible, "La preview non è visibile durante il trascinamento.");
 
-            // Verifica che la linea sia tratteggiata
             boolean isDashed = lookup(".preview-line")
                     .queryAll()
                     .stream()
@@ -583,7 +1231,6 @@ public class DrawingControllerTest extends ApplicationTest {
                     .anyMatch(l -> l.getStrokeDashArray().contains(4.0));
             assertTrue(isDashed, "La preview non è tratteggiata.");
 
-            // Verifica che nessun comando sia stato ancora salvato
             assertTrue(controller.getCommandHistory().isEmpty(), "La preview non deve essere nel command history.");
         }
 
@@ -598,7 +1245,7 @@ public class DrawingControllerTest extends ApplicationTest {
             moveTo("#anchorPane").press(MouseButton.PRIMARY);
             moveBy(-180, -93);
             release(MouseButton.PRIMARY);
-            sleep(300); // tempo per la GUI
+            sleep(300);
 
             boolean previewStillPresent = lookup(".preview-line")
                     .queryAll()
@@ -775,6 +1422,7 @@ public class DrawingControllerTest extends ApplicationTest {
 
             assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
         }
+
 
         /**
          * Verifica che un trascinamento troppo breve non generi la figura e non venga
@@ -1016,6 +1664,11 @@ public class DrawingControllerTest extends ApplicationTest {
         }
     }
 
+    /**
+     * Classe che racchiude i test relativi al menu contestuale in modalità selezione.
+     * Verifica il comportamento delle opzioni di copia, incolla, taglia, modifica colore,
+     * spostamento e cancellazione, e la corretta integrazione con la funzionalità di undo.
+     */
     @Nested
     @DisplayName("Tests per il menu contestuale in modalità selezione")
     class ContextMenuTests {
@@ -1023,29 +1676,29 @@ public class DrawingControllerTest extends ApplicationTest {
         @BeforeEach
         void setup() {
             interact(() -> {
-                // Rimuovi tutte le forme esistenti (evita accumulo da test precedenti)
                 controller.getAnchorPane().getChildren().clear();
 
-                // Svuota la pila dei comandi se è accessibile
-                controller.getCommandHistory().clear();  // o .clear() se è una List/Deque pubblica
+                controller.getCommandHistory().clear();
             });
 
-            // Crea un nuovo rettangolo per il test
             interact(() -> controller.createNewRectangle());
             moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(70, 40).release(MouseButton.PRIMARY);
             sleep(150);
 
-            // Attiva la modalità di selezione
             interact(() -> lookup("#selectButton").queryButton().fire());
             moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
             sleep(50);
 
-            // Apri il menu contestuale
             moveBy(0, 0).clickOn(MouseButton.SECONDARY);
             sleep(100);
         }
 
 
+        /**
+         * Verifica che le operazioni di copia, incolla e undo funzionino correttamente.
+         * Il test simula la copia di una forma, l'incolla, verificando che siano presenti due forme,
+         * e poi esegue l'undo per accertarsi che solo la forma originale rimanga.
+         */
         @Test
         @DisplayName("Copia, incolla e undo funzionano correttamente")
         void testCopyPasteAndUndo() {
@@ -1073,6 +1726,11 @@ public class DrawingControllerTest extends ApplicationTest {
         }
 
 
+        /**
+         * Verifica che le operazioni di taglia, incolla e undo funzionino correttamente.
+         * Il test simula il taglio di una forma, l'incolla, verificando che sia presente una sola forma (quella "ricollocata"),
+         * e poi esegue l'undo per accertarsi che nessuna forma rimanga sull'area di disegno.
+         */
         @Test
         @DisplayName("Taglia, incolla e undo funzionano correttamente")
         void testCutPasteAndUndo() {
@@ -1092,6 +1750,12 @@ public class DrawingControllerTest extends ApplicationTest {
             assertEquals(0, countAfterUndo, "Dopo undo non dovrebbe restare alcuna forma.");
         }
 
+        /**
+         * Verifica che lo spostamento di una figura e la successiva operazione di undo
+         * ripristinino correttamente la posizione originale della figura.
+         * Il test registra la posizione iniziale di un rettangolo, lo trascina per spostarlo,
+         * quindi esegue l'undo e verifica che la posizione sia tornata quella di partenza.
+         */
         @Test
         @DisplayName("Spostamento della figura e undo ripristina la posizione")
         void testMoveAndUndo() {
@@ -1113,17 +1777,20 @@ public class DrawingControllerTest extends ApplicationTest {
             assertEquals(oldY, rect.getLayoutY(), 1.0, "Y originale dopo undo");
         }
 
+        /**
+         * Verifica che il cambio manuale del colore del contorno (stroke) di una forma
+         * e la successiva operazione di undo funzionino correttamente.
+         * Il test simula la selezione di una forma e il cambio del colore del contorno a rosso,
+         * quindi verifica che la forma abbia il contorno rosso e, dopo l'undo, che non lo sia più.
+         */
         @Test
         @DisplayName("Cambio colore contorno manuale e undo funzionano correttamente")
         void testManualStrokeColorChangeAndUndo() {
-            // Simula il click destro e selezione dell'opzione "Cambia colore contorno"
             clickOn("Cambia colore contorno");
 
-            // Apre il color picker di sistema e simula la selezione manuale (es. ROSSO)
             interact(() -> controller.changeStrokeColor(Color.RED));
-            sleep(5000); // tempo per aggiornare il colore
+            sleep(5000);
 
-            // Verifica che esista un rettangolo con contorno ROSSO
             Rectangle target = controller.getAnchorPane().getChildren().stream()
                     .filter(n -> n instanceof Rectangle)
                     .map(n -> (Rectangle) n)
@@ -1132,11 +1799,9 @@ public class DrawingControllerTest extends ApplicationTest {
                     .orElse(null);
             assertNotNull(target, "Nessuna figura ha il contorno rosso dopo la modifica.");
 
-            // Esegue l'undo
             interact(() -> controller.undoAction());
             sleep(5000);
 
-            // Verifica che il contorno NON sia più rosso
             boolean stillRed = controller.getAnchorPane().getChildren().stream()
                     .filter(n -> n instanceof Rectangle)
                     .map(n -> (Rectangle) n)
@@ -1144,17 +1809,20 @@ public class DrawingControllerTest extends ApplicationTest {
             assertFalse(stillRed, "Dopo undo il contorno non dovrebbe essere più rosso.");
         }
 
+        /**
+         * Verifica che il cambio interattivo del colore di riempimento (fill) di una forma
+         * e la successiva operazione di undo funzionino correttamente.
+         * Il test simula la selezione di una forma e il cambio del colore di riempimento a verde,
+         * quindi verifica che la forma abbia il riempimento verde e, dopo l'undo, che non lo sia più.
+         */
         @Test
         @DisplayName("Cambio colore riempimento interattivo e undo")
         void testInteractiveFillColorChangeAndUndo() {
-            // Simula il click destro e selezione dell'opzione "Cambia colore riempimento""
             clickOn("Cambia colore riempimento");
 
-            // Apre il color picker di sistema e simula la selezione manuale (es. VERDE)
             interact(() -> controller.changeFillColor(Color.GREEN));
-            sleep(5000); // tempo per aggiornare il colore
+            sleep(5000);
 
-            // Verifica che esista un rettangolo con riempimento VERDE
             Rectangle target = controller.getAnchorPane().getChildren().stream()
                     .filter(n -> n instanceof Rectangle)
                     .map(n -> (Rectangle) n)
@@ -1163,11 +1831,9 @@ public class DrawingControllerTest extends ApplicationTest {
                     .orElse(null);
             assertNotNull(target, "Nessuna figura ha il contorno rosso dopo la modifica.");
 
-            // Esegue l'undo
             interact(() -> controller.undoAction());
             sleep(5000);
 
-            // Verifica che il contorno NON sia più verde
             boolean stillRed = controller.getAnchorPane().getChildren().stream()
                     .filter(n -> n instanceof Rectangle)
                     .map(n -> (Rectangle) n)
@@ -1175,15 +1841,19 @@ public class DrawingControllerTest extends ApplicationTest {
             assertFalse(stillRed, "Dopo undo il contorno non dovrebbe essere più verde.");
         }
 
+        /**
+         * Verifica che il cambio del colore del contorno e del riempimento,
+         * seguiti da operazioni di undo successive, ripristino correttamente gli stati precedenti.
+         * Il test cambia prima il colore del contorno a blu, poi il colore del riempimento a giallo,
+         * e infine esegue due undo consecutivi, verificando che ogni undo annulli l'ultima modifica.
+         */
         @Test
         @DisplayName("Cambio colore contorno e riempimento con undo successivi")
         void testStrokeAndFillColorChangeWithUndo() {
-            // Cambia colore contorno
             clickOn("Cambia colore contorno");
             interact(() -> controller.changeStrokeColor(Color.BLUE));
             sleep(1000);
 
-            // Verifica contorno rosso
             Rectangle blueRect = controller.getAnchorPane().getChildren().stream()
                     .filter(n -> n instanceof Rectangle)
                     .map(n -> (Rectangle) n)
@@ -1192,14 +1862,11 @@ public class DrawingControllerTest extends ApplicationTest {
                     .orElse(null);
             assertNotNull(blueRect, "Nessun rettangolo ha il contorno blue dopo il cambio.");
 
-            //Riclicca sulla figura
             rightClickOn(blueRect);
-            // Cambia colore riempimento
             clickOn("Cambia colore riempimento");
             interact(() -> controller.changeFillColor(Color.YELLOW));
             sleep(5000);
 
-            // Verifica riempimento verde
             Rectangle yellowRect = controller.getAnchorPane().getChildren().stream()
                     .filter(n -> n instanceof Rectangle)
                     .map(n -> (Rectangle) n)
@@ -1208,7 +1875,6 @@ public class DrawingControllerTest extends ApplicationTest {
                     .orElse(null);
             assertNotNull(yellowRect, "Nessun rettangolo ha il riempimento giallo dopo il cambio.");
 
-            // Primo undo: annulla riempimento
             interact(() -> controller.undoAction());
             sleep(1000);
 
@@ -1218,7 +1884,6 @@ public class DrawingControllerTest extends ApplicationTest {
                     .anyMatch(r -> r.getFill().equals(Color.YELLOW));
             assertFalse(stillYellow, "Dopo il primo undo il riempimento non dovrebbe più essere giallo.");
 
-            // Secondo undo: annulla contorno
             interact(() -> controller.undoAction());
             sleep(1000);
 
@@ -1229,18 +1894,21 @@ public class DrawingControllerTest extends ApplicationTest {
             assertFalse(stillBlue, "Dopo il secondo undo il contorno non dovrebbe più essere blue.");
         }
 
+        /**
+         * Verifica che la cancellazione di una figura e la successiva operazione di undo
+         * funzionino correttamente, ripristinando la figura eliminata.
+         * Il test simula la cancellazione di una forma, verifica che non sia più presente,
+         * quindi esegue l'undo e accerta che la forma sia ricomparsa sull'area di disegno.
+         */
         @Test
         @DisplayName("Cancella figura e undo funzionano correttamente")
         void testDeleteShapeAndUndo() {
-            // Click sul menu contestuale -> Cancella
             clickOn("Cancella forma");
 
-            // Verifica che non ci siano più figure
             long countAfterDelete = controller.getAnchorPane().getChildren().stream()
                     .filter(n -> n instanceof Rectangle).count();
             assertEquals(0, countAfterDelete, "Dopo la cancellazione non dovrebbe restare alcuna figura.");
 
-            // Undo della cancellazione
             interact(() -> controller.undoAction());
             sleep(200);
 
@@ -1258,6 +1926,11 @@ public class DrawingControllerTest extends ApplicationTest {
 
     }
 
+    /**
+     * Classe che racchiude i test relativi alla griglia e allo zoom sull'area di disegno.
+     * Verifica la corretta attivazione/disattivazione della griglia, il cambiamento della sua spaziatura,
+     * il mantenimento dell'ordine Z della griglia rispetto alle forme e la funzionalità dello zoom.
+     */
     @Nested
     @DisplayName("Tests per la griglia e lo zoom")
     class GridZoomTests {
@@ -1426,5 +2099,6 @@ public class DrawingControllerTest extends ApplicationTest {
             assertEquals(lineCountBeforeZoom, lineCountAfterZoom, "Il numero di linee della griglia dovrebbe restare coerente dopo lo zoom.");
         }
     }
+
 
 }

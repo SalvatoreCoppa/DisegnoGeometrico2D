@@ -132,12 +132,12 @@ public abstract class AbstractShape implements ShapeInterface {
 
     @Override
     public void flipVertical() {
-        setScaleX(-getScaleX());
+        setScaleY(-getScaleY());
     }
 
     @Override
     public void flipHorizontal() {
-        setScaleY(-getScaleY());
+        setScaleX(-getScaleX());
     }
 
     /**

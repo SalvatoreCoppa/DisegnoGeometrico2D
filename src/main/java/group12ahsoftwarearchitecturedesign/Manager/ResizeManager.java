@@ -180,6 +180,7 @@ public class ResizeManager {
             }
 
             event.consume();
+            return;
         }
 
         // Gestione forme non testuali
@@ -192,18 +193,26 @@ public class ResizeManager {
         double newH = originalHeight;
 
         switch (handleId) {
-            case "resize-right" -> newW = Math.max(5, originalWidth + dx);
-            case "resize-bottom" -> newH = Math.max(5, originalHeight + dy);
+            case "resize-right" -> {
+                newW = Math.max(5, originalWidth + dx);
+                newH = originalHeight; // Blocca altezza
+            }
+            case "resize-bottom" -> {
+                newH = Math.max(5, originalHeight + dy);
+                newW = originalWidth; // Blocca larghezza
+            }
             case "resize-bottom-right" -> {
                 newW = Math.max(5, originalWidth + dx);
                 newH = Math.max(5, originalHeight + dy);
             }
             case "resize-left" -> {
                 newW = Math.max(5, originalWidth - dx);
+                newH = originalHeight; // Blocca altezza
                 newX = originalX + (originalWidth - newW);
             }
             case "resize-top" -> {
                 newH = Math.max(5, originalHeight - dy);
+                newW = originalWidth; // Blocca larghezza
                 newY = originalY + (originalHeight - newH);
             }
             case "resize-top-left" -> {
@@ -252,14 +261,38 @@ public class ResizeManager {
                 commandHistory.push(cmd);
 
             } else if (shape instanceof EllipseShape ellipse) {
-                double centerX = x + w / 2;
-                double centerY = y + h / 2;
-                double rx = w / 2;
-                double ry = h / 2;
+                double originalCenterX = ellipse.getX();
+                double originalCenterY = ellipse.getY();
+                double originalRadiusX = ellipse.getRadiusX();
+                double originalRadiusY = ellipse.getRadiusY();
 
-                ResizeEllipseCommand cmd = new ResizeEllipseCommand(ellipse, centerX, centerY, rx, ry);
-                cmd.execute();
-                commandHistory.push(cmd);
+                double centerX = originalCenterX;
+                double centerY = originalCenterY;
+                double radiusX = originalRadiusX;
+                double radiusY = originalRadiusY;
+
+                // Determina il tipo di handle usato
+                boolean horizontal = handleId.contains("left") || handleId.contains("right");
+                boolean vertical = handleId.contains("top") || handleId.contains("bottom");
+
+                if (horizontal) {
+                    // aggiorna solo larghezza
+                    radiusX = w / 2;
+                    centerX = x + w / 2;
+                }
+
+                if (vertical) {
+                    // aggiorna solo altezza
+                    radiusY = h / 2;
+                    centerY = y + h / 2;
+                }
+
+                // Crea ed esegue il comando solo se c'è stato un cambiamento
+                if (radiusX != originalRadiusX || radiusY != originalRadiusY) {
+                    ResizeEllipseCommand cmd = new ResizeEllipseCommand(ellipse, centerX, centerY, radiusX, radiusY);
+                    cmd.execute();
+                    commandHistory.push(cmd);
+                }
 
             } else if (shape instanceof LineShape line) {
                 double newX2 = x + w;

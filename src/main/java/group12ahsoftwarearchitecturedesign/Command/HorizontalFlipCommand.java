@@ -17,7 +17,7 @@ public class HorizontalFlipCommand implements DrawingCommand {
     /**
      * Valore della scala Y precedente al ribaltamento, utile per l'operazione di undo.
      */
-    private final double previousScaleY;
+    private final double previousScaleX;
 
     /**
      * Costruttore del comando di ribaltamento orizzontale.
@@ -26,7 +26,7 @@ public class HorizontalFlipCommand implements DrawingCommand {
      */
     public HorizontalFlipCommand(ShapeInterface shape) {
         this.shape = shape;
-        this.previousScaleY = shape.getScaleY(); // usa interfaccia
+        this.previousScaleX = shape.getScaleX(); // usa interfaccia
     }
 
     /**
@@ -42,6 +42,6 @@ public class HorizontalFlipCommand implements DrawingCommand {
      */
     @Override
     public void undo() {
-        shape.setScaleY(previousScaleY);
+        shape.setScaleX(previousScaleX);
     }
 }
