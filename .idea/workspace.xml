@@ -7,11 +7,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Aggiunta javadoc ad alcuni test">
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Refactor">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/ResizeManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/ResizeManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test_disegno.json" beforeDir="false" afterPath="$PROJECT_DIR$/test_disegno.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -35,12 +34,12 @@
     &quot;assignee&quot;: &quot;tonygraziosi13&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design.git",
-    "accountId": "1eb11081-103d-42ac-845f-c37dd4d1c2c4"
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design.git&quot;,
+    &quot;accountId&quot;: &quot;1eb11081-103d-42ac-845f-c37dd4d1c2c4&quot;
   }
-}]]></component>
+}</component>
   <component name="KubernetesApiPersistence">{}</component>
   <component name="KubernetesApiProvider">{
   &quot;isMigrated&quot;: true
@@ -106,6 +105,7 @@
     "JUnit.DrawingControllerTest.testDrawnWithCorrectFillColor.executor": "Run",
     "JUnit.DrawingControllerTest.testDrawnWithCorrectStrokeAndFillColor.executor": "Run",
     "JUnit.DrawingControllerTest.testDrawnWithCorrectStrokeColor.executor": "Run",
+    "JUnit.DrawingControllerTest.testEllipseResizeBottomRightAndUndo.executor": "Run",
     "JUnit.DrawingControllerTest.testHorizontalFlipAndUndo.executor": "Run",
     "JUnit.DrawingControllerTest.testInitialDrawingAreaIsEmpty.executor": "Run",
     "JUnit.DrawingControllerTest.testManualResizeLineWithUndo.executor": "Run",
@@ -152,7 +152,7 @@
       <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Shape" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.DisegnoGeometrico">
+  <component name="RunManager" selected="JUnit.DrawingControllerTest.testEllipseResizeTopLeftAndUndo">
     <configuration name="DisegnoGeometrico" type="Application" factoryName="Application">
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DisegnoGeometrico" />
       <module name="DisegnoGeometrico" />
@@ -176,7 +176,7 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest.testHorizontalFlipAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -186,13 +186,28 @@
       </extension>
       <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testHorizontalFlipAndUndo" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="DrawingControllerTest.testEllipseResizeBottomRightAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="DisegnoGeometrico" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="METHOD_NAME" value="testEllipseResizeBottomRightAndUndo" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="DrawingControllerTest.testOpenDrawingFromFile" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DrawingControllerTest.testEllipseResizeTopLeftAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="DisegnoGeometrico" />
       <extension name="coverage">
         <pattern>
@@ -202,23 +217,7 @@
       </extension>
       <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testOpenDrawingFromFile" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="DrawingControllerTest.testSaveDrawingToFile_MockFileChooser" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="DisegnoGeometrico" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testSaveDrawingToFile_MockFileChooser" />
+      <option name="METHOD_NAME" value="testEllipseResizeTopLeftAndUndo" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -242,11 +241,11 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.DrawingControllerTest.testEllipseResizeTopLeftAndUndo" />
+        <item itemvalue="JUnit.DrawingControllerTest.testEllipseResizeBottomRightAndUndo" />
+        <item itemvalue="JUnit.DrawingControllerTest" />
         <item itemvalue="JUnit.DrawingControllerTest$ContextMenuTests.testCopyPasteAndUndo" />
         <item itemvalue="JUnit.DrawingControllerTest.testVerticalFlipAndUndo" />
-        <item itemvalue="JUnit.DrawingControllerTest.testHorizontalFlipAndUndo" />
-        <item itemvalue="JUnit.DrawingControllerTest.testSaveDrawingToFile_MockFileChooser" />
-        <item itemvalue="JUnit.DrawingControllerTest.testOpenDrawingFromFile" />
       </list>
     </recent_temporary>
   </component>
@@ -332,15 +331,7 @@
       <workItem from="1748942508667" duration="6873000" />
       <workItem from="1748952380953" duration="970000" />
       <workItem from="1748959021898" duration="2661000" />
-      <workItem from="1748970140230" duration="7360000" />
-    </task>
-    <task id="LOCAL-00006" summary="Aggiunta funzionalità linea">
-      <option name="closed" value="true" />
-      <created>1747490923951</created>
-      <option name="number" value="00006" />
-      <option name="presentableId" value="LOCAL-00006" />
-      <option name="project" value="LOCAL" />
-      <updated>1747490923951</updated>
+      <workItem from="1748970140230" duration="8761000" />
     </task>
     <task id="LOCAL-00007" summary="Aggiornamento controller">
       <option name="closed" value="true" />
@@ -726,7 +717,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748953318698</updated>
     </task>
-    <option name="localTasksCounter" value="55" />
+    <task id="LOCAL-00055" summary="Refactor">
+      <option name="closed" value="true" />
+      <created>1748980059336</created>
+      <option name="number" value="00055" />
+      <option name="presentableId" value="LOCAL-00055" />
+      <option name="project" value="LOCAL" />
+      <updated>1748980059337</updated>
+    </task>
+    <option name="localTasksCounter" value="56" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -768,7 +767,8 @@
     <MESSAGE value="Commentati in javadoc alcuni test" />
     <MESSAGE value="Modifiche al workspace" />
     <MESSAGE value="Aggiunta javadoc ad alcuni test" />
-    <option name="LAST_COMMIT_MESSAGE" value="Aggiunta javadoc ad alcuni test" />
+    <MESSAGE value="Refactor" />
+    <option name="LAST_COMMIT_MESSAGE" value="Refactor" />
   </component>
   <component name="XDebuggerManager">
     <watches-manager>

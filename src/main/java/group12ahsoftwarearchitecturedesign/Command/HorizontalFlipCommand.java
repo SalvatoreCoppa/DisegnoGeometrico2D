@@ -6,7 +6,7 @@ import group12ahsoftwarearchitecturedesign.Shape.ShapeInterface;
  * Comando per eseguire un ribaltamento orizzontale su una forma.
  * <p>
  * Implementa il pattern Command per permettere l'annullamento (undo)
- * dell'operazione di flip orizzontale, memorizzando lo stato precedente della scala sull'asse Y.
+ * dell'operazione di flip orizzontale, memorizzando lo stato precedente della scala sull'asse X.
  */
 public class HorizontalFlipCommand implements DrawingCommand {
     /**
@@ -15,7 +15,7 @@ public class HorizontalFlipCommand implements DrawingCommand {
     private final ShapeInterface shape;
 
     /**
-     * Valore della scala Y precedente al ribaltamento, utile per l'operazione di undo.
+     * Valore della scala X precedente al ribaltamento, utile per l'operazione di undo.
      */
     private final double previousScaleX;
 
@@ -38,7 +38,7 @@ public class HorizontalFlipCommand implements DrawingCommand {
     }
 
     /**
-     * Annulla il ribaltamento orizzontale, ripristinando la scala Y precedente.
+     * Annulla il ribaltamento orizzontale, ripristinando la scala X precedente.
      */
     @Override
     public void undo() {
