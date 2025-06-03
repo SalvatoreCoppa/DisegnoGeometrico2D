@@ -52,7 +52,7 @@ public class SelectionManager {
      * @param anchorPane     pannello principale dove vengono disegnate le forme
      * @param model          modello dei dati che contiene le forme
      * @param drawingManager gestore del disegno corrente
-     * @param commandHistory storico dei comandi per supportare undo/redo
+     * @param commandHistory storico dei comandi per supportare undo
      */
     public SelectionManager(AnchorPane anchorPane, DrawingModel model, DrawingManager drawingManager, CommandHistory commandHistory) {
         this.anchorPane = anchorPane;
