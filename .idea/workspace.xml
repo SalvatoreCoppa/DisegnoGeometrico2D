@@ -7,9 +7,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Review TestController">
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Aggiunta javadoc ad alcuni test">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -326,7 +325,7 @@
       <workItem from="1748897375513" duration="1949000" />
       <workItem from="1748899675452" duration="712000" />
       <workItem from="1748939215770" duration="2589000" />
-      <workItem from="1748942508667" duration="3348000" />
+      <workItem from="1748942508667" duration="5278000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -712,7 +711,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748897476517</updated>
     </task>
-    <option name="localTasksCounter" value="49" />
+    <task id="LOCAL-00049" summary="Aggiunta javadoc ad alcuni test">
+      <option name="closed" value="true" />
+      <created>1748946010991</created>
+      <option name="number" value="00049" />
+      <option name="presentableId" value="LOCAL-00049" />
+      <option name="project" value="LOCAL" />
+      <updated>1748946010991</updated>
+    </task>
+    <option name="localTasksCounter" value="50" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -751,7 +758,8 @@
     <MESSAGE value="Test command e clean up codice" />
     <MESSAGE value="Refactor fxml" />
     <MESSAGE value="Review TestController" />
-    <option name="LAST_COMMIT_MESSAGE" value="Review TestController" />
+    <MESSAGE value="Aggiunta javadoc ad alcuni test" />
+    <option name="LAST_COMMIT_MESSAGE" value="Aggiunta javadoc ad alcuni test" />
   </component>
   <component name="XDebuggerManager">
     <watches-manager>
