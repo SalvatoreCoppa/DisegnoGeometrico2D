@@ -32,51 +32,119 @@ import java.util.function.UnaryOperator;
  */
 public class DrawingController implements Initializable {
 
+    /**
+     * Storico dei comandi per supportare le funzionalità di undo/redo.
+     */
     private final CommandHistory commandHistory = new CommandHistory();
+
+    /**
+     * Valore minimo consentito per la dimensione del testo.
+     */
     private final int MIN_TEXT_SIZE = 8;
+
+    /**
+     * Valore massimo consentito per la dimensione del testo.
+     */
     private final int MAX_TEXT_SIZE = 72;
+
+    /**
+     * Gestore delle operazioni di salvataggio e caricamento file.
+     */
     private FileOperationManager fileOperationManager;
+
+    /**
+     * Modello dei dati che contiene tutte le forme disegnate.
+     */
     private DrawingModel model;
-    private TextCreator textCreator;
-    private int currentTextSize = 16;
-    private boolean isGridOn = false;
-    private Image gridOnIcon;
-    private Image gridOffIcon;
+
+    /**
+     * Gestore della logica di disegno e delle strategie attive.
+     */
     private DrawingManager drawingManager;
+
+    /**
+     * Gestore della selezione delle forme e delle interazioni collegate.
+     */
     private SelectionManager selectionManager;
+
+    /**
+     * Gestore del ridimensionamento delle forme tramite maniglie.
+     */
     private ResizeManager resizeManager;
+
+    /**
+     * Gestore della griglia e dello zoom per il pannello di disegno.
+     */
     private GridZoomManager gridZoomManager;
 
+    /**
+     * Creatore della forma testuale, legato alla strategia di disegno del testo.
+     */
+    private TextCreator textCreator;
+
+    /**
+     * Dimensione corrente del testo selezionata dall’utente.
+     */
+    private int currentTextSize = 16;
+
+    /**
+     * Indica se la griglia è attualmente visibile.
+     */
+    private boolean isGridOn = false;
+
+    /**
+     * Icona utilizzata quando la griglia è attiva.
+     */
+    private Image gridOnIcon;
+
+    /**
+     * Icona utilizzata quando la griglia è disattivata.
+     */
+    private Image gridOffIcon;
+
+
     @FXML
-    private Button rotateArrowButton;
+    private AnchorPane anchorPane;
+    @FXML
+    private ScrollPane scrollPane;
+
     @FXML
     private ColorPicker colorPickerFill;
     @FXML
     private ColorPicker colorPickerOutline;
-    @FXML
-    private AnchorPane anchorPane;
-    @FXML
-    private Label shapesLabel;
+
     @FXML
     private TextField textInputField;
-    @FXML
-    private Label rotateLabel;
-    @FXML
-    private TextField rotateInputField;
     @FXML
     private Button plusTextSizeButton;
     @FXML
     private Button minusTextSizeButton;
     @FXML
     private Label textSizeLabel;
+
+    @FXML
+    private Label shapesLabel;
+    @FXML
+    private MenuButton menuShapes;
+
     @FXML
     private Button gridButton;
     @FXML
     private ImageView gridImageView;
     @FXML
-    private MenuButton menuShapes;
-    @FXML
     private Slider gridSlider;
+    @FXML
+    private Slider zoomSlider;
+
+    @FXML
+    private Button rotateButton;
+    @FXML
+    private Button rotateArrowButton;
+    @FXML
+    private TextField rotateInputField;
+    @FXML
+    private Label rotateLabel;
+
     @FXML
     private Button horizontalFlipButton;
     @FXML
@@ -85,12 +153,6 @@ public class DrawingController implements Initializable {
     private Button verticalFlipButton;
     @FXML
     private Label verticalFlipLabel;
-    @FXML
-    private Button rotateButton;
-    @FXML
-    private Slider zoomSlider;
-    @FXML
-    private ScrollPane scrollPane;
 
 
     /**
@@ -98,20 +160,42 @@ public class DrawingController implements Initializable {
      * Questo metodo viene chiamato automaticamente dal framework JavaFX.
      * Configura tutti i gestori, manager e listener necessari per il funzionamento dell'applicazione.
      *
-     * @param url La posizione utilizzata per risolvere i percorsi relativi per l'oggetto radice, o null se la posizione non è nota.
+     * @param url            La posizione utilizzata per risolvere i percorsi relativi per l'oggetto radice, o null se la posizione non è nota.
      * @param resourceBundle Le risorse utilizzate per localizzare l'oggetto radice, o null se le risorse non sono state trovate.
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+
         model = new DrawingModel();
+        textCreator = new TextCreator();
+
         drawingManager = new DrawingManager(anchorPane, model, commandHistory);
         selectionManager = new SelectionManager(anchorPane, model, drawingManager, commandHistory);
-        fileOperationManager = new FileOperationManager(model);
         resizeManager = new ResizeManager(anchorPane, commandHistory, selectionManager);
-        textCreator = new TextCreator();
+        fileOperationManager = new FileOperationManager(model);
         gridZoomManager = new GridZoomManager(anchorPane, scrollPane, gridSlider, zoomSlider, model);
-        drawingManager.setupDrawingListener();
+
+        selectionManager.setResizeManager(resizeManager);
         selectionManager.setupContextMenuHandler();
+        drawingManager.setupDrawingListener();
+
+        setupTextControls();
+        toggleTextControls(false);
+        toggleFlipControls(false);
+
+        gridOnIcon = new Image(getClass().getResource("/img/gridon.png").toExternalForm());
+        gridOffIcon = new Image(getClass().getResource("/img/gridoff.png").toExternalForm());
+        gridImageView.setImage(gridOffIcon);
+
+        gridSlider.setVisible(false);
+        gridSlider.setMin(3.0);
+        gridSlider.setMax(15.0);
+
+        zoomSlider.setMin(1.0);
+        zoomSlider.setMax(2.0);
+        zoomSlider.setValue(1.0);
+
+        gridButton.setOnAction(event -> toggleGrid());
         setupTextControls();
 
         gridOnIcon = new Image(getClass().getResource("/img/gridon.png").toExternalForm());
@@ -136,12 +220,11 @@ public class DrawingController implements Initializable {
         rotateArrowButton.setVisible(false);
         rotateArrowButton.setManaged(false);
 
-
         textInputField.textProperty().addListener((obs, oldText, newText) -> {
             textCreator.setContent(newText);
         });
-        toggleTextControls(false);
 
+        toggleTextControls(false);
         toggleFlipControls(false);
 
         selectionManager.selectedShapeProperty().addListener((obs, oldVal, newVal) -> {
@@ -181,7 +264,6 @@ public class DrawingController implements Initializable {
 
         rotateInputField.setTextFormatter(createAngleFormatter());
         rotateInputField.setOnKeyReleased(this::onRotateAngleChanged);
-
 
         selectionManager.setupContextMenuHandler();
         selectionManager.setResizeManager(resizeManager);
@@ -449,8 +531,8 @@ public class DrawingController implements Initializable {
     /**
      * Mostra un alert all'utente.
      *
-     * @param type Il tipo di alert (es. Alert.AlertType.ERROR, Alert.AlertType.WARNING).
-     * @param title Il titolo della finestra dell'alert.
+     * @param type    Il tipo di alert (es. Alert.AlertType.ERROR, Alert.AlertType.WARNING).
+     * @param title   Il titolo della finestra dell'alert.
      * @param content Il messaggio principale dell'alert.
      */
     private void showAlert(Alert.AlertType type, String title, String content) {
@@ -602,7 +684,17 @@ public class DrawingController implements Initializable {
         if (selected == null) return;
 
         String text = rotateInputField.getText();
-        if (text == null || text.isBlank()) return;
+
+        if (text == null || text.isBlank()) {
+            double oldAngle = selected.getRotation();
+            if (oldAngle != 0) {
+                RotateCommand resetCommand = new RotateCommand(selected, oldAngle, 0);
+                resetCommand.execute();
+                commandHistory.push(resetCommand);
+            }
+            selectionManager.updateSelectionRectangle();
+            return;
+        }
 
         if (!text.matches("-?\\d{1,3}(\\.\\d+)?")) return;
 
@@ -615,9 +707,9 @@ public class DrawingController implements Initializable {
                 RotateCommand command = new RotateCommand(selected, oldAngle, newAngle);
                 command.execute();
                 commandHistory.push(command);
-
-                selectionManager.updateSelectionRectangle();
             }
+
+            selectionManager.updateSelectionRectangle();
 
         } catch (NumberFormatException ignored) {
         }

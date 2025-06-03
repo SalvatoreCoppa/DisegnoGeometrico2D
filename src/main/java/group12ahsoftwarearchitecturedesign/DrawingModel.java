@@ -41,7 +41,6 @@ public class DrawingModel {
         shapes.remove(shape);
     }
 
-
     /**
      * Restituisce la lista osservabile delle forme disegnate.
      *
@@ -50,7 +49,6 @@ public class DrawingModel {
     public ObservableList<ShapeInterface> getShapes() {
         return shapes;
     }
-
 
     /**
      * Sposta una forma all'indice specificato nella lista delle forme.

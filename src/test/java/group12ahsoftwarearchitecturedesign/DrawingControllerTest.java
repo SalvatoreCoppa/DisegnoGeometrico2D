@@ -14,7 +14,10 @@ import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.control.Slider;
+import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
@@ -94,6 +97,429 @@ public class DrawingControllerTest extends ApplicationTest {
         boolean hasShapes = controller.getAnchorPane().getChildren().stream()
                 .anyMatch(node -> node instanceof javafx.scene.shape.Shape);
         assertFalse(hasShapes, "L'area di disegno non dovrebbe contenere forme all'avvio");
+    }
+
+    /**
+     * Classe che racchiude i test relativi alla strategia di disegno delle linee.
+     * Verifica il comportamento della preview durante il drag, la creazione della figura
+     * definitiva, e i casi limite legati a clic o trascinamenti troppo brevi.
+     */
+    @Nested
+    @DisplayName("Tests per la strategia Line")
+    class LineTests {
+
+        /**
+         * Inizializza la strategia di disegno della linea prima di ogni test,
+         * impostando il controller per la creazione di nuove linee.
+         */
+        @BeforeEach
+        void setup() {
+            interact(() -> controller.createNewLine());
+        }
+
+        /**
+         * Verifica che durante il trascinamento venga mostrata una linea di anteprima
+         * (preview) visibile, tratteggiata, e non salvata nello storico dei comandi.
+         */
+        @Test
+        public void testPreviewIsVisibleDashedAndNotSavedDuringDrag() {
+            interact(() -> controller.createNewLine());
+
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            moveBy(2, 2.9);
+
+            boolean previewVisible = lookup(".preview-line")
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Line) node)
+                    .anyMatch(l -> l.getStartX() > 0 && l.getStartY() > 0);
+            assertTrue(previewVisible, "La preview non è visibile durante il trascinamento.");
+
+            boolean isDashed = lookup(".preview-line")
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Line) node)
+                    .anyMatch(l -> l.getStrokeDashArray().contains(4.0));
+            assertTrue(isDashed, "La preview non è tratteggiata.");
+
+            assertTrue(controller.getCommandHistory().isEmpty(), "La preview non deve essere nel command history.");
+        }
+
+
+        /**
+         * Verifica che, al rilascio del mouse dopo un trascinamento sufficiente,
+         * la preview venga rimossa e venga creata una figura definitiva persistente
+         * (non tratteggiata) nello storico dei comandi.
+         */
+        @Test
+        public void testPreviewRemovedAndFinalShapeCreatedAfterRelease() {
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            moveBy(-180, -93);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            boolean previewStillPresent = lookup(".preview-line")
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Line) node)
+                    .anyMatch(l -> l.getStrokeDashArray().contains(4.0));
+            assertFalse(previewStillPresent, "La preview non è stata rimossa dopo il rilascio.");
+
+            boolean finalShapePresent = lookup(node -> node instanceof Line)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Line) node)
+                    .anyMatch(l -> l.getStrokeDashArray().isEmpty());
+            assertTrue(finalShapePresent, "La figura finale non è stata creata dopo il rilascio.");
+            assertEquals(1, controller.getCommandHistory().size(), "Dovrebbe esserci un comando nello storico.");
+        }
+
+        /**
+         * Verifica che un semplice clic (senza trascinamento) non generi né una preview
+         * né una figura definitiva, né venga salvato alcun comando.
+         */
+        @Test
+        public void testClickTooSmallDoesNotCreateShape() {
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            boolean previewPresent = lookup(".preview-line").tryQuery().isPresent();
+            assertFalse(previewPresent, "Non dovrebbe esistere una preview dopo un click minimo.");
+
+            boolean shapeCreated = lookup(node -> node instanceof Line)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Line) node)
+                    .anyMatch(l -> l.getStyleClass().isEmpty()
+                            && Math.hypot(l.getEndX() - l.getStartX(), l.getEndY() - l.getStartY()) >= MIN_LENGTH);
+            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna figura.");
+            assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
+        }
+
+        /**
+         * Verifica che un trascinamento troppo breve, con distanza inferiore alla soglia minima,
+         * non produca alcuna linea definitiva e non venga registrato alcun comando.
+         */
+        @Test
+        public void testTooSmallDragDoesNotCreateShape() {
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            moveBy(0.99, 0);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            boolean shapeCreated = lookup(node -> node instanceof Line)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Line) node)
+                    .anyMatch(l -> l.getStyleClass().isEmpty() &&
+                            Math.hypot(l.getEndX() - l.getStartX(), l.getEndY() - l.getStartY()) >= 1.0);
+
+            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna linea con lunghezza inferiore alla soglia minima.");
+            assertEquals(0, controller.getCommandHistory().size(), "Nessun comando dovrebbe essere salvato.");
+        }
+
+        /**
+         * Verifica che una linea venga creata anche se il rilascio del mouse
+         * avviene ben oltre i limiti dell’area visibile.
+         */
+        @Test
+        public void testLineCreatedOutsideBounds() {
+            moveTo("#anchorPane").moveBy(50, 50).press(MouseButton.PRIMARY);
+            moveBy(-1000, 2500);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            long lines = lookup(node -> node instanceof Line)
+                    .queryAll()
+                    .stream()
+                    .filter(e -> e.getStyleClass().isEmpty())
+                    .count();
+
+            assertEquals(1, lines, "La linea dovrebbe essere stata creata anche con rilascio fuori area.");
+            assertEquals(1, controller.getCommandHistory().size(), "Il comando dovrebbe essere salvato.");
+        }
+    }
+
+    /**
+     * Classe che racchiude i test relativi alla strategia di disegno dei rettangoli.
+     * Verifica il comportamento della preview durante il drag, la creazione della figura
+     * definitiva, e i casi limite legati a clic o trascinamenti troppo brevi.
+     */
+    @Nested
+    @DisplayName("Tests per la strategia Rectangle")
+    class RectangleTests {
+
+        /**
+         * Inizializza la strategia di disegno del rettangolo prima di ogni test.
+         */
+        @BeforeEach
+        void setup() {
+            interact(() -> controller.createNewRectangle());
+        }
+
+        /**
+         * Verifica che durante il trascinamento venga mostrata una preview visibile e tratteggiata,
+         * e che non venga salvato alcun comando nello storico.
+         */
+        @Test
+        public void testPreviewIsVisibleDashedAndNotSavedDuringDrag() {
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            moveBy(45, 39);
+
+            boolean previewVisible = lookup(".preview-rect")
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Rectangle) node)
+                    .anyMatch(r -> r.getWidth() > 0 && r.getHeight() > 0);
+            assertTrue(previewVisible, "La preview non è visibile durante il trascinamento.");
+
+            boolean isDashed = lookup(".preview-rect")
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Rectangle) node)
+                    .anyMatch(r -> r.getStrokeDashArray().contains(4.0));
+            assertTrue(isDashed, "La preview non è tratteggiata.");
+            assertTrue(controller.getCommandHistory().isEmpty(), "La preview non deve essere nel command history.");
+        }
+
+        /**
+         * Verifica che al rilascio del mouse venga rimossa la preview e venga creata
+         * una figura rettangolare definitiva.
+         */
+        @Test
+        public void testPreviewRemovedAndFinalShapeCreatedAfterRelease() {
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            moveBy(-60, -47);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            boolean previewStillPresent = lookup(".preview-rect")
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Rectangle) node)
+                    .anyMatch(r -> r.getStrokeDashArray().contains(4.0));
+            assertFalse(previewStillPresent, "La preview non è stata rimossa dopo il rilascio.");
+
+            boolean finalShapePresent = lookup(node -> node instanceof Rectangle)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Rectangle) node)
+                    .anyMatch(r -> r.getStrokeDashArray().isEmpty());
+            assertTrue(finalShapePresent, "La figura finale non è stata creata dopo il rilascio.");
+
+            assertEquals(1, controller.getCommandHistory().size(), "Dovrebbe esserci un comando nello storico.");
+        }
+
+        /**
+         * Verifica che un clic minimo, senza movimento, non generi una figura né preview.
+         */
+        @Test
+        public void testClickTooSmallDoesNotCreateShape() {
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            boolean previewPresent = lookup(".preview-rect").tryQuery().isPresent();
+            assertFalse(previewPresent, "Non dovrebbe esistere una preview dopo un click minimo.");
+
+            boolean shapeCreated = lookup(node -> node instanceof Rectangle)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Rectangle) node)
+                    .anyMatch(r -> r.getStyleClass().isEmpty()
+                            && r.getWidth() > 1 && r.getHeight() > 1);
+            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna figura.");
+
+            assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
+        }
+
+
+        /**
+         * Verifica che un trascinamento troppo breve non generi la figura e non venga
+         * registrato nello storico dei comandi.
+         */
+        @Test
+        public void testTooSmallDragDoesNotCreateShape() {
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            moveBy(0.99, 0.99);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            boolean previewPresent = lookup(".preview-rect").tryQuery().isPresent();
+            assertFalse(previewPresent, "Non dovrebbe esistere una preview dopo un drag troppo piccolo.");
+
+            boolean shapeCreated = lookup(node -> node instanceof Rectangle)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Rectangle) node)
+                    .anyMatch(r -> r.getStyleClass().isEmpty() &&
+                            r.getWidth() >= MIN_DIMENSION && r.getHeight() >= MIN_DIMENSION);
+            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna linea con lunghezza inferiore alla soglia minima.");
+            assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
+        }
+
+        /**
+         * Verifica che un rettangolo venga creato anche se il rilascio del mouse
+         * avviene ben oltre i limiti dell’area visibile.
+         */
+        @Test
+        public void testRectangleCreatedOutsideBounds() {
+            moveTo("#anchorPane").moveBy(20, 20).press(MouseButton.PRIMARY);
+            moveBy(3000, 3000);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            long rectangles = lookup(node -> node instanceof Rectangle)
+                    .queryAll()
+                    .stream()
+                    .filter(r -> r.getStyleClass().isEmpty())
+                    .count();
+
+            assertEquals(1, rectangles, "Il rettangolo dovrebbe essere stato creato anche con rilascio fuori area.");
+            assertEquals(1, controller.getCommandHistory().size(), "Il comando dovrebbe essere stato salvato.");
+        }
+
+    }
+
+    /**
+     * Classe che racchiude i test relativi alla strategia di disegno delle ellissi.
+     * Verifica il comportamento della preview durante il drag, la creazione della figura
+     * definitiva, e i casi limite legati a clic o trascinamenti troppo brevi.
+     */
+    @Nested
+    @DisplayName("Tests per la strategia Ellipse")
+    class EllipseTests {
+
+        /**
+         * Inizializza la strategia di disegno dell’ellisse prima di ogni test.
+         */
+        @BeforeEach
+        void setup() {
+            interact(() -> controller.createNewEllipse());
+        }
+
+        /**
+         * Verifica che durante il trascinamento venga mostrata una preview visibile e tratteggiata,
+         * e che non venga salvato nulla nello storico dei comandi.
+         */
+        @Test
+        public void testPreviewIsVisibleDashedAndNotSavedDuringDrag() {
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            moveBy(70, 70);
+
+            boolean previewVisible = lookup(".preview-ellipse")
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Ellipse) node)
+                    .anyMatch(e -> e.getRadiusX() > 0 && e.getRadiusY() > 0);
+            assertTrue(previewVisible, "La preview non è visibile durante il trascinamento.");
+
+            boolean isDashed = lookup(".preview-ellipse")
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Ellipse) node)
+                    .anyMatch(e -> e.getStrokeDashArray().contains(4.0));
+            assertTrue(isDashed, "La preview non è tratteggiata.");
+            assertTrue(controller.getCommandHistory().isEmpty(), "La preview non deve essere nel command history.");
+        }
+
+        /**
+         * Verifica che al rilascio del mouse la preview venga rimossa
+         * e venga disegnata la figura definitiva.
+         */
+        @Test
+        public void testPreviewRemovedAndFinalShapeCreatedAfterRelease() {
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            moveBy(-5.9, -8.7);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            boolean previewStillPresent = lookup(".preview-ellipse")
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Ellipse) node)
+                    .anyMatch(e -> e.getStrokeDashArray().contains(4.0));
+            assertFalse(previewStillPresent, "La preview non è stata rimossa dopo il rilascio.");
+
+            boolean finalShapePresent = lookup(node -> node instanceof Ellipse)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Ellipse) node)
+                    .anyMatch(e -> e.getStrokeDashArray().isEmpty());
+            assertTrue(finalShapePresent, "La figura finale non è stata creata dopo il rilascio.");
+            assertEquals(1, controller.getCommandHistory().size(), "Dovrebbe esserci un comando nello storico.");
+        }
+
+        /**
+         * Verifica che un clic minimo non generi anteprima né figura finale.
+         */
+        @Test
+        public void testClickTooSmallDoesNotCreateShape() {
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            boolean previewPresent = lookup(".preview-ellipse").tryQuery().isPresent();
+            assertFalse(previewPresent, "Non dovrebbe esistere una preview dopo un click minimo.");
+
+            boolean shapeCreated = lookup(node -> node instanceof Ellipse)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Ellipse) node)
+                    .anyMatch(e -> e.getStyleClass().isEmpty()
+                            && e.getRadiusX() > MIN_DIMENSION && e.getRadiusY() > MIN_DIMENSION);
+            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna figura.");
+            assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
+        }
+
+
+        /**
+         * Verifica che un trascinamento troppo piccolo non produca la figura né venga registrato un comando.
+         */
+        @Test
+        public void testTooSmallDragDoesNotCreateShape() {
+            moveTo("#anchorPane").press(MouseButton.PRIMARY);
+            moveBy(1, 1);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            boolean previewPresent = lookup(".preview-ellipse").tryQuery().isPresent();
+            assertFalse(previewPresent, "Non dovrebbe esistere una preview dopo un drag troppo piccolo.");
+
+            boolean shapeCreated = lookup(node -> node instanceof Ellipse)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Ellipse) node)
+                    .anyMatch(e -> e.getStyleClass().isEmpty() &&
+                            e.getRadiusX() >= MIN_DIMENSION && e.getRadiusY() >= MIN_DIMENSION);
+
+            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna linea con lunghezza inferiore alla soglia minima.");
+            assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
+        }
+
+        /**
+         * Verifica che un'ellisse venga creata anche se il rilascio del mouse
+         * avviene ben oltre i limiti dell’area visibile.
+         */
+        @Test
+        public void testEllipseCreatedOutsideBounds() {
+            moveTo("#anchorPane").moveBy(50, 50).press(MouseButton.PRIMARY);
+            moveBy(2000, 2500);
+            release(MouseButton.PRIMARY);
+            sleep(300);
+
+            long ellipses = lookup(node -> node instanceof Ellipse)
+                    .queryAll()
+                    .stream()
+                    .filter(e -> e.getStyleClass().isEmpty())
+                    .count();
+
+            assertEquals(1, ellipses, "L'ellisse dovrebbe essere stata creata anche con rilascio fuori area.");
+            assertEquals(1, controller.getCommandHistory().size(), "Il comando dovrebbe essere salvato.");
+        }
+
+
     }
 
     /**
@@ -269,6 +695,59 @@ public class DrawingControllerTest extends ApplicationTest {
     }
 
     /**
+     * Classe che racchiude i test relativi alle operazioni sui file.
+     * Verifica il comportamento delle operazioni di salvataggio e ripristino di un disegno.
+     */
+    @Nested
+    @DisplayName("Tests per le operazioni su file")
+    class FileTest {
+        /**
+         * Test che verifica l'apertura di un disegno da file tramite selezione manuale da file system.
+         * Il test apre la finestra di dialogo del {@link javafx.stage.FileChooser}, consente all'utente
+         * di selezionare un file `.json` valido, e poi verifica che il canvas (AnchorPane) non sia vuoto.
+         * Requisito: l'utente deve selezionare manualmente un file valido durante l'esecuzione del test.
+         */
+        @Test
+        public void testOpenDrawingFromFile() {
+            interact(() -> {
+                controller.openDrawingFromFile();
+            });
+
+            AnchorPane anchorPane = lookup("#anchorPane").queryAs(AnchorPane.class);
+            assertNotNull(anchorPane, "AnchorPane non trovato!");
+            assertFalse(anchorPane.getChildren().isEmpty(), "AnchorPane è vuoto dopo il caricamento!");
+        }
+
+        /**
+         * Test che verifica il salvataggio di un disegno su file.*
+         * <p>Il test crea alcune forme (ellissi e un rettangolo),
+         * le salva in un file tramite il comando {@code SaveCommand},,
+         * e controlla che il file sia stato creato correttamente e non sia vuoto.</p>*,
+         *
+         * @throws Exception se si verifica un errore durante il salvataggio.
+         */
+        @Test
+        public void testSaveDrawingToFile() throws Exception {
+            List<ShapeInterface> shapes = new ArrayList<>();
+            shapes.add(new EllipseShape(100, 100, 40, 20, null, null));
+            shapes.add(new EllipseShape(50, 170, 65, 20, null, null));
+            shapes.add(new RectShape(80, 340, 65, 70, Color.BLUE, Color.GRAY));
+
+            File tempFile = new File("test_disegno.json");
+            if (tempFile.exists()) tempFile.delete();
+
+            interact(() -> {
+                SaveCommand saveCommand = new SaveCommand(shapes, tempFile);
+                saveCommand.execute();
+            });
+
+            assertTrue(tempFile.exists(), "Il file non è stato creato!");
+            assertTrue(tempFile.length() > 0, "Il file salvato è vuoto!");
+
+        }
+    }
+
+    /**
      * Verifica che l'operazione di "Undo" singola rimuova correttamente
      * l'ultima figura disegnata.
      * <p>
@@ -310,17 +789,6 @@ public class DrawingControllerTest extends ApplicationTest {
         sleep(300);
     }
 
-    /**
-     * Verifica che l'esecuzione di più operazioni di "Undo" consecutive
-     * rimuova tutte le figure disegnate nell'ordine inverso rispetto a quello di creazione.
-     * <p>
-     * Il test:
-     * <ul>
-     *   <li>Disegna un rettangolo, un'ellisse e una linea (in quest’ordine);</li>
-     *   <li>Esegue tre "Undo" consecutivi;</li>
-     *   <li>Verifica che tutte le figure siano state rimosse e che lo storico sia vuoto.</li>
-     * </ul>
-     */
     @Test
     public void testMultipleUndoRemovesAllShapesInOrder() {
         interact(() -> controller.createNewRectangle());
@@ -412,6 +880,268 @@ public class DrawingControllerTest extends ApplicationTest {
         assertTrue(ellipsePresent, "L'ellisse dovrebbe essere ancora presente.");
         assertEquals(3, controller.getAnchorPane().getChildren().size(), "Dovrebbero rimanere 2 figure nello schermo.");
         assertEquals(2, controller.getCommandHistory().size(), "Dovrebbero rimanere 2 comandi nello storico.");
+    }
+
+    /**
+     * Classe che racchiude i test relativi al menu contestuale in modalità selezione.
+     * Verifica il comportamento delle opzioni di copia, incolla, taglia, modifica colore,
+     * spostamento e cancellazione, e la corretta integrazione con la funzionalità di undo.
+     */
+    @Nested
+    @DisplayName("Tests per il menu contestuale in modalità selezione")
+    class ContextMenuTests {
+
+        @BeforeEach
+        void setup() {
+            interact(() -> {
+                controller.getAnchorPane().getChildren().clear();
+
+                controller.getCommandHistory().clear();
+            });
+
+            interact(() -> controller.createNewRectangle());
+            moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(70, 40).release(MouseButton.PRIMARY);
+            sleep(150);
+
+            interact(() -> lookup("#selectButton").queryButton().fire());
+            moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
+            sleep(50);
+
+            moveBy(0, 0).clickOn(MouseButton.SECONDARY);
+            sleep(100);
+        }
+
+
+        /**
+         * Verifica che le operazioni di copia, incolla e undo funzionino correttamente.
+         * Il test simula la copia di una forma, l'incolla, verificando che siano presenti due forme,
+         * e poi esegue l'undo per accertarsi che solo la forma originale rimanga.
+         */
+        @Test
+        @DisplayName("Copia, incolla e undo funzionano correttamente")
+        void testCopyPasteAndUndo() {
+            clickOn("Copia forma");
+            moveBy(30, 30).clickOn(MouseButton.SECONDARY);
+            clickOn("Incolla forma");
+
+            long count = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .count();
+            assertEquals(2, count, "Dovrebbero esserci due rettangoli dopo copia/incolla.");
+
+            interact(() -> controller.undoAction());
+            sleep(200);
+
+            boolean onlyOriginalShapeRemains = lookup(node -> node instanceof Rectangle)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Rectangle) node)
+                    .anyMatch(r ->
+                            (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty()
+                    );
+
+            assertTrue(onlyOriginalShapeRemains, "Dopo undo dovrebbe restare solo il rettangolo originale.");
+        }
+
+
+        /**
+         * Verifica che le operazioni di taglia, incolla e undo funzionino correttamente.
+         * Il test simula il taglio di una forma, l'incolla, verificando che sia presente una sola forma (quella "ricollocata"),
+         * e poi esegue l'undo per accertarsi che nessuna forma rimanga sull'area di disegno.
+         */
+        @Test
+        @DisplayName("Taglia, incolla e undo funzionano correttamente")
+        void testCutPasteAndUndo() {
+            clickOn("Taglia forma");
+            moveBy(30, 30).clickOn(MouseButton.SECONDARY);
+            clickOn("Incolla forma");
+
+            long count = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle).count();
+            assertEquals(1, count, "Dovrebbe esserci un rettangolo dopo taglia/incolla.");
+
+            interact(() -> controller.undoAction());
+            sleep(200);
+
+            long countAfterUndo = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle).count();
+            assertEquals(0, countAfterUndo, "Dopo undo non dovrebbe restare alcuna forma.");
+        }
+
+        /**
+         * Verifica che lo spostamento di una figura e la successiva operazione di undo
+         * ripristinino correttamente la posizione originale della figura.
+         * Il test registra la posizione iniziale di un rettangolo, lo trascina per spostarlo,
+         * quindi esegue l'undo e verifica che la posizione sia tornata quella di partenza.
+         */
+        @Test
+        @DisplayName("Spostamento della figura e undo ripristina la posizione")
+        void testMoveAndUndo() {
+            Rectangle rect = (Rectangle) controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .findFirst()
+                    .orElseThrow();
+
+            double oldX = rect.getLayoutX();
+            double oldY = rect.getLayoutY();
+
+            drag(rect, MouseButton.PRIMARY).dropBy(80, 40);
+            sleep(300);
+
+            interact(() -> controller.undoAction());
+            sleep(200);
+
+            assertEquals(oldX, rect.getLayoutX(), 1.0, "X originale dopo undo");
+            assertEquals(oldY, rect.getLayoutY(), 1.0, "Y originale dopo undo");
+        }
+
+        /**
+         * Verifica che il cambio manuale del colore del contorno (stroke) di una forma
+         * e la successiva operazione di undo funzionino correttamente.
+         * Il test simula la selezione di una forma e il cambio del colore del contorno a rosso,
+         * quindi verifica che la forma abbia il contorno rosso e, dopo l'undo, che non lo sia più.
+         */
+        @Test
+        @DisplayName("Cambio colore contorno manuale e undo funzionano correttamente")
+        void testManualStrokeColorChangeAndUndo() {
+            clickOn("Cambia colore contorno");
+
+            interact(() -> controller.changeStrokeColor(Color.RED));
+            sleep(5000);
+
+            Rectangle target = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .filter(r -> r.getStroke().equals(Color.RED))
+                    .findFirst()
+                    .orElse(null);
+            assertNotNull(target, "Nessuna figura ha il contorno rosso dopo la modifica.");
+
+            interact(() -> controller.undoAction());
+            sleep(5000);
+
+            boolean stillRed = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .anyMatch(r -> r.getStroke().equals(Color.RED));
+            assertFalse(stillRed, "Dopo undo il contorno non dovrebbe essere più rosso.");
+        }
+
+        /**
+         * Verifica che il cambio interattivo del colore di riempimento (fill) di una forma
+         * e la successiva operazione di undo funzionino correttamente.
+         * Il test simula la selezione di una forma e il cambio del colore di riempimento a verde,
+         * quindi verifica che la forma abbia il riempimento verde e, dopo l'undo, che non lo sia più.
+         */
+        @Test
+        @DisplayName("Cambio colore riempimento interattivo e undo")
+        void testInteractiveFillColorChangeAndUndo() {
+            clickOn("Cambia colore riempimento");
+
+            interact(() -> controller.changeFillColor(Color.GREEN));
+            sleep(5000);
+
+            Rectangle target = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .filter(r -> r.getFill().equals(Color.GREEN))
+                    .findFirst()
+                    .orElse(null);
+            assertNotNull(target, "Nessuna figura ha il contorno rosso dopo la modifica.");
+
+            interact(() -> controller.undoAction());
+            sleep(5000);
+
+            boolean stillRed = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .anyMatch(r -> r.getFill().equals(Color.GREEN));
+            assertFalse(stillRed, "Dopo undo il contorno non dovrebbe essere più verde.");
+        }
+
+        /**
+         * Verifica che il cambio del colore del contorno e del riempimento,
+         * seguiti da operazioni di undo successive, ripristino correttamente gli stati precedenti.
+         * Il test cambia prima il colore del contorno a blu, poi il colore del riempimento a giallo,
+         * e infine esegue due undo consecutivi, verificando che ogni undo annulli l'ultima modifica.
+         */
+        @Test
+        @DisplayName("Cambio colore contorno e riempimento con undo successivi")
+        void testStrokeAndFillColorChangeWithUndo() {
+            clickOn("Cambia colore contorno");
+            interact(() -> controller.changeStrokeColor(Color.BLUE));
+            sleep(1000);
+
+            Rectangle blueRect = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .filter(r -> r.getStroke().equals(Color.BLUE))
+                    .findFirst()
+                    .orElse(null);
+            assertNotNull(blueRect, "Nessun rettangolo ha il contorno blue dopo il cambio.");
+
+            rightClickOn(blueRect);
+            clickOn("Cambia colore riempimento");
+            interact(() -> controller.changeFillColor(Color.YELLOW));
+            sleep(5000);
+
+            Rectangle yellowRect = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .filter(r -> r.getFill().equals(Color.YELLOW))
+                    .findFirst()
+                    .orElse(null);
+            assertNotNull(yellowRect, "Nessun rettangolo ha il riempimento giallo dopo il cambio.");
+
+            interact(() -> controller.undoAction());
+            sleep(1000);
+
+            boolean stillYellow = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .anyMatch(r -> r.getFill().equals(Color.YELLOW));
+            assertFalse(stillYellow, "Dopo il primo undo il riempimento non dovrebbe più essere giallo.");
+
+            interact(() -> controller.undoAction());
+            sleep(1000);
+
+            boolean stillBlue = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle)
+                    .map(n -> (Rectangle) n)
+                    .anyMatch(r -> r.getStroke().equals(Color.BLUE));
+            assertFalse(stillBlue, "Dopo il secondo undo il contorno non dovrebbe più essere blue.");
+        }
+
+        /**
+         * Verifica che la cancellazione di una figura e la successiva operazione di undo
+         * funzionino correttamente, ripristinando la figura eliminata.
+         * Il test simula la cancellazione di una forma, verifica che non sia più presente,
+         * quindi esegue l'undo e accerta che la forma sia ricomparsa sull'area di disegno.
+         */
+        @Test
+        @DisplayName("Cancella figura e undo funzionano correttamente")
+        void testDeleteShapeAndUndo() {
+            clickOn("Cancella forma");
+
+            long countAfterDelete = controller.getAnchorPane().getChildren().stream()
+                    .filter(n -> n instanceof Rectangle).count();
+            assertEquals(0, countAfterDelete, "Dopo la cancellazione non dovrebbe restare alcuna figura.");
+
+            interact(() -> controller.undoAction());
+            sleep(200);
+
+            boolean onlyOriginalShapeRemains = lookup(node -> node instanceof Rectangle)
+                    .queryAll()
+                    .stream()
+                    .map(node -> (Rectangle) node)
+                    .anyMatch(r ->
+                            (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty()
+                    );
+
+            assertTrue(onlyOriginalShapeRemains, "Dopo undo dovrebbe venire inserito il rettangolo precedentemente cancellato.");
+        }
+
+
     }
 
     /**
@@ -1240,744 +1970,6 @@ public class DrawingControllerTest extends ApplicationTest {
     }
 
     /**
-     * Classe che racchiude i test relativi alla strategia di disegno delle linee.
-     * Verifica il comportamento della preview durante il drag, la creazione della figura
-     * definitiva, e i casi limite legati a clic o trascinamenti troppo brevi.
-     */
-    @Nested
-    @DisplayName("Tests per la strategia Line")
-    class LineTests {
-
-        /**
-         * Inizializza la strategia di disegno della linea prima di ogni test,
-         * impostando il controller per la creazione di nuove linee.
-         */
-        @BeforeEach
-        void setup() {
-            interact(() -> controller.createNewLine());
-        }
-
-        /**
-         * Verifica che durante il trascinamento venga mostrata una linea di anteprima
-         * (preview) visibile, tratteggiata, e non salvata nello storico dei comandi.
-         */
-        @Test
-        public void testPreviewIsVisibleDashedAndNotSavedDuringDrag() {
-            interact(() -> controller.createNewLine());
-
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            moveBy(2, 2.9);
-
-            boolean previewVisible = lookup(".preview-line")
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Line) node)
-                    .anyMatch(l -> l.getStartX() > 0 && l.getStartY() > 0);
-            assertTrue(previewVisible, "La preview non è visibile durante il trascinamento.");
-
-            boolean isDashed = lookup(".preview-line")
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Line) node)
-                    .anyMatch(l -> l.getStrokeDashArray().contains(4.0));
-            assertTrue(isDashed, "La preview non è tratteggiata.");
-
-            assertTrue(controller.getCommandHistory().isEmpty(), "La preview non deve essere nel command history.");
-        }
-
-
-        /**
-         * Verifica che, al rilascio del mouse dopo un trascinamento sufficiente,
-         * la preview venga rimossa e venga creata una figura definitiva persistente
-         * (non tratteggiata) nello storico dei comandi.
-         */
-        @Test
-        public void testPreviewRemovedAndFinalShapeCreatedAfterRelease() {
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            moveBy(-180, -93);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            boolean previewStillPresent = lookup(".preview-line")
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Line) node)
-                    .anyMatch(l -> l.getStrokeDashArray().contains(4.0));
-            assertFalse(previewStillPresent, "La preview non è stata rimossa dopo il rilascio.");
-
-            boolean finalShapePresent = lookup(node -> node instanceof Line)
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Line) node)
-                    .anyMatch(l -> l.getStrokeDashArray().isEmpty());
-            assertTrue(finalShapePresent, "La figura finale non è stata creata dopo il rilascio.");
-            assertEquals(1, controller.getCommandHistory().size(), "Dovrebbe esserci un comando nello storico.");
-        }
-
-        /**
-         * Verifica che un semplice clic (senza trascinamento) non generi né una preview
-         * né una figura definitiva, né venga salvato alcun comando.
-         */
-        @Test
-        public void testClickTooSmallDoesNotCreateShape() {
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            boolean previewPresent = lookup(".preview-line").tryQuery().isPresent();
-            assertFalse(previewPresent, "Non dovrebbe esistere una preview dopo un click minimo.");
-
-            boolean shapeCreated = lookup(node -> node instanceof Line)
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Line) node)
-                    .anyMatch(l -> l.getStyleClass().isEmpty()
-                            && Math.hypot(l.getEndX() - l.getStartX(), l.getEndY() - l.getStartY()) >= MIN_LENGTH);
-            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna figura.");
-            assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
-        }
-
-        /**
-         * Verifica che un trascinamento troppo breve, con distanza inferiore alla soglia minima,
-         * non produca alcuna linea definitiva e non venga registrato alcun comando.
-         */
-        @Test
-        public void testTooSmallDragDoesNotCreateShape() {
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            moveBy(0.99, 0);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            boolean shapeCreated = lookup(node -> node instanceof Line)
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Line) node)
-                    .anyMatch(l -> l.getStyleClass().isEmpty() &&
-                            Math.hypot(l.getEndX() - l.getStartX(), l.getEndY() - l.getStartY()) >= 1.0);
-
-            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna linea con lunghezza inferiore alla soglia minima.");
-            assertEquals(0, controller.getCommandHistory().size(), "Nessun comando dovrebbe essere salvato.");
-        }
-
-        /**
-         * Verifica che una linea venga creata anche se il rilascio del mouse
-         * avviene ben oltre i limiti dell’area visibile.
-         */
-        @Test
-        public void testLineCreatedOutsideBounds() {
-            moveTo("#anchorPane").moveBy(50, 50).press(MouseButton.PRIMARY);
-            moveBy(-1000, 2500);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            long lines = lookup(node -> node instanceof Line)
-                    .queryAll()
-                    .stream()
-                    .filter(e -> e.getStyleClass().isEmpty())
-                    .count();
-
-            assertEquals(1, lines, "La linea dovrebbe essere stata creata anche con rilascio fuori area.");
-            assertEquals(1, controller.getCommandHistory().size(), "Il comando dovrebbe essere salvato.");
-        }
-    }
-
-    /**
-     * Classe che racchiude i test relativi alla strategia di disegno dei rettangoli.
-     * Verifica il comportamento della preview durante il drag, la creazione della figura
-     * definitiva, e i casi limite legati a clic o trascinamenti troppo brevi.
-     */
-    @Nested
-    @DisplayName("Tests per la strategia Rectangle")
-    class RectangleTests {
-
-        /**
-         * Inizializza la strategia di disegno del rettangolo prima di ogni test.
-         */
-        @BeforeEach
-        void setup() {
-            interact(() -> controller.createNewRectangle());
-        }
-
-        /**
-         * Verifica che durante il trascinamento venga mostrata una preview visibile e tratteggiata,
-         * e che non venga salvato alcun comando nello storico.
-         */
-        @Test
-        public void testPreviewIsVisibleDashedAndNotSavedDuringDrag() {
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            moveBy(45, 39);
-
-            boolean previewVisible = lookup(".preview-rect")
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Rectangle) node)
-                    .anyMatch(r -> r.getWidth() > 0 && r.getHeight() > 0);
-            assertTrue(previewVisible, "La preview non è visibile durante il trascinamento.");
-
-            boolean isDashed = lookup(".preview-rect")
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Rectangle) node)
-                    .anyMatch(r -> r.getStrokeDashArray().contains(4.0));
-            assertTrue(isDashed, "La preview non è tratteggiata.");
-            assertTrue(controller.getCommandHistory().isEmpty(), "La preview non deve essere nel command history.");
-        }
-
-        /**
-         * Verifica che al rilascio del mouse venga rimossa la preview e venga creata
-         * una figura rettangolare definitiva.
-         */
-        @Test
-        public void testPreviewRemovedAndFinalShapeCreatedAfterRelease() {
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            moveBy(-60, -47);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            boolean previewStillPresent = lookup(".preview-rect")
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Rectangle) node)
-                    .anyMatch(r -> r.getStrokeDashArray().contains(4.0));
-            assertFalse(previewStillPresent, "La preview non è stata rimossa dopo il rilascio.");
-
-            boolean finalShapePresent = lookup(node -> node instanceof Rectangle)
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Rectangle) node)
-                    .anyMatch(r -> r.getStrokeDashArray().isEmpty());
-            assertTrue(finalShapePresent, "La figura finale non è stata creata dopo il rilascio.");
-
-            assertEquals(1, controller.getCommandHistory().size(), "Dovrebbe esserci un comando nello storico.");
-        }
-
-        /**
-         * Verifica che un clic minimo, senza movimento, non generi una figura né preview.
-         */
-        @Test
-        public void testClickTooSmallDoesNotCreateShape() {
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            boolean previewPresent = lookup(".preview-rect").tryQuery().isPresent();
-            assertFalse(previewPresent, "Non dovrebbe esistere una preview dopo un click minimo.");
-
-            boolean shapeCreated = lookup(node -> node instanceof Rectangle)
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Rectangle) node)
-                    .anyMatch(r -> r.getStyleClass().isEmpty()
-                            && r.getWidth() > 1 && r.getHeight() > 1);
-            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna figura.");
-
-            assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
-        }
-
-
-        /**
-         * Verifica che un trascinamento troppo breve non generi la figura e non venga
-         * registrato nello storico dei comandi.
-         */
-        @Test
-        public void testTooSmallDragDoesNotCreateShape() {
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            moveBy(0.99, 0.99);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            boolean previewPresent = lookup(".preview-rect").tryQuery().isPresent();
-            assertFalse(previewPresent, "Non dovrebbe esistere una preview dopo un drag troppo piccolo.");
-
-            boolean shapeCreated = lookup(node -> node instanceof Rectangle)
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Rectangle) node)
-                    .anyMatch(r -> r.getStyleClass().isEmpty() &&
-                            r.getWidth() >= MIN_DIMENSION && r.getHeight() >= MIN_DIMENSION);
-            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna linea con lunghezza inferiore alla soglia minima.");
-            assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
-        }
-
-        /**
-         * Verifica che un rettangolo venga creato anche se il rilascio del mouse
-         * avviene ben oltre i limiti dell’area visibile.
-         */
-        @Test
-        public void testRectangleCreatedOutsideBounds() {
-            moveTo("#anchorPane").moveBy(20, 20).press(MouseButton.PRIMARY);
-            moveBy(3000, 3000);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            long rectangles = lookup(node -> node instanceof Rectangle)
-                    .queryAll()
-                    .stream()
-                    .filter(r -> r.getStyleClass().isEmpty())
-                    .count();
-
-            assertEquals(1, rectangles, "Il rettangolo dovrebbe essere stato creato anche con rilascio fuori area.");
-            assertEquals(1, controller.getCommandHistory().size(), "Il comando dovrebbe essere stato salvato.");
-        }
-
-    }
-
-    /**
-     * Classe che racchiude i test relativi alla strategia di disegno delle ellissi.
-     * Verifica il comportamento della preview durante il drag, la creazione della figura
-     * definitiva, e i casi limite legati a clic o trascinamenti troppo brevi.
-     */
-    @Nested
-    @DisplayName("Tests per la strategia Ellipse")
-    class EllipseTests {
-
-        /**
-         * Inizializza la strategia di disegno dell’ellisse prima di ogni test.
-         */
-        @BeforeEach
-        void setup() {
-            interact(() -> controller.createNewEllipse());
-        }
-
-        /**
-         * Verifica che durante il trascinamento venga mostrata una preview visibile e tratteggiata,
-         * e che non venga salvato nulla nello storico dei comandi.
-         */
-        @Test
-        public void testPreviewIsVisibleDashedAndNotSavedDuringDrag() {
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            moveBy(70, 70);
-
-            boolean previewVisible = lookup(".preview-ellipse")
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Ellipse) node)
-                    .anyMatch(e -> e.getRadiusX() > 0 && e.getRadiusY() > 0);
-            assertTrue(previewVisible, "La preview non è visibile durante il trascinamento.");
-
-            boolean isDashed = lookup(".preview-ellipse")
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Ellipse) node)
-                    .anyMatch(e -> e.getStrokeDashArray().contains(4.0));
-            assertTrue(isDashed, "La preview non è tratteggiata.");
-            assertTrue(controller.getCommandHistory().isEmpty(), "La preview non deve essere nel command history.");
-        }
-
-        /**
-         * Verifica che al rilascio del mouse la preview venga rimossa
-         * e venga disegnata la figura definitiva.
-         */
-        @Test
-        public void testPreviewRemovedAndFinalShapeCreatedAfterRelease() {
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            moveBy(-5.9, -8.7);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            boolean previewStillPresent = lookup(".preview-ellipse")
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Ellipse) node)
-                    .anyMatch(e -> e.getStrokeDashArray().contains(4.0));
-            assertFalse(previewStillPresent, "La preview non è stata rimossa dopo il rilascio.");
-
-            boolean finalShapePresent = lookup(node -> node instanceof Ellipse)
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Ellipse) node)
-                    .anyMatch(e -> e.getStrokeDashArray().isEmpty());
-            assertTrue(finalShapePresent, "La figura finale non è stata creata dopo il rilascio.");
-            assertEquals(1, controller.getCommandHistory().size(), "Dovrebbe esserci un comando nello storico.");
-        }
-
-        /**
-         * Verifica che un clic minimo non generi anteprima né figura finale.
-         */
-        @Test
-        public void testClickTooSmallDoesNotCreateShape() {
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            boolean previewPresent = lookup(".preview-ellipse").tryQuery().isPresent();
-            assertFalse(previewPresent, "Non dovrebbe esistere una preview dopo un click minimo.");
-
-            boolean shapeCreated = lookup(node -> node instanceof Ellipse)
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Ellipse) node)
-                    .anyMatch(e -> e.getStyleClass().isEmpty()
-                            && e.getRadiusX() > MIN_DIMENSION && e.getRadiusY() > MIN_DIMENSION);
-            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna figura.");
-            assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
-        }
-
-
-        /**
-         * Verifica che un trascinamento troppo piccolo non produca la figura né venga registrato un comando.
-         */
-        @Test
-        public void testTooSmallDragDoesNotCreateShape() {
-            moveTo("#anchorPane").press(MouseButton.PRIMARY);
-            moveBy(1, 1);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            boolean previewPresent = lookup(".preview-ellipse").tryQuery().isPresent();
-            assertFalse(previewPresent, "Non dovrebbe esistere una preview dopo un drag troppo piccolo.");
-
-            boolean shapeCreated = lookup(node -> node instanceof Ellipse)
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Ellipse) node)
-                    .anyMatch(e -> e.getStyleClass().isEmpty() &&
-                            e.getRadiusX() >= MIN_DIMENSION && e.getRadiusY() >= MIN_DIMENSION);
-
-            assertFalse(shapeCreated, "Non dovrebbe essere creata alcuna linea con lunghezza inferiore alla soglia minima.");
-            assertEquals(0, controller.getCommandHistory().size(), "Non deve essere salvato alcun comando.");
-        }
-
-        /**
-         * Verifica che un'ellisse venga creata anche se il rilascio del mouse
-         * avviene ben oltre i limiti dell’area visibile.
-         */
-        @Test
-        public void testEllipseCreatedOutsideBounds() {
-            moveTo("#anchorPane").moveBy(50, 50).press(MouseButton.PRIMARY);
-            moveBy(2000, 2500);
-            release(MouseButton.PRIMARY);
-            sleep(300);
-
-            long ellipses = lookup(node -> node instanceof Ellipse)
-                    .queryAll()
-                    .stream()
-                    .filter(e -> e.getStyleClass().isEmpty())
-                    .count();
-
-            assertEquals(1, ellipses, "L'ellisse dovrebbe essere stata creata anche con rilascio fuori area.");
-            assertEquals(1, controller.getCommandHistory().size(), "Il comando dovrebbe essere salvato.");
-        }
-
-
-    }
-
-    /**
-     * Classe che racchiude i test relativi alle operazioni sui file.
-     * Verifica il comportamento delle operazioni di salvataggio e ripristino di un disegno.
-     */
-    @Nested
-    @DisplayName("Tests per le operazioni su file")
-    class FileTest {
-        /**
-         * Test che verifica l'apertura di un disegno da file tramite selezione manuale da file system.
-         * Il test apre la finestra di dialogo del {@link javafx.stage.FileChooser}, consente all'utente
-         * di selezionare un file `.json` valido, e poi verifica che il canvas (AnchorPane) non sia vuoto.
-         * Requisito: l'utente deve selezionare manualmente un file valido durante l'esecuzione del test.
-         */
-        @Test
-        public void testOpenDrawingFromFile() {
-            interact(() -> {
-                controller.openDrawingFromFile();
-            });
-
-            AnchorPane anchorPane = lookup("#anchorPane").queryAs(AnchorPane.class);
-            assertNotNull(anchorPane, "AnchorPane non trovato!");
-            assertFalse(anchorPane.getChildren().isEmpty(), "AnchorPane è vuoto dopo il caricamento!");
-        }
-
-        /**
-         * Test che verifica il salvataggio di un disegno su file.*
-         * <p>Il test crea alcune forme (ellissi e un rettangolo),
-         * le salva in un file tramite il comando {@code SaveCommand},,
-         * e controlla che il file sia stato creato correttamente e non sia vuoto.</p>*,
-         *
-         * @throws Exception se si verifica un errore durante il salvataggio.
-         */
-        @Test
-        public void testSaveDrawingToFile() throws Exception {
-            List<ShapeInterface> shapes = new ArrayList<>();
-            shapes.add(new EllipseShape(100, 100, 40, 20, null, null));
-            shapes.add(new EllipseShape(50, 170, 65, 20, null, null));
-            shapes.add(new RectShape(80, 340, 65, 70, Color.BLUE, Color.GRAY));
-
-            File tempFile = new File("test_disegno.json");
-            if (tempFile.exists()) tempFile.delete();
-
-            interact(() -> {
-                SaveCommand saveCommand = new SaveCommand(shapes, tempFile);
-                saveCommand.execute();
-            });
-
-            assertTrue(tempFile.exists(), "Il file non è stato creato!");
-            assertTrue(tempFile.length() > 0, "Il file salvato è vuoto!");
-
-        }
-    }
-
-    /**
-     * Classe che racchiude i test relativi al menu contestuale in modalità selezione.
-     * Verifica il comportamento delle opzioni di copia, incolla, taglia, modifica colore,
-     * spostamento e cancellazione, e la corretta integrazione con la funzionalità di undo.
-     */
-    @Nested
-    @DisplayName("Tests per il menu contestuale in modalità selezione")
-    class ContextMenuTests {
-
-        @BeforeEach
-        void setup() {
-            interact(() -> {
-                controller.getAnchorPane().getChildren().clear();
-
-                controller.getCommandHistory().clear();
-            });
-
-            interact(() -> controller.createNewRectangle());
-            moveTo("#anchorPane").press(MouseButton.PRIMARY).moveBy(70, 40).release(MouseButton.PRIMARY);
-            sleep(150);
-
-            interact(() -> lookup("#selectButton").queryButton().fire());
-            moveBy(-30, -20).clickOn(MouseButton.PRIMARY);
-            sleep(50);
-
-            moveBy(0, 0).clickOn(MouseButton.SECONDARY);
-            sleep(100);
-        }
-
-
-        /**
-         * Verifica che le operazioni di copia, incolla e undo funzionino correttamente.
-         * Il test simula la copia di una forma, l'incolla, verificando che siano presenti due forme,
-         * e poi esegue l'undo per accertarsi che solo la forma originale rimanga.
-         */
-        @Test
-        @DisplayName("Copia, incolla e undo funzionano correttamente")
-        void testCopyPasteAndUndo() {
-            clickOn("Copia forma");
-            moveBy(30, 30).clickOn(MouseButton.SECONDARY);
-            clickOn("Incolla forma");
-
-            long count = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle)
-                    .count();
-            assertEquals(2, count, "Dovrebbero esserci due rettangoli dopo copia/incolla.");
-
-            interact(() -> controller.undoAction());
-            sleep(200);
-
-            boolean onlyOriginalShapeRemains = lookup(node -> node instanceof Rectangle)
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Rectangle) node)
-                    .anyMatch(r ->
-                            (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty()
-                    );
-
-            assertTrue(onlyOriginalShapeRemains, "Dopo undo dovrebbe restare solo il rettangolo originale.");
-        }
-
-
-        /**
-         * Verifica che le operazioni di taglia, incolla e undo funzionino correttamente.
-         * Il test simula il taglio di una forma, l'incolla, verificando che sia presente una sola forma (quella "ricollocata"),
-         * e poi esegue l'undo per accertarsi che nessuna forma rimanga sull'area di disegno.
-         */
-        @Test
-        @DisplayName("Taglia, incolla e undo funzionano correttamente")
-        void testCutPasteAndUndo() {
-            clickOn("Taglia forma");
-            moveBy(30, 30).clickOn(MouseButton.SECONDARY);
-            clickOn("Incolla forma");
-
-            long count = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle).count();
-            assertEquals(1, count, "Dovrebbe esserci un rettangolo dopo taglia/incolla.");
-
-            interact(() -> controller.undoAction());
-            sleep(200);
-
-            long countAfterUndo = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle).count();
-            assertEquals(0, countAfterUndo, "Dopo undo non dovrebbe restare alcuna forma.");
-        }
-
-        /**
-         * Verifica che lo spostamento di una figura e la successiva operazione di undo
-         * ripristinino correttamente la posizione originale della figura.
-         * Il test registra la posizione iniziale di un rettangolo, lo trascina per spostarlo,
-         * quindi esegue l'undo e verifica che la posizione sia tornata quella di partenza.
-         */
-        @Test
-        @DisplayName("Spostamento della figura e undo ripristina la posizione")
-        void testMoveAndUndo() {
-            Rectangle rect = (Rectangle) controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle)
-                    .findFirst()
-                    .orElseThrow();
-
-            double oldX = rect.getLayoutX();
-            double oldY = rect.getLayoutY();
-
-            drag(rect, MouseButton.PRIMARY).dropBy(80, 40);
-            sleep(300);
-
-            interact(() -> controller.undoAction());
-            sleep(200);
-
-            assertEquals(oldX, rect.getLayoutX(), 1.0, "X originale dopo undo");
-            assertEquals(oldY, rect.getLayoutY(), 1.0, "Y originale dopo undo");
-        }
-
-        /**
-         * Verifica che il cambio manuale del colore del contorno (stroke) di una forma
-         * e la successiva operazione di undo funzionino correttamente.
-         * Il test simula la selezione di una forma e il cambio del colore del contorno a rosso,
-         * quindi verifica che la forma abbia il contorno rosso e, dopo l'undo, che non lo sia più.
-         */
-        @Test
-        @DisplayName("Cambio colore contorno manuale e undo funzionano correttamente")
-        void testManualStrokeColorChangeAndUndo() {
-            clickOn("Cambia colore contorno");
-
-            interact(() -> controller.changeStrokeColor(Color.RED));
-            sleep(5000);
-
-            Rectangle target = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle)
-                    .map(n -> (Rectangle) n)
-                    .filter(r -> r.getStroke().equals(Color.RED))
-                    .findFirst()
-                    .orElse(null);
-            assertNotNull(target, "Nessuna figura ha il contorno rosso dopo la modifica.");
-
-            interact(() -> controller.undoAction());
-            sleep(5000);
-
-            boolean stillRed = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle)
-                    .map(n -> (Rectangle) n)
-                    .anyMatch(r -> r.getStroke().equals(Color.RED));
-            assertFalse(stillRed, "Dopo undo il contorno non dovrebbe essere più rosso.");
-        }
-
-        /**
-         * Verifica che il cambio interattivo del colore di riempimento (fill) di una forma
-         * e la successiva operazione di undo funzionino correttamente.
-         * Il test simula la selezione di una forma e il cambio del colore di riempimento a verde,
-         * quindi verifica che la forma abbia il riempimento verde e, dopo l'undo, che non lo sia più.
-         */
-        @Test
-        @DisplayName("Cambio colore riempimento interattivo e undo")
-        void testInteractiveFillColorChangeAndUndo() {
-            clickOn("Cambia colore riempimento");
-
-            interact(() -> controller.changeFillColor(Color.GREEN));
-            sleep(5000);
-
-            Rectangle target = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle)
-                    .map(n -> (Rectangle) n)
-                    .filter(r -> r.getFill().equals(Color.GREEN))
-                    .findFirst()
-                    .orElse(null);
-            assertNotNull(target, "Nessuna figura ha il contorno rosso dopo la modifica.");
-
-            interact(() -> controller.undoAction());
-            sleep(5000);
-
-            boolean stillRed = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle)
-                    .map(n -> (Rectangle) n)
-                    .anyMatch(r -> r.getFill().equals(Color.GREEN));
-            assertFalse(stillRed, "Dopo undo il contorno non dovrebbe essere più verde.");
-        }
-
-        /**
-         * Verifica che il cambio del colore del contorno e del riempimento,
-         * seguiti da operazioni di undo successive, ripristino correttamente gli stati precedenti.
-         * Il test cambia prima il colore del contorno a blu, poi il colore del riempimento a giallo,
-         * e infine esegue due undo consecutivi, verificando che ogni undo annulli l'ultima modifica.
-         */
-        @Test
-        @DisplayName("Cambio colore contorno e riempimento con undo successivi")
-        void testStrokeAndFillColorChangeWithUndo() {
-            clickOn("Cambia colore contorno");
-            interact(() -> controller.changeStrokeColor(Color.BLUE));
-            sleep(1000);
-
-            Rectangle blueRect = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle)
-                    .map(n -> (Rectangle) n)
-                    .filter(r -> r.getStroke().equals(Color.BLUE))
-                    .findFirst()
-                    .orElse(null);
-            assertNotNull(blueRect, "Nessun rettangolo ha il contorno blue dopo il cambio.");
-
-            rightClickOn(blueRect);
-            clickOn("Cambia colore riempimento");
-            interact(() -> controller.changeFillColor(Color.YELLOW));
-            sleep(5000);
-
-            Rectangle yellowRect = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle)
-                    .map(n -> (Rectangle) n)
-                    .filter(r -> r.getFill().equals(Color.YELLOW))
-                    .findFirst()
-                    .orElse(null);
-            assertNotNull(yellowRect, "Nessun rettangolo ha il riempimento giallo dopo il cambio.");
-
-            interact(() -> controller.undoAction());
-            sleep(1000);
-
-            boolean stillYellow = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle)
-                    .map(n -> (Rectangle) n)
-                    .anyMatch(r -> r.getFill().equals(Color.YELLOW));
-            assertFalse(stillYellow, "Dopo il primo undo il riempimento non dovrebbe più essere giallo.");
-
-            interact(() -> controller.undoAction());
-            sleep(1000);
-
-            boolean stillBlue = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle)
-                    .map(n -> (Rectangle) n)
-                    .anyMatch(r -> r.getStroke().equals(Color.BLUE));
-            assertFalse(stillBlue, "Dopo il secondo undo il contorno non dovrebbe più essere blue.");
-        }
-
-        /**
-         * Verifica che la cancellazione di una figura e la successiva operazione di undo
-         * funzionino correttamente, ripristinando la figura eliminata.
-         * Il test simula la cancellazione di una forma, verifica che non sia più presente,
-         * quindi esegue l'undo e accerta che la forma sia ricomparsa sull'area di disegno.
-         */
-        @Test
-        @DisplayName("Cancella figura e undo funzionano correttamente")
-        void testDeleteShapeAndUndo() {
-            clickOn("Cancella forma");
-
-            long countAfterDelete = controller.getAnchorPane().getChildren().stream()
-                    .filter(n -> n instanceof Rectangle).count();
-            assertEquals(0, countAfterDelete, "Dopo la cancellazione non dovrebbe restare alcuna figura.");
-
-            interact(() -> controller.undoAction());
-            sleep(200);
-
-            boolean onlyOriginalShapeRemains = lookup(node -> node instanceof Rectangle)
-                    .queryAll()
-                    .stream()
-                    .map(node -> (Rectangle) node)
-                    .anyMatch(r ->
-                            (r.getId() == null || r.getId().isBlank()) && r.getStrokeDashArray().isEmpty()
-                    );
-
-            assertTrue(onlyOriginalShapeRemains, "Dopo undo dovrebbe venire inserito il rettangolo precedentemente cancellato.");
-        }
-
-
-    }
-
-    /**
      * Classe che racchiude i test relativi alla griglia e allo zoom sull'area di disegno.
      * Verifica la corretta attivazione/disattivazione della griglia, il cambiamento della sua spaziatura,
      * il mantenimento dell'ordine Z della griglia rispetto alle forme e la funzionalità dello zoom.
@@ -2298,14 +2290,13 @@ public class DrawingControllerTest extends ApplicationTest {
         }
     }
 
-
     @Nested
     @DisplayName("Test per il testo (TextShape)")
     public class TextShapeTest {
 
         /**
          * Testa l'inserimento di un testo nell'area di disegno.
-         *
+         * <p>
          * Il test esegue i seguenti passaggi:
          * 1. Clicca sul menuShapes e seleziona il MenuItem "Text".
          * 2. Scrive "TestFX Text" nel campo di input per il testo.
@@ -2328,7 +2319,7 @@ public class DrawingControllerTest extends ApplicationTest {
 
         /**
          * Testa la modifica della dimensione dei caratteri di un testo tramite menu contestuale.
-         *
+         * <p>
          * Il test esegue i seguenti passaggi:
          * 1. Apre il menuShapes e seleziona il MenuItem "Text".
          * 2. Inserisce "Resize Test" nel campo input e clicca sull'anchorPane per creare il nodo Text.

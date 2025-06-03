@@ -151,8 +151,8 @@ public class ResizeManager {
         }
 
         if (shape != null) {
-            double angle = shape.getNode().getRotate() % 360;
-            if (angle != 0 && angle != 90 && angle != 180 && angle != 270 && angle != 360) {
+            double angle = shape.getNode().getRotate();
+            if (!selectionManager.isResizeAllowed(angle)) {
                 resizeBlockedDueToRotation = true;
             }
         }
@@ -175,8 +175,8 @@ public class ResizeManager {
         ShapeInterface shape = selectionManager.getSelectedShape();
         if (shape == null) return;
 
-        double rotation = shape.getNode().getRotate() % 360;
-        if (rotation != 0 && rotation != 90 && rotation != 180 && rotation != 270 && rotation != 360) {
+        double rotation = shape.getNode().getRotate();
+        if (!selectionManager.isResizeAllowed(rotation)) {
             event.consume();
             return;
         }
@@ -293,7 +293,7 @@ public class ResizeManager {
         Group selectionGroup = (Group) anchorPane.lookup("#selection-group");
         Rectangle selectionRect = (Rectangle) selectionGroup.lookup("#selection-rectangle");
 
-        if (shape != null && selectionGroup != null && selectionRect != null) {
+        if (shape != null && selectionRect != null) {
             Bounds localBounds = selectionRect.getBoundsInLocal();
             Bounds sceneBounds = selectionRect.localToScene(localBounds);
             Bounds paneBounds = anchorPane.sceneToLocal(sceneBounds);
