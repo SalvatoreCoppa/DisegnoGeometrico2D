@@ -9,9 +9,6 @@
   <component name="ChangeListManager">
     <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Review TestController">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/HorizontalFlipCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/HorizontalFlipCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/VerticalFlipCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Command/VerticalFlipCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/AbstractShape.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Shape/AbstractShape.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -36,12 +33,12 @@
     &quot;assignee&quot;: &quot;tonygraziosi13&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design.git&quot;,
-    &quot;accountId&quot;: &quot;1eb11081-103d-42ac-845f-c37dd4d1c2c4&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design.git",
+    "accountId": "edefb36f-852c-4674-989b-5d7182459800"
   }
-}</component>
+}]]></component>
   <component name="KubernetesApiPersistence">{}</component>
   <component name="KubernetesApiProvider">{
   &quot;isMigrated&quot;: true
@@ -80,6 +77,7 @@
     "JUnit.DrawingControllerTest$ContextMenuTests.testColoreBordoEContornoConUndo.executor": "Run",
     "JUnit.DrawingControllerTest$ContextMenuTests.testColoreBordoERiempimentoConUndo.executor": "Run",
     "JUnit.DrawingControllerTest$ContextMenuTests.testCopyAndPaste.executor": "Run",
+    "JUnit.DrawingControllerTest$ContextMenuTests.testCopyPasteAndUndo.executor": "Run",
     "JUnit.DrawingControllerTest$ContextMenuTests.testCut.executor": "Run",
     "JUnit.DrawingControllerTest$ContextMenuTests.testCutAndPaste.executor": "Run",
     "JUnit.DrawingControllerTest$ContextMenuTests.testCutAndUndo.executor": "Run",
@@ -124,6 +122,7 @@
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
     "last_opened_file_path": "C:/Users/utente/IdeaProjects/Group-12-AH-Software-Architecture-Design/src/main/java/group12ahsoftwarearchitecturedesign/Command",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -150,10 +149,26 @@
       <recent name="C:\Users\utente\IdeaProjects\Group-12-AH-Software-Architecture-Design\src\main\java\group12ahsoftwarearchitecturedesign\Shape" />
     </key>
   </component>
-  <component name="RunManager" selected="JUnit.DrawingControllerTest.testVerticalFlipAndUndo">
+  <component name="RunManager">
     <configuration name="DisegnoGeometrico" type="Application" factoryName="Application">
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DisegnoGeometrico" />
       <module name="DisegnoGeometrico" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="DrawingControllerTest$ContextMenuTests.testCopyPasteAndUndo" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="DisegnoGeometrico" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
+      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest$ContextMenuTests" />
+      <option name="METHOD_NAME" value="testCopyPasteAndUndo" />
+      <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -185,22 +200,6 @@
       <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
       <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
       <option name="METHOD_NAME" value="testOpenDrawingFromFile" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="DrawingControllerTest.testPartialUndoRemovesLastShapeOnly" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="DisegnoGeometrico" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="group12ahsoftwarearchitecturedesign.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="group12ahsoftwarearchitecturedesign" />
-      <option name="MAIN_CLASS_NAME" value="group12ahsoftwarearchitecturedesign.DrawingControllerTest" />
-      <option name="METHOD_NAME" value="testPartialUndoRemovesLastShapeOnly" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -240,19 +239,19 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.DrawingControllerTest$ContextMenuTests.testCopyPasteAndUndo" />
         <item itemvalue="JUnit.DrawingControllerTest.testVerticalFlipAndUndo" />
         <item itemvalue="JUnit.DrawingControllerTest.testHorizontalFlipAndUndo" />
         <item itemvalue="JUnit.DrawingControllerTest.testSaveDrawingToFile_MockFileChooser" />
         <item itemvalue="JUnit.DrawingControllerTest.testOpenDrawingFromFile" />
-        <item itemvalue="JUnit.DrawingControllerTest.testPartialUndoRemovesLastShapeOnly" />
       </list>
     </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-fbdcb00ec9e3-intellij.indexing.shared.core-IU-251.23774.435" />
-        <option value="bundled-js-predefined-d6986cc7102b-f27c65a3e318-JavaScript-IU-251.23774.435" />
+        <option value="bundled-jdk-9823dce3aa75-fbdcb00ec9e3-intellij.indexing.shared.core-IU-251.25410.109" />
+        <option value="bundled-js-predefined-d6986cc7102b-6a121458b545-JavaScript-IU-251.25410.109" />
       </set>
     </attachedChunks>
   </component>
@@ -327,6 +326,7 @@
       <workItem from="1748897375513" duration="1949000" />
       <workItem from="1748899675452" duration="712000" />
       <workItem from="1748939215770" duration="2589000" />
+      <workItem from="1748942508667" duration="3348000" />
     </task>
     <task id="LOCAL-00001" summary="US-01 implementata">
       <option name="closed" value="true" />
@@ -754,18 +754,6 @@
     <option name="LAST_COMMIT_MESSAGE" value="Review TestController" />
   </component>
   <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java</url>
-          <line>1127</line>
-          <properties>
-            <option name="lambda-ordinal" value="-1" />
-          </properties>
-          <option name="timeStamp" value="2" />
-        </line-breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
     <watches-manager>
       <configuration name="Application">
         <watch expression="selectionManager" language="JAVA" />
