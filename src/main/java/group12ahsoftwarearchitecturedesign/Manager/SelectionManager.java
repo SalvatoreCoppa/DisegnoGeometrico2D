@@ -332,8 +332,7 @@ public class SelectionManager {
         double centerX = (minX + maxX) / 2;
         double centerY = (minY + maxY) / 2;
 
-        double angle = shape.getRotate() % 360;
-        boolean allowResize = angle == 0 || angle == 90 || angle == 180 || angle == 270 || angle == 360;
+        boolean allowResize = isResizeAllowed(shape.getRotate());
 
         if (allowResize) {
             selectionGroup.getChildren().addAll(
@@ -587,6 +586,15 @@ public class SelectionManager {
     }
 
     /**
+     * Verifica se una rotazione è multipla di 90°, consentendo il resize.
+     * Accetta anche angoli negativi o maggiori di 360°.
+     */
+    public boolean isResizeAllowed(double angle) {
+        double normalized = ((angle % 360) + 360) % 360; // normalizza tra 0 e 359
+        return normalized % 90 == 0;
+    }
+
+    /**
      * Cambia il colore di riempimento della forma attualmente selezionata.
      * Se una forma è selezionata, esegue il comando di cambio colore di riempimento
      * e lo aggiunge alla cronologia dei comandi.
@@ -599,8 +607,8 @@ public class SelectionManager {
             DrawingCommand cmd = new ChangeFillColorCommand(selected, newColor);
             cmd.execute();
             commandHistory.push(cmd);
-            if (selected.getNode() instanceof javafx.scene.shape.Shape s) {
-                s.setFill(newColor);
+            if (selected.getNode() instanceof ShapeInterface s) {
+                s.setFillColor(newColor);
             }
         }
     }
@@ -618,8 +626,8 @@ public class SelectionManager {
             DrawingCommand cmd = new ChangeStrokeColorCommand(selected, newColor);
             cmd.execute();
             commandHistory.push(cmd);
-            if (selected.getNode() instanceof javafx.scene.shape.Shape s) {
-                s.setStroke(newColor);
+            if (selected.getNode() instanceof ShapeInterface s) {
+                s.setStrokeColor(newColor);
             }
         }
     }
