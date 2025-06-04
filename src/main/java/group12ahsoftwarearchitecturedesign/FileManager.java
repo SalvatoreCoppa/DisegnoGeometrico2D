@@ -27,8 +27,6 @@ public class FileManager {
      *               solo quelli che implementano anche {@link SerializableShape}.
      * @param file   Il file su cui verranno salvate le informazioni serializzate.
      */
-
-
     public void saveToFile(List<ShapeInterface> shapes, File file) {
         List<Map<String, Object>> serializedShapes = new ArrayList<>();
 

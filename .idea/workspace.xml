@@ -7,9 +7,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Aggiunta javadoc alle classi DrawingController e SelectionManager">
+    <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Clean up codice">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/SelectionManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/FileManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/FileManager.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -33,12 +33,12 @@
     &quot;assignee&quot;: &quot;tonygraziosi13&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design.git&quot;,
-    &quot;accountId&quot;: &quot;edefb36f-852c-4674-989b-5d7182459800&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/tonygraziosi13/Group-12-AH-Software-Architecture-Design.git",
+    "accountId": "bdc88f63-7b75-4af3-9750-a501087f4627"
   }
-}</component>
+}]]></component>
   <component name="KubernetesApiPersistence">{}</component>
   <component name="KubernetesApiProvider">{
   &quot;isMigrated&quot;: true
@@ -333,14 +333,7 @@
       <workItem from="1748959021898" duration="2661000" />
       <workItem from="1748970140230" duration="7360000" />
       <workItem from="1748980962187" duration="3696000" />
-    </task>
-    <task id="LOCAL-00007" summary="Aggiornamento controller">
-      <option name="closed" value="true" />
-      <created>1747494992554</created>
-      <option name="number" value="00007" />
-      <option name="presentableId" value="LOCAL-00007" />
-      <option name="project" value="LOCAL" />
-      <updated>1747494992554</updated>
+      <workItem from="1748987217931" duration="7608000" />
     </task>
     <task id="LOCAL-00008" summary="Aggiornamento documentazione e test">
       <option name="closed" value="true" />
@@ -726,7 +719,15 @@
       <option name="project" value="LOCAL" />
       <updated>1748983142033</updated>
     </task>
-    <option name="localTasksCounter" value="56" />
+    <task id="LOCAL-00056" summary="Clean up codice">
+      <option name="closed" value="true" />
+      <created>1748985901083</created>
+      <option name="number" value="00056" />
+      <option name="presentableId" value="LOCAL-00056" />
+      <option name="project" value="LOCAL" />
+      <updated>1748985901084</updated>
+    </task>
+    <option name="localTasksCounter" value="57" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -744,7 +745,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="US-01 implementata" />
     <MESSAGE value="Aggiunta funzionalità linea" />
     <MESSAGE value="Aggiornamento controller" />
     <MESSAGE value="Aggiornamento documentazione e test" />
@@ -769,7 +769,8 @@
     <MESSAGE value="Modifiche al workspace" />
     <MESSAGE value="Aggiunta javadoc ad alcuni test" />
     <MESSAGE value="Aggiunta javadoc alle classi DrawingController e SelectionManager" />
-    <option name="LAST_COMMIT_MESSAGE" value="Aggiunta javadoc alle classi DrawingController e SelectionManager" />
+    <MESSAGE value="Clean up codice" />
+    <option name="LAST_COMMIT_MESSAGE" value="Clean up codice" />
   </component>
   <component name="XDebuggerManager">
     <watches-manager>
