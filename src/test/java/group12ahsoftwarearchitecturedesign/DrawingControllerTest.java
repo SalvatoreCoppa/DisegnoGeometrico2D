@@ -1047,16 +1047,16 @@ public class DrawingControllerTest extends ApplicationTest {
                     .filter(r -> r.getFill().equals(Color.GREEN))
                     .findFirst()
                     .orElse(null);
-            assertNotNull(target, "Nessuna figura ha il contorno rosso dopo la modifica.");
+            assertNotNull(target, "Nessuna figura ha il riempimento verde dopo la modifica.");
 
             interact(() -> controller.undoAction());
             sleep(5000);
 
-            boolean stillRed = controller.getAnchorPane().getChildren().stream()
+            boolean stillGreen = controller.getAnchorPane().getChildren().stream()
                     .filter(n -> n instanceof Rectangle)
                     .map(n -> (Rectangle) n)
                     .anyMatch(r -> r.getFill().equals(Color.GREEN));
-            assertFalse(stillRed, "Dopo undo il contorno non dovrebbe essere più verde.");
+            assertFalse(stillGreen, "Dopo undo il riempimento non dovrebbe essere più verde.");
         }
 
         /**

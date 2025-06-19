@@ -96,11 +96,10 @@ public class DrawingCommandTest {
 
         ChangeStrokeColorCommand strokeCmd = new ChangeStrokeColorCommand(shape, newColor);
 
-        // execute
         strokeCmd.execute();
         verify(shape, times(1)).getStrokeColor();
         verify(shape, times(1)).setStrokeColor(newColor);
-        // undo
+
         strokeCmd.undo();
         verify(shape, times(1)).setStrokeColor(originalStrokeColor);
     }
@@ -126,6 +125,23 @@ public class DrawingCommandTest {
     }
 
     /**
+     * Verifica che il comando di copia funzioni correttamente con una linea.
+     */
+    @Test
+    void testCopyLineCommand() {
+        LineShape line = mock(LineShape.class);
+        when(line.getStrokeColor()).thenReturn(Color.RED);
+        when(line.duplicate()).thenReturn(mock(LineShape.class));
+
+        CopyShapeCommand copyCmd = new CopyShapeCommand(line);
+        copyCmd.execute();
+
+        assertNotNull(copyCmd.getClipboard(), "La clipboard dovrebbe contenere una copia della linea");
+
+        copyCmd.undo();
+    }
+
+    /**
      * Verifica che il comando di copia funzioni correttamente con un rettangolo.
      */
     @Test
@@ -139,23 +155,6 @@ public class DrawingCommandTest {
         copyCmd.execute();
 
         assertNotNull(copyCmd.getClipboard(), "La clipboard dovrebbe contenere una copia del rettangolo");
-
-        copyCmd.undo();
-    }
-
-    /**
-     * Verifica che il comando di copia funzioni correttamente con una linea.
-     */
-    @Test
-    void testCopyLineCommand() {
-        LineShape line = mock(LineShape.class);
-        when(line.getStrokeColor()).thenReturn(Color.RED);
-        when(line.duplicate()).thenReturn(mock(LineShape.class));
-
-        CopyShapeCommand copyCmd = new CopyShapeCommand(line);
-        copyCmd.execute();
-
-        assertNotNull(copyCmd.getClipboard(), "La clipboard dovrebbe contenere una copia della linea");
 
         copyCmd.undo();
     }

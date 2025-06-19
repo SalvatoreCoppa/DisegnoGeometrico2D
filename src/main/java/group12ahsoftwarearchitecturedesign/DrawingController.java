@@ -33,7 +33,7 @@ import java.util.function.UnaryOperator;
 public class DrawingController implements Initializable {
 
     /**
-     * Storico dei comandi per supportare le funzionalità di undo/redo.
+     * Storico dei comandi per supportare le funzionalità di undo.
      */
     private final CommandHistory commandHistory = new CommandHistory();
 
@@ -196,7 +196,6 @@ public class DrawingController implements Initializable {
         zoomSlider.setValue(1.0);
 
         gridButton.setOnAction(event -> toggleGrid());
-        setupTextControls();
 
         gridOnIcon = new Image(getClass().getResource("/img/gridon.png").toExternalForm());
         gridOffIcon = new Image(getClass().getResource("/img/gridoff.png").toExternalForm());

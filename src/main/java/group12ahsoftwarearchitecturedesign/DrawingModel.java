@@ -56,7 +56,6 @@ public class DrawingModel {
      * @param shape la forma da spostare
      * @param index la posizione di destinazione nella lista
      */
-
     public void moveToIndex(ShapeInterface shape, int index) {
         if (!shapes.contains(shape) || index < 0 || index > shapes.size()) return;
         shapes.remove(shape);
@@ -84,5 +83,4 @@ public class DrawingModel {
             shapes.add(0, shapeBringToBack);
         }
     }
-
 }

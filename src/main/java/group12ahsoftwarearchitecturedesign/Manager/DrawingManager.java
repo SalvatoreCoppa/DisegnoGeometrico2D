@@ -82,6 +82,7 @@ public class DrawingManager {
         cleanupCurrentStrategy();
         this.strategy = strategy;
     }
+
     /**
      * Pulisce la strategia corrente prima di sostituirla.
      * <p>
@@ -125,6 +126,7 @@ public class DrawingManager {
     public DrawingStrategy getStrategy() {
         return strategy;
     }
+
     /**
      * Configura i listener per gli eventi del mouse sull'AnchorPane.
      * <p>
