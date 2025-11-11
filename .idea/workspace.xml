@@ -9,11 +9,6 @@
   <component name="ChangeListManager">
     <list default="true" id="71855955-4b90-42dc-8ee0-e1320282ed06" name="Changes" comment="Clean up codice">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingModel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/DrawingModel.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/DrawingManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/group12ahsoftwarearchitecturedesign/Manager/DrawingManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingCommandTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingCommandTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/group12ahsoftwarearchitecturedesign/DrawingControllerTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -251,15 +246,10 @@
       <workItem from="1748987217931" duration="7608000" />
       <workItem from="1749025586217" duration="1626000" />
       <workItem from="1749647829816" duration="20252000" />
-      <workItem from="1749714019569" duration="102380000" />
-    </task>
-    <task id="LOCAL-00009" summary="Reformat del codice e modifica commenti">
-      <option name="closed" value="true" />
-      <created>1747815848186</created>
-      <option name="number" value="00009" />
-      <option name="presentableId" value="LOCAL-00009" />
-      <option name="project" value="LOCAL" />
-      <updated>1747815848186</updated>
+      <workItem from="1749714019569" duration="102740000" />
+      <workItem from="1750400946975" duration="5600000" />
+      <workItem from="1751645700700" duration="39000" />
+      <workItem from="1762879475833" duration="114000" />
     </task>
     <task id="LOCAL-00010" summary="Reformat del codice e modifica commenti">
       <option name="closed" value="true" />
@@ -645,7 +635,15 @@
       <option name="project" value="LOCAL" />
       <updated>1749025932628</updated>
     </task>
-    <option name="localTasksCounter" value="58" />
+    <task id="LOCAL-00058" summary="Clean up codice">
+      <option name="closed" value="true" />
+      <created>1750369274537</created>
+      <option name="number" value="00058" />
+      <option name="presentableId" value="LOCAL-00058" />
+      <option name="project" value="LOCAL" />
+      <updated>1750369274537</updated>
+    </task>
+    <option name="localTasksCounter" value="59" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
