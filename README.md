@@ -5,7 +5,7 @@
 [![Maven](https://img.shields.io/badge/Build-Maven-red.svg)](https://maven.apache.org/)
 [![Trello](https://img.shields.io/badge/Trello-Board-blue.svg)](https://trello.com/b/uZjJvrpM/group-12-software-architecture-design-project)
 
-Applicazione desktop interattiva per il disegno geometrico 2D, sviluppata in Java con metodologia Scrum per il corso di Software Architecture Design presso l'Università degli Studi di Salerno.
+Applicazione desktop interattiva per il disegno geometrico 2D, sviluppata in Java con metodologia Scrum per il corso di _Software Architecture Design_ presso l'Università degli Studi di Salerno.
 
 ---
 
